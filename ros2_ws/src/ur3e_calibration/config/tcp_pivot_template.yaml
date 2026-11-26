@@ -1,12 +1,12 @@
-# TCP pivot calibration: experiment configuration (docs/TCP_CALIBRATION.md).
+# TCP pivot calibration: experiment configuration (docs/TCP_CALIBRATION.md, docs/TCP_CALIBRATION_PROTOCOL.md).
 # Copy to experiments/tcp/<YYYY-MM-DD>_<name>/config.yaml and fill in on the day.
-# SI units. Never put values here that were not read or measured; leave null instead.
+# SI units. Never put values here that were not read or measured; leave null / "" instead.
 
 subsystem: tcp
 experiment_id: ""            # <YYYY-MM-DD>_<name>
 date: ""
 operators: []
-validation_level: hardware
+validation_level: hardware   # data source; the hardware *validation* is decided by the group after review
 
 hardware:
   robot: Universal Robots UR3e
@@ -18,24 +18,41 @@ hardware:
   fingertips: {type: custom, width_m: 0.018, length_m: 0.011, height_m: 0.039}
   onrobot_urcap_version: ""
   external_control_urcap: installed
+  # Factory kinematic calibration extracted with ur_calibration and loaded by the UR driver
+  # (prerequisite, protocol step 2). The recorder stores its sha256 in every pose file.
+  kinematics_params_file: ros2_ws/src/ur3e_bringup/config/calibration/ur3e_kinematics.yaml
 
-# Default TCP created by the OnRobot URCap, copied from the pendant
-# (Installation > General > TCP), relative to the tool flange (= tool0). Pendant shows mm: divide by 1000.
-default_tcp:
-  name: ""                   # TCP name on the pendant
-  source: "OnRobot automatic TCP, read on the pendant"
-  read_by: ""
-  position_m: [null, null, null]          # X, Y, Z
-  rotation_vector_rad: [null, null, null] # RX, RY, RZ (set the pendant to rotation vector, rad)
-  photo: ""                  # media/... screenshot or photo of the pendant TCP screen
+# Reference TCPs configured in PolyScope (Installation > General > TCP). All are relative to the
+# tool flange, i.e. the tool0 frame of ur_description (z out of the flange). Pendant mm / 1000.
+# Values below were read from PolyScope and reported on 26/11/2026; their validation status is unknown.
+# They are NOT the synthetic 170 mm TCP of experiments/tcp/2026-11-26_pivot_synthetic.
+# `represents` = the physical point the TCP is meant to be. A TCP is compared only if it equals
+# pointer.reference_point (same physical point), or if it has its own pointer_tip_in_tcp_m.
+active_tcp: ""               # TCP active on the pendant during the session (TO READ): OnRobot_Default or gripper_OnRobot
+reference_tcps:
+  - name: OnRobot_Default
+    source: "PolyScope Installation > General > TCP, reported 26/11/2026"
+    position_m: [0.0, 0.0, 0.13260]
+    rotation_vector_rad: [0.0, 0.0, 0.0]
+    represents: ""           # TO CONFIRM (2FG7 manual / URCap): which physical point OnRobot puts the TCP at
+    validation_status: unknown
+    photo: ""                # media/pictures/... photo of the PolyScope TCP screen (pending)
+  - name: gripper_OnRobot
+    source: "PolyScope Installation > General > TCP, reported 26/11/2026"
+    position_m: [-0.00241, 0.00277, 0.14695]
+    rotation_vector_rad: [0.0, 0.0, 0.0]
+    represents: ""           # TO CONFIRM: same point for the custom fingertips? origin of the -2.41/+2.77 mm x/y offset?
+    validation_status: unknown
+    photo: ""
 
-# Physical point held in the divot. If it is the TCP itself, used: false.
-# Otherwise give its position in the default TCP frame (measured, with how it was measured).
+# Physical point held in the divot: the tip of a pointer pin gripped between the fingertips.
 pointer:
-  used: false
+  used: true
   description: ""
-  tip_in_tcp_m: [null, null, null]
-  measured_with: ""          # caliper, drawing, ...
+  reference_point: ""        # physical point the offset is measured from, e.g. "centre between the fingertip ends"
+  tip_in_tcp_m: [null, null, null]       # pointer tip from reference_point, in TCP axes (all reference TCPs have zero rotation)
+  tip_in_tcp_std_m: [null, null, null]   # 1-sigma per axis: spread of >= 3 caliper readings + placement, judged separately
+  measured_with: ""          # caliper, from which surface, how many readings
 
 pivot:
   divots: {A: "", B: ""}     # where each divot is, what it is made of
@@ -44,7 +61,7 @@ pivot:
 
 solver:                      # preliminary thresholds (warnings only)
   min_poses: 4
-  max_condition: 20         # synthetic study: error ~ condition x noise; 20 ~ +-10 deg tilts
+  max_condition: 20          # Monte Carlo (experiments/tcp/2026-11-26_pivot_sensitivity_synthetic): ~0.5 mm mean error at 20
   min_spread_deg: 20
 
 raw_data: ""                 # where photos/videos are kept (shared Drive)

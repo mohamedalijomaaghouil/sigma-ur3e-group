@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from ur3e_calibration.core.pivot import (compare_with_tcp, leave_one_out_errors, pivot_calibration,
-                                         rotation_spread_deg, tool_point_in_base, tool_point_spread)
+                                         rms, rotation_spread_deg, tool_point_in_base, tool_point_spread)
 from ur3e_calibration.core.pivot_synthetic import synthetic_pivot_poses
 from ur3e_calibration.core.rotations import rotvec_to_matrix
 
@@ -72,6 +72,19 @@ def test_leave_one_out_detects_outlier():
     loo = leave_one_out_errors(R, t)
     assert np.argmax(loo) == 4
     assert loo[4] > 3 * np.median(loo)
+
+
+def test_leave_one_out_skips_unsolvable_folds():
+    # 4 poses = minimum: every fold has 3 poses left (< min_poses) -> all skipped, no exception.
+    R, t = synthetic_pivot_poses(TIP, PIVOT, n_poses=4, seed=8)
+    loo = leave_one_out_errors(R, t)
+    assert loo.shape == (4,) and np.all(np.isnan(loo)) and np.isnan(rms(loo))
+    # One pose is the only one with a second rotation axis: removing it makes the fold rank deficient.
+    Rx, tx = synthetic_pivot_poses(TIP, PIVOT, n_poses=6, tilt_axes=[[1, 0, 0]], max_spin_deg=0.0, seed=9)
+    Ry, ty = synthetic_pivot_poses(TIP, PIVOT, n_poses=1, tilt_axes=[[0, 1, 0]], max_spin_deg=0.0, seed=10)
+    loo = leave_one_out_errors(np.concatenate([Rx, Ry]), np.concatenate([tx, ty]))
+    assert np.isnan(loo[-1]) and np.all(np.isfinite(loo[:-1]))
+    assert np.isfinite(rms(loo))
 
 
 def test_spread_ranks_candidates_on_independent_poses():

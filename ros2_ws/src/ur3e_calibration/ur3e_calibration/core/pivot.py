@@ -51,7 +51,9 @@ class PivotResult:
 
 
 def rms(values) -> float:
+    """Root mean square of the finite values (NaN = skipped entry); NaN if there are none."""
     v = np.asarray(values, dtype=float)
+    v = v[np.isfinite(v)]
     return float(np.sqrt(np.mean(v ** 2))) if v.size else float('nan')
 
 
@@ -119,14 +121,21 @@ def pivot_calibration(R, t, min_poses: int = 4, max_condition: float = 20.0,
 
 def leave_one_out_errors(R, t, **kwargs) -> np.ndarray:
     """For each pose i: fit without i, then distance between the predicted tool point of pose i and
-    the pivot point fitted without it (m). Measures prediction on unseen poses of the same session."""
+    the pivot point fitted without it (m). Measures prediction on unseen poses of the same session.
+
+    NaN for pose i when the remaining poses cannot be solved (too few, or rank deficient once pose i
+    is removed); `rms` ignores NaN entries and the caller reports how many were skipped."""
     R, t = _check_poses(R, t)
     errors = []
     for i in range(len(R)):
         keep = np.arange(len(R)) != i
-        r = pivot_calibration(R[keep], t[keep], **kwargs)
+        try:
+            r = pivot_calibration(R[keep], t[keep], **kwargs)
+        except ValueError:
+            errors.append(float('nan'))
+            continue
         errors.append(np.linalg.norm(R[i] @ r.p_tool0_tip + t[i] - r.p_base_pivot))
-    return np.array(errors)
+    return np.array(errors, dtype=float)
 
 
 def tool_point_in_base(R, t, p_tool0_point) -> np.ndarray:

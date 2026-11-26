@@ -24,6 +24,7 @@ setup(
         'console_scripts': [
             'flange_pose_recorder = ur3e_calibration.nodes.flange_pose_recorder:main',
             'estimate_tcp = ur3e_calibration.scripts.estimate_tcp:main',
+            'check_controller_fk = ur3e_calibration.scripts.estimate_tcp:main_check',
         ],
     },
 )

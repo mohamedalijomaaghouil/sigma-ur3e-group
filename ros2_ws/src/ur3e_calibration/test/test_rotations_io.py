@@ -3,8 +3,8 @@ import pytest
 
 from ur3e_calibration.core.rotations import (matrix_to_quat, matrix_to_rotvec, quat_to_matrix, rotation_angle,
                                              rotvec_to_matrix)
-from ur3e_calibration.core.tcp_io import (add_pose, load_pose_set, new_pose_set, pointer_offset, reference_tcp,
-                                          save_pose_set)
+from ur3e_calibration.core.tcp_io import (add_pose, check_measurement, load_pose_set, new_pose_set, pointer_offset,
+                                          pointer_std, reference_tcp, reference_tcps, save_pose_set)
 
 
 def random_rotvecs(n=50, seed=0):
@@ -67,3 +67,40 @@ def test_reference_tcp_and_pointer():
     assert np.allclose(pointer_offset({'pointer': {'used': True, 'tip_in_tcp_m': [0, 0, 0.02]}}), [0, 0, 0.02])
     with pytest.raises(ValueError):
         pointer_offset({'pointer': {'used': True, 'tip_in_tcp_m': [None] * 3}})
+
+
+def test_tool0_controller_is_not_a_flange():
+    # tool0_controller = flange * active pendant TCP: recording it as the flange applies the TCP twice.
+    with pytest.raises(ValueError, match='twice|includes the pendant TCP'):
+        new_pose_set(session='s', pivot_id='A', base_frame='base', flange_frame='tool0_controller', source='robot')
+
+
+def test_invalid_measurements_rejected(tmp_path):
+    check_measurement([0.3, 0.1, 0.2], [0, 0, 0, 1])
+    for t, q in (([np.nan, 0, 0], [0, 0, 0, 1]), ([0, 0, 0], [0, 0, 0, 0.5]), ([3.0, 0, 0], [0, 0, 0, 1])):
+        with pytest.raises(ValueError):
+            check_measurement(t, q)
+    ps = new_pose_set(session='s', pivot_id='A', base_frame='base', flange_frame='tool0', source='robot')
+    add_pose(ps, np.eye(3), [0.3, 0.1, 0.2])
+    ps['poses'][0]['quaternion_xyzw'] = [0.0, 0.0, 0.0, 0.9]
+    save_pose_set(tmp_path / 'p.yaml', ps)
+    with pytest.raises(ValueError, match='quaternion'):
+        load_pose_set(tmp_path / 'p.yaml')
+
+
+def test_named_reference_tcps_and_pointer_std():
+    cfg = {'reference_tcps': [
+        {'name': 'OnRobot_Default', 'position_m': [0.0, 0.0, 0.13260], 'rotation_vector_rad': [0.0, 0.0, 0.0]},
+        {'name': 'gripper_OnRobot', 'position_m': [-0.00241, 0.00277, 0.14695], 'rotation_vector_rad': [0.0, 0.0, 0.0],
+         'pointer_tip_in_tcp_m': [0.0, 0.0, 0.004]},
+        {'name': 'not_read', 'position_m': [None, None, None], 'rotation_vector_rad': [None, None, None]}],
+        'pointer': {'used': True, 'tip_in_tcp_m': [0.0, 0.0, 0.01], 'tip_in_tcp_std_m': [2e-4, 2e-4, 3e-4]}}
+    refs = {r['name']: r for r in reference_tcps(cfg)}
+    assert np.allclose(refs['gripper_OnRobot']['t'], [-0.00241, 0.00277, 0.14695])
+    assert refs['OnRobot_Default']['pointer_tip_in_tcp_m'] is None
+    assert np.allclose(refs['gripper_OnRobot']['pointer_tip_in_tcp_m'], [0, 0, 0.004])
+    assert refs['not_read']['R'] is None
+    assert np.allclose(pointer_std(cfg), [2e-4, 2e-4, 3e-4])
+    assert pointer_std({'pointer': {'used': True, 'tip_in_tcp_m': [0, 0, 0.01]}}) is None
+    with pytest.raises(ValueError, match='unique'):
+        reference_tcps({'reference_tcps': [{'name': 'a'}, {'name': 'a'}]})
