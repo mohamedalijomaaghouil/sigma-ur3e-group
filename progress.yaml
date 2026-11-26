@@ -56,8 +56,8 @@ project:
       status: confirmed
     - item: Intel RealSense D435, RGB only for perception
       status: confirmed
-    - item: OnRobot gripper
-      status: model to confirm
+    - item: "OnRobot 2FG7 gripper (tool connector, wide finger mounting, custom fingertips 18 x 11 x 39 mm)"
+      status: confirmed
     - item: UR3e built-in force/torque sensing
       status: ROS 2 access to verify
   software:
@@ -122,7 +122,7 @@ packages:
   - {name: ur3e_description, block: common, phase: 1, status: planned, maintainer: null, purpose: "Project cell xacro on top of the official UR description (gripper, camera, mount, TCP)"}
   - {name: ur3e_moveit_config, block: downstream, phase: 2, status: planned, maintainer: null, purpose: "SRDF, kinematics and Servo configuration for our cell"}
   - {name: ur3e_camera, block: upstream, phase: 1, status: planned, maintainer: null, purpose: "Stream check, dataset recorder, calibrated camera_info relay"}
-  - {name: ur3e_calibration, block: upstream, phase: 1, status: planned, maintainer: null, purpose: "Intrinsic, hand-eye and TCP calibration"}
+  - {name: ur3e_calibration, block: upstream, phase: 1, status: in_progress, maintainer: null, purpose: "Intrinsic, hand-eye and TCP calibration"}
   - {name: ur3e_geometry, block: common, phase: 1, status: planned, maintainer: null, purpose: "Minimal shared maths: transforms, rotations, skew, adjoint, projection"}
   - {name: ur3e_perception, block: upstream, phase: 1, status: planned, maintainer: null, purpose: "Shared detection (OpenCV and DL inference), ArUco reference, ellipse fitting"}
   - {name: ur3e_pose_estimation, block: parallel, phase: 2, status: planned, maintainer: null, purpose: "Cap pose: ellipse geometry, DL keypoints, SfM (Group B)"}
@@ -229,6 +229,14 @@ subsystems:
     references: [easy_handeye2]
     validation: Independent robot poses
     metrics: [Translation consistency (mm), Rotation consistency (deg)]
+  - id: tcp
+    name: TCP calibration (end effector)
+    work_packages: [WP6]
+    primary: Pivot calibration, linear least squares (TCP position only)
+    alternatives: []
+    references: [OnRobot automatic TCP (2FG7; operational default; read on the pendant), Controller TCP from tool0_controller]
+    validation: Independent pivot set on a second divot; leave-one-out on the fit set
+    metrics: [Fit spread RMS (mm), Leave-one-out RMSE (mm), Validation spread RMS (mm), Repeatability (mm), Pivot minus default TCP (mm)]
   - id: kinematics
     name: Forward kinematics and Jacobian
     work_packages: [WP4, WP5]
@@ -414,16 +422,22 @@ work_packages:
     block: upstream
     phase: 1
     milestone: M2
-    status: blocked
+    status: in_progress
     depends_on: [WP3, WP4]
-    blocked_by: [Q1, Q3]
+    blocked_by: [Q1]
     packages: [ur3e_calibration, ur3e_bringup]
     graded_steps: [S2]
-    description: Synchronised robot/target data collection, OpenCV calibrateHandEye with five methods, validation on independent poses, TCP calibration.
+    description: "Synchronised robot/target data collection, OpenCV calibrateHandEye with five methods, validation on independent poses. TCP: the OnRobot automatic TCP is the operational default; its position is verified by an independent pivot calibration (docs/TCP_CALIBRATION.md). Hand-eye is blocked by the camera mount (Q1); the TCP part is not."
     deliverables:
+      - {name: "TCP pivot tools (flange_pose_recorder, estimate_tcp)", acceptance: "Unit tests pass; a known synthetic TCP offset is recovered"}
+      - {name: TCP pivot vs OnRobot default on the robot, acceptance: "Two pivot sets on two divots; difference, validation spread and repeatability reported; decision recorded in notes.md", preliminary: true}
       - {name: Promoted hand_eye.yaml and tcp.yaml, acceptance: Thresholds set from first data (mm and degrees on independent poses), preliminary: true}
-    validation: {implementation: not_started, offline: not_started, simulation: not_started, hardware: not_started}
-    evidence: []
+    validation: {implementation: in_progress, offline: in_progress, simulation: not_started, hardware: not_started}
+    evidence:
+      - {label: TCP calibration method, path: docs/TCP_CALIBRATION.md}
+      - {label: ur3e_calibration package (TCP), path: ros2_ws/src/ur3e_calibration}
+      - {label: Unit tests (26 passed), path: ros2_ws/src/ur3e_calibration/test}
+      - {label: Synthetic pivot experiment, path: experiments/tcp/2026-11-26_pivot_synthetic}
 
   - id: WP7
     title: Mechanical feasibility and fixed-bottle opening
@@ -607,8 +621,8 @@ work_packages:
 open_questions:
   - {id: Q1, question: "Camera mount: eye-in-hand or eye-to-hand?", blocks: [WP6, WP10], ask: group / professors, status: open}
   - {id: Q2, question: "Colour profile to use on our D435 (model confirmed 26/11; list profiles with rs-enumerate-devices)", blocks: [WP2, WP3], ask: technical check, status: open}
-  - {id: Q3, question: "Exact OnRobot gripper model, connection and ROS 2 Humble driver", blocks: [WP6, WP7, WP15], ask: lab / professors, status: open}
-  - {id: Q4, question: "ROS 2 distribution on the lab PCs and External Control URCap on the robot", blocks: [WP4], ask: lab, status: open}
+  - {id: Q3, question: "ROS 2 Humble driver for the OnRobot 2FG7 (model, tool connector and wide mounting confirmed 26/11)", blocks: [WP7, WP15], ask: lab / professors, status: open}
+  - {id: Q4, question: "ROS 2 distribution on the lab PCs (External Control URCap installed on the robot, confirmed 26/11)", blocks: [WP4], ask: lab, status: open}
   - {id: Q5, question: "Demo date and lab access (including holidays)", blocks: [], ask: professors, status: open}
   - {id: Q6, question: "Can RealSense depth be used as ground truth only?", blocks: [WP11], ask: professors, status: open}
   - {id: Q7, question: "Is the UR3e force/torque reading available in ROS 2 and is force mode allowed?", blocks: [WP15], ask: professors, status: open}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "subsystem": "tcp",
+  "experiment_id": "2026-11-26_pivot_synthetic",
+  "title": "Pivot calibration vs default TCP (synthetic, known 1.8 mm offset)",
+  "date": "2026-11-26",
+  "git_commit": "d8e34c92e8e77f9c7f871d546ff9557ac5c41215",
+  "validation_level": "offline",
+  "dataset": "experiments/tcp/2026-11-26_pivot_synthetic/poses_A.yaml, experiments/tcp/2026-11-26_pivot_synthetic/poses_B.yaml",
+  "methods": [
+    {
+      "name": "Pivot calibration (least squares)",
+      "role": "primary",
+      "metrics": {
+        "n_poses": 12,
+        "fit_spread_rms_mm": 0.156,
+        "fit_max_mm": 0.2139,
+        "loo_rmse_mm": 0.1877,
+        "validation_spread_rms_mm": 0.2015,
+        "repeatability_mm": 0.1654,
+        "tip_std_mm": 0.1251,
+        "condition_number": 6.57,
+        "rotation_spread_deg": 76.2
+      }
+    },
+    {
+      "name": "Synthetic default TCP",
+      "role": "reference",
+      "metrics": {
+        "n_poses": 12,
+        "fit_spread_rms_mm": 0.7119,
+        "fit_max_mm": 1.0908,
+        "validation_spread_rms_mm": 0.7353,
+        "delta_to_pivot_mm": 1.814,
+        "delta_x_tcp_mm": 0.4547,
+        "delta_y_tcp_mm": -0.8984,
+        "delta_z_tcp_mm": 1.5088
+      }
+    }
+  ],
+  "selected_method": null,
+  "conclusion": "Software check on synthetic data: the known 1.8 mm offset between the true and the default TCP is recovered to about 0.1 mm; on the independent pose set the pivot estimate stays 0.20 mm RMS from the divot versus 0.74 mm for the offset default.",
+  "limitations": [
+    "Position only: the TCP orientation is kept from the default TCP, not estimated.",
+    "Synthetic poses: validates the software only, says nothing about our gripper."
+  ]
+}

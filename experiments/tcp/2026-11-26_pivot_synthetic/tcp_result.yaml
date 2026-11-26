@@ -1,0 +1,51 @@
+schema_version: 1
+kind: tcp_calibration
+status: candidate
+source: synthetic
+created: '2026-11-26T13:58:30'
+git_commit: d8e34c92e8e77f9c7f871d546ff9557ac5c41215
+parent_frame: tool0
+child_frame: gripper_tcp
+method: pivot calibration, linear least squares, position only
+position_m: [0.0004547216913199419, -0.0008983772361182973, 0.17150883636947464]
+position_std_m: [5.795582041205949e-05, 5.69320027073926e-05, 9.510261956708755e-05]
+orientation_source: default TCP (not estimated)
+rotation_vector_rad: [0.0, 0.0, 0.0]
+quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+pivoted_point:
+  in_tool0_m: [0.0004547216913199419, -0.0008983772361182973, 0.18150883636947465]
+  in_default_tcp_m: [0.0, 0.0, 0.01]
+  pointer_used: true
+pivot_point_in_base_m: [0.29995133531120205, -0.19990665289020026, 0.04995049270210444]
+base_frame: base
+default_tcp:
+  name: Synthetic default TCP
+  position_m: [0.0, 0.0, 0.17]
+  rotation_vector_rad: [0.0, 0.0, 0.0]
+comparison:
+  delta_tool0_m: [0.0004547216913199419, -0.0008983772361182973, 0.001508836369474631]
+  delta_tcp_m: [0.0004547216913199419, -0.0008983772361182973, 0.001508836369474631]
+  delta_norm_m: 0.0018139571838336772
+fit:
+  n_poses: 12
+  rmse_m: 0.000155957976700208
+  max_residual_m: 0.00021386834404099126
+  loo_rmse_m: 0.00018767100719189076
+  condition_number: 6.565166552369724
+  rotation_spread_deg: 76.16705997127869
+  warnings: []
+validation:
+- file: experiments/tcp/2026-11-26_pivot_synthetic/poses_B.yaml
+  session: 2026-11-26_pivot_synthetic
+  pivot_id: B
+  n_poses: 12
+  pivot_estimate_spread_rms_m: 0.0002014710675207124
+  pivot_estimate_spread_max_m: 0.0003302264312790667
+  default_tcp_spread_rms_m: 0.0007353466727894337
+  refit_tool0_tip_m: [0.0005584015655159544, -0.0007710725446129496, 0.18152863244574977]
+  repeatability_m: 0.00016537196082910447
+controller_tcp: null
+inputs:
+  config: experiments/tcp/2026-11-26_pivot_synthetic/config.yaml
+  poses: experiments/tcp/2026-11-26_pivot_synthetic/poses_A.yaml
+  validation: [experiments/tcp/2026-11-26_pivot_synthetic/poses_B.yaml]
