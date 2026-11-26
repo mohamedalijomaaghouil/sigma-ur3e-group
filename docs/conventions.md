@@ -51,7 +51,7 @@ Before WP5 (Cartesian control) we **verify**: (1) the twist convention expected 
 | `base` | `ur_description` | `base_link` | UR controller base, **rotated by π about z** relative to `base_link` |
 | `tool0` | `ur_description` | `wrist_3_link` | Robot flange |
 | `tool0_controller` | UR driver | `base` | Flange pose reported by the robot controller |
-| `gripper_tcp` | TCP calibration (WP6) | `tool0` | Static; the point the grasp is defined at |
+| `gripper_tcp` | OnRobot default TCP, position verified by pivot calibration (WP6, [TCP_CALIBRATION.md](TCP_CALIBRATION.md)) | `tool0` | Static; the point the grasp is defined at |
 | `camera_color_optical_frame` | Hand-eye calibration (WP6) | `tool0` (eye-in-hand) or `base_link` (eye-to-hand) | Static; z forward, x right, y down (REP 103 optical) |
 | `calib_target` | Calibration tools | camera optical frame | During calibration only |
 | `bottle`, `cap` | Pose estimation | camera optical frame | See section 6 |

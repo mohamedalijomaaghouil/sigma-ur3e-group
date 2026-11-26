@@ -1,0 +1,50 @@
+# TCP pivot calibration: experiment configuration (docs/TCP_CALIBRATION.md).
+# Copy to experiments/tcp/<YYYY-MM-DD>_<name>/config.yaml and fill in on the day.
+# SI units. Never put values here that were not read or measured; leave null instead.
+
+subsystem: tcp
+experiment_id: ""            # <YYYY-MM-DD>_<name>
+date: ""
+operators: []
+validation_level: hardware
+
+hardware:
+  robot: Universal Robots UR3e
+  robot_serial: ""
+  polyscope_version: ""
+  gripper: OnRobot 2FG7
+  gripper_connection: tool connector
+  finger_mounting: wide
+  fingertips: {type: custom, width_m: 0.018, length_m: 0.011, height_m: 0.039}
+  onrobot_urcap_version: ""
+  external_control_urcap: installed
+
+# Default TCP created by the OnRobot URCap, copied from the pendant
+# (Installation > General > TCP), relative to the tool flange (= tool0). Pendant shows mm: divide by 1000.
+default_tcp:
+  name: ""                   # TCP name on the pendant
+  source: "OnRobot automatic TCP, read on the pendant"
+  read_by: ""
+  position_m: [null, null, null]          # X, Y, Z
+  rotation_vector_rad: [null, null, null] # RX, RY, RZ (set the pendant to rotation vector, rad)
+  photo: ""                  # media/... screenshot or photo of the pendant TCP screen
+
+# Physical point held in the divot. If it is the TCP itself, used: false.
+# Otherwise give its position in the default TCP frame (measured, with how it was measured).
+pointer:
+  used: false
+  description: ""
+  tip_in_tcp_m: [null, null, null]
+  measured_with: ""          # caliper, drawing, ...
+
+pivot:
+  divots: {A: "", B: ""}     # where each divot is, what it is made of
+  poses_per_set: 12          # preliminary
+  max_tilt_deg: 30           # preliminary, respect joint limits and cables
+
+solver:                      # preliminary thresholds (warnings only)
+  min_poses: 4
+  max_condition: 20         # synthetic study: error ~ condition x noise; 20 ~ +-10 deg tilts
+  min_spread_deg: 20
+
+raw_data: ""                 # where photos/videos are kept (shared Drive)

@@ -77,7 +77,7 @@ function readDocs() {
   const docs = []
   const readme = join(root, 'README.md')
   if (existsSync(readme)) docs.push({ slug: 'readme', path: 'README.md', content: readFileSync(readme, 'utf8') })
-  const order = ['architecture', 'conventions', 'decisions', 'roadmap', 'IBVS', 'PBVS', 'VISUAL_SERVOING_BENCHMARK', 'workflow', 'SETUP', 'PLAN']
+  const order = ['architecture', 'conventions', 'decisions', 'roadmap', 'IBVS', 'PBVS', 'VISUAL_SERVOING_BENCHMARK', 'TCP_CALIBRATION', 'workflow', 'SETUP', 'PLAN']
   const docsDir = join(root, 'docs')
   if (existsSync(docsDir)) {
     const files = readdirSync(docsDir).filter((f) => f.endsWith('.md'))
