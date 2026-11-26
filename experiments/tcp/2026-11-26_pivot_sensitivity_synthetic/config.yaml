@@ -1,0 +1,26 @@
+subsystem: tcp
+experiment_id: 2026-11-26_pivot_sensitivity_synthetic
+date: '2026-11-26'
+validation_level: offline
+data_source: synthetic
+purpose: Monte Carlo sensitivity, rank and conditioning of the pivot least squares (replaces the unsaved study quoted earlier in docs/TCP_CALIBRATION.md)
+script: pivot_sensitivity.py
+trials_per_setting: 300
+seeds: 1000-1299 (same seeds for every setting)
+baseline:
+  n_poses: 12
+  max_tilt_deg: 30
+  max_spin_deg: 45
+  sigma_t_m: 1.0e-4          # flange position noise, per axis
+  sigma_r_deg: 0.02          # flange orientation noise, per axis
+  sigma_pivot_m: 5.0e-5      # tip play in the divot, per axis
+  tool_point_in_tool0_m: [0.0005, -0.0008, 0.1815]   # synthetic, not our gripper
+  pivot_in_base_m: [0.30, -0.20, 0.05]
+sweeps:
+  tilt_equals_spin_deg: [3, 5, 10, 20, 30, 45]
+  sigma_t_mm: [0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+  sigma_r_deg: [0.0, 0.01, 0.02, 0.05, 0.1, 0.2]
+  sigma_pivot_mm: [0.0, 0.05, 0.1, 0.2, 0.5]
+  n_poses: [4, 6, 8, 12, 20, 30]
+rank_cases: [nominal, tilt about one axis only, spin only, 3 deg tilt + 3 deg spin]
+review: independent review of tcp_calibration_review.zip (26/11/2026) approved it as offline validation evidence

@@ -1,0 +1,5 @@
+case,rank,sv_min,sv_max,condition,solver,singular_values
+nominal (random tilt axes + spin),6,0.8935,4.8168,5.3911,accepted,4.817e+00 4.754e+00 4.719e+00 1.316e+00 1.185e+00 8.935e-01
+"tilt about tool x only, no spin",5,0.0,4.899,inf,refused: rank-deficient pivot system: orientations must use at least two rotation axes,4.899e+00 4.852e+00 4.852e+00 6.777e-01 6.777e-01 5.207e-16
+spin about tool z only (no tilt),5,0.0,4.899,inf,refused: rank-deficient pivot system: orientations must use at least two rotation axes,4.899e+00 4.785e+00 4.785e+00 1.053e+00 1.053e+00 5.207e-16
+"small tilts 3 deg, spin 3 deg",6,0.0875,4.8982,55.9922,accepted,4.898e+00 4.898e+00 4.898e+00 1.093e-01 9.537e-02 8.748e-02

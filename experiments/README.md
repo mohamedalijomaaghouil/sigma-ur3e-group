@@ -12,4 +12,4 @@ experiments/
 
 Subsystem folder names: `camera`, `intrinsic_calibration`, `hand_eye`, `tcp`, `kinematics`, `cartesian_control`, `feasibility`, `detection`, `pose_estimation`, `ibvs`, `pbvs`, `hybrid`, `manipulation`, `integration`, `learning`.
 
-Only results that were actually measured are recorded here. No experiment has been run yet.
+Only results that were actually measured or computed are recorded here; `validation_level` (and, for robot data, `hardware_validation`) says which. So far: synthetic TCP experiments only (`tcp/2026-11-26_pivot_synthetic`, `tcp/2026-11-26_pivot_sensitivity_synthetic`) and the camera QoS probe; no hardware TCP measurement yet.
