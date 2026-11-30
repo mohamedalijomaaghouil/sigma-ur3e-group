@@ -1,0 +1,20 @@
+# ArUco detector defaults: the physical cube used as the first experimental target.
+# Marker: DICT_4X4_50, ID 0 (identified from a photograph of the cube).
+# The physical marker size is NOT here: detection does not need it, and it is still TO MEASURE.
+# It will be a parameter of pose estimation (ur3e_pose_estimation), in metres.
+aruco_detector:
+  ros__parameters:
+    image_topic: /camera/color/image_raw
+    reliability: reliable          # as ur3e_camera (measured 26/11/2026; group decision pending)
+    qos_depth: 1
+    publish_debug_image: true
+    dictionary: DICT_4X4_50
+    target_id: 0
+    corner_refinement: subpix      # none | subpix | contour | apriltag (compared in the synthetic study)
+    refinement_win_size: 5
+    refinement_max_iterations: 30
+    refinement_min_accuracy: 0.01
+    min_marker_perimeter_rate: 0.03
+    lost_after_frames: 1
+    edge_support: true             # Detection.score = edge-support score (core/quality.py)
+    stats_period_s: 5.0

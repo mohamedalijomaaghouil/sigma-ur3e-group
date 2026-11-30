@@ -1,0 +1,7 @@
+# D435 colour camera_info as published by the driver (FACTORY values, not our calibration)
+width: 640
+height: 480
+distortion_model: plumb_bob
+K: [603.837646484375, 0.0, 333.5679626464844, 0.0, 603.9025268554688, 248.45584106445312, 0.0, 0.0, 1.0]
+D: [0.0, 0.0, 0.0, 0.0, 0.0]
+frame_id: camera_color_optical_frame

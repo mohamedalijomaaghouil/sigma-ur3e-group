@@ -1,0 +1,85 @@
+{
+ "schema_version": 1,
+ "subsystem": "perception",
+ "experiment_id": "2026-11-30_aruco_d435",
+ "title": "ArUco detector on the RealSense D435 through ROS 2 (physical)",
+ "date": "2026-11-30",
+ "validation_level": "hardware (camera only, no robot)",
+ "data_kind": "physical",
+ "frames": 5843,
+ "duration_s": 194.9,
+ "camera_frame_interval_ms": {
+  "median": 33.36,
+  "max": 33.38,
+  "intervals_over_1p5_periods": 0
+ },
+ "frames_with_target": 5718,
+ "detection_rate_within_tracking_spans": 0.9969,
+ "tracking_spans": 4,
+ "short_dropouts": 12,
+ "long_losses": 3,
+ "long_loss_durations_s": [
+  0.27,
+  1.13,
+  2.17
+ ],
+ "marker_side_px_detected": {
+  "min": 97.2,
+  "median": 100.7,
+  "max": 118.2
+ },
+ "static_segments": [
+  {
+   "start_frame": 0,
+   "end_frame": 671,
+   "start_s": 0.0,
+   "duration_s": 22.38,
+   "frames": 672,
+   "side_px": 111.7,
+   "corner_std_px_mean": 0.1227,
+   "corner_std_px_max": 0.1751,
+   "center_std_px": 0.1252
+  },
+  {
+   "start_frame": 876,
+   "end_frame": 1491,
+   "start_s": 29.22,
+   "duration_s": 20.51,
+   "frames": 616,
+   "side_px": 101.6,
+   "corner_std_px_mean": 0.1526,
+   "corner_std_px_max": 0.1914,
+   "center_std_px": 0.1343
+  },
+  {
+   "start_frame": 2318,
+   "end_frame": 2563,
+   "start_s": 77.32,
+   "duration_s": 8.17,
+   "frames": 246,
+   "side_px": 100.7,
+   "corner_std_px_mean": 0.1282,
+   "corner_std_px_max": 0.1707,
+   "center_std_px": 0.1152
+  },
+  {
+   "start_frame": 2565,
+   "end_frame": 5842,
+   "start_s": 85.56,
+   "duration_s": 109.31,
+   "frames": 3278,
+   "side_px": 100.7,
+   "corner_std_px_mean": 0.0272,
+   "corner_std_px_max": 0.0286,
+   "center_std_px": 0.0235
+  }
+ ],
+ "non_target_markers_decoded": {
+  "count": 0,
+  "ids": []
+ },
+ "image_stamp_to_detection_received_ms": {
+  "median": 47.1,
+  "p95": 156.9
+ }
+}

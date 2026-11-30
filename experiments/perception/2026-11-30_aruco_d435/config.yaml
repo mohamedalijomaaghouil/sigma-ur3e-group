@@ -1,0 +1,30 @@
+subsystem: perception
+experiment_id: 2026-11-30_aruco_d435
+title: "ArUco detector on the RealSense D435 through ROS 2"
+date: "2026-11-30"
+operators: [Mohamed Taher GUERBEJ]
+git_commit: ""
+validation_level: hardware (camera only; no robot)
+data_kind: physical
+hardware:
+  camera: "Intel RealSense D435, serial 147122074884, firmware 5.17.0.10, USB 3.2"
+  profile: "RGB 640x480@30, rgb8, auto exposure (driver default)"
+  intrinsics: "factory camera_info (camera_info_factory.yaml); distortion reported as all zeros; NOT our calibration"
+  robot: none
+  gripper: none
+  target: "cube with ArUco DICT_4X4_50 ID 0, on a perforated table, camera looking down (marker size TO MEASURE)"
+dataset:
+  id: 2026-11-30_aruco_d435
+  location: >
+    data/perception/2026-11-30_aruco_d435_bag (rosbag2: target_corners, detections, camera_info; 195 s) and
+    data/perception/2026-11-30_aruco_d435_video (raw.mkv lossless FFV1, annotated.mp4, frames.csv; last 107 s only).
+    Local only, not in git.
+methods:
+  - name: aruco_subpix
+    role: primary
+    parameters: {config: ros2_ws/src/ur3e_perception/config/aruco.yaml}
+protocol: >
+  ros2 launch ur3e_bringup camera.launch.py color_profile:=640,480,30;
+  ros2 run ur3e_perception aruco_detector --ros-args --params-file .../config/aruco.yaml;
+  ros2 bag record the 3 topics; record_video.py for the video. ROS_LOCALHOST_ONLY=1, ROS_DOMAIN_ID=77.
+  Cube resting, then moved by hand, then resting (short session; the full protocol was not run).

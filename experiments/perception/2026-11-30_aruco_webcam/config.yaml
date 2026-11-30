@@ -1,0 +1,22 @@
+subsystem: perception
+experiment_id: 2026-11-30_aruco_webcam
+title: "ArUco detector on the laptop webcam, hand-held cube"
+date: "2026-11-30"
+operators: [Mohamed Taher GUERBEJ]
+git_commit: ""
+validation_level: offline
+data_kind: physical
+hardware:
+  camera: "laptop integrated webcam (Bison Integrated Camera, /dev/video0), not calibrated"
+  profile: "640x480, ~31 fps (driver default)"
+  robot: none
+  gripper: none
+  target: "cube with ArUco DICT_4X4_50 ID 0 (marker size TO MEASURE)"
+dataset:
+  id: 2026-11-30_aruco_webcam
+  location: "data/perception/2026-11-30_aruco_webcam/ (local only; video shows people)"
+methods:
+  - name: aruco_subpix
+    role: primary
+    parameters: {config: ros2_ws/src/ur3e_perception/config/aruco.yaml}
+protocol: "hand-held cube in front of the webcam for 1800 frames; no ground truth"

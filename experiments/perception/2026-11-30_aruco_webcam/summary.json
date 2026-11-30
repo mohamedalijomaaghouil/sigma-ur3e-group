@@ -1,0 +1,27 @@
+{
+  "source": "webcam 0",
+  "frames": 1800,
+  "target_detected": 484,
+  "target_ambiguous": 0,
+  "detection_rate": 0.2688888888888889,
+  "processing_ms": {
+    "median": 1.1825085000509716,
+    "p95": 1.5591679501994802,
+    "max": 4.348579000179598
+  },
+  "config": {
+    "dictionary": "DICT_4X4_50",
+    "target_id": 0,
+    "corner_refinement": "subpix",
+    "refinement_win_size": 5,
+    "refinement_max_iterations": 30,
+    "refinement_min_accuracy": 0.01,
+    "min_marker_perimeter_rate": 0.03,
+    "lost_after_frames": 1
+  },
+  "opencv": "4.8.1",
+  "aruco_api": "detector",
+  "machine": "x86_64",
+  "python": "3.10.12",
+  "data_kind": "physical"
+}
