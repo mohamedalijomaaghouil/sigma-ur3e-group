@@ -1,0 +1,55 @@
+# UNIT-MARKER parameters for the 30/11/2026 D435 session: the marker side is NOT measured yet, so marker_side_m = 1.0
+# and every translation is in MARKER SIDES. Metric thresholds are rescaled assuming a side of about 4 cm
+# (1 cm = 0.25 side); rotation, pixel and time thresholds are unchanged.
+aruco_pose_estimator:
+  ros__parameters:
+    image_topic: /camera/color/image_raw
+    camera_info_topic: /camera/color/camera_info
+    intrinsics_source: camera_info_topic   # camera_info_topic (factory now, calibrated relay later) | file
+    camera_info_file: ""                   # camera_info YAML from our ChArUco calibration (intrinsics_source: file)
+    expected_frame_id: camera_color_optical_frame   # used with a file (the topic carries its own frame)
+    image_is_rectified: false              # raw image: PnP uses K and D; rectified: P and D = 0
+    marker_side_m: 1.0                     # UNIT marker (real side TO MEASURE): translations in marker sides
+    dictionary: DICT_4X4_50
+    target_id: 0
+    corner_refinement: subpix
+    edge_support: true
+    lost_after_frames: 1
+    method: ippe_square_lm                 # ippe_square_lm (default: IPPE candidates + LM) | ippe_square | iterative
+    compare_method: ""                     # "iterative" to log the other method alongside (log_path)
+    filter: none                           # none (raw, default) | ema | window | one_euro
+    filter_alpha: 0.3
+    filter_window: 5
+    filter_min_cutoff_hz: 1.0
+    filter_beta_t: 50.0                    # one-euro speed gain, translation [per m/s]
+    filter_beta_r: 5.0                     # one-euro speed gain, rotation [per rad/s]
+    desired_pose_file: ""                  # YAML written by teach mode or a manual file (config/desired_pose_manual_template.yaml)
+    teach_samples: 60
+    desired_save_dir: /home/guerbej/sigma-ur3e-group/experiments/pose_estimation/2026-11-30_aruco_pose_d435/desired
+    teach_max_translation_std_m: 0.05     # sides
+    teach_max_rotation_rms_deg: 2.0
+    teach_max_translation_drift_m: 0.025   # sides
+    teach_max_rotation_drift_deg: 0.5
+    publish_debug_image: true
+    publish_tf: true
+    log_path: ""                           # per-image CSV (experiments)
+    checks:
+      min_depth_m: 0.5                  # sides
+      max_reproj_rms_px: 1.0
+      max_reproj_corner_px: 2.0
+      ambiguity_ratio: 2.0
+      ambiguity_abs_px: 0.3
+      ambiguity_same_pose_deg: 3.0
+      ambiguity_tolerance_deg: 10.0
+      resolve_ambiguity_with_history: true
+      min_side_px: 20.0
+      min_corner_angle_deg: 20.0
+      max_side_ratio: 5.0
+      min_edge_support: 0.85
+      max_image_age_s: 0.15
+      history_timeout_s: 0.5
+      max_linear_speed_mps: 25.0        # sides/s
+      max_angular_speed_dps: 180.0
+      jump_margin_m: 0.25               # sides
+      jump_margin_deg: 5.0
+      relock_frames: 3

@@ -1,0 +1,19 @@
+subsystem: pose_estimation
+experiment_id: 2026-11-30_aruco_pose_d435
+title: "ArUco pose on the D435: 60 Hz pipeline, PnP methods, teach mode (static cube)"
+date: "2026-11-30"
+operators: [Mohamed Taher GUERBEJ]
+git_commit: ""
+validation_level: hardware (camera only; no robot)
+data_kind: physical
+hardware:
+  camera: "Intel RealSense D435, serial 147122074884, FW 5.17.0.10, USB 3.2"
+  profile: "RGB 640x480@60, auto exposure"
+  intrinsics: "factory camera_info (camera_info_factory_640x480.yaml), zero distortion reported"
+  target: "cube, ArUco DICT_4X4_50 ID 0, marker side NOT MEASURED (marker_side_m = 1.0: translations in marker sides)"
+methods:
+  - {name: ippe_square_lm, role: primary}
+  - {name: ippe_square, role: alternative}
+  - {name: iterative, role: alternative}
+parameters: unit_marker_params.yaml
+protocol: "see notes.md (run_session.sh, pose_offline, record_video.py)"

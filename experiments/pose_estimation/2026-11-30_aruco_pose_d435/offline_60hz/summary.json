@@ -1,0 +1,63 @@
+{
+ "frames": 1294,
+ "valid": {
+  "ippe_square": 1294,
+  "ippe_square_lm": 1294,
+  "iterative": 1294
+ },
+ "marker_side_m": 1.0,
+ "methods": [
+  "ippe_square",
+  "ippe_square_lm",
+  "iterative"
+ ],
+ "camera": {
+  "source": "file:/home/guerbej/sigma-ur3e-group/experiments/pose_estimation/2026-11-30_aruco_pose_d435/camera_info_factory_640x480.yaml",
+  "width": 640,
+  "height": 480,
+  "frame_id": "camera_color_optical_frame",
+  "image_is_rectified": false,
+  "distortion_model": "plumb_bob",
+  "K": [
+   603.837646484375,
+   0.0,
+   333.5679626464844,
+   0.0,
+   603.9025268554688,
+   248.45584106445312,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "D": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "checks": {
+  "min_depth_m": 0.5,
+  "max_reproj_rms_px": 1.0,
+  "max_reproj_corner_px": 2.0,
+  "ambiguity_ratio": 2.0,
+  "ambiguity_abs_px": 0.3,
+  "ambiguity_same_pose_deg": 3.0,
+  "ambiguity_tolerance_deg": 10.0,
+  "resolve_ambiguity_with_history": true,
+  "min_side_px": 20.0,
+  "min_corner_angle_deg": 20.0,
+  "max_side_ratio": 5.0,
+  "min_edge_support": 0.85,
+  "max_image_age_s": "disabled offline",
+  "history_timeout_s": 0.5,
+  "max_linear_speed_mps": 25.0,
+  "max_angular_speed_dps": 180.0,
+  "jump_margin_m": 0.25,
+  "jump_margin_deg": 5.0,
+  "relock_frames": 3
+ },
+ "opencv": "4.8.1",
+ "source": "/home/guerbej/sigma-ur3e-group/data/perception/2026-11-30_aruco_pose_d435_video/raw.mkv"
+}

@@ -1,0 +1,37 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (marker plane, 5 cm cells)
+      Enabled: true
+      Cell Size: 0.05
+      Plane Cell Count: 10
+      Reference Frame: aruco_marker
+      Plane: XY
+    - Class: rviz_default_plugins/TF
+      Name: TF (camera, marker, desired camera)
+      Enabled: true
+      Show Names: true
+      Show Axes: true
+      Show Arrows: true
+      Marker Scale: 0.3
+    - Class: rviz_default_plugins/Image
+      Name: Pose overlay
+      Enabled: true
+      Topic:
+        Value: /perception/aruco/pose_debug_image
+  Global Options:
+    Fixed Frame: aruco_marker
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 0.8
+      Focal Point: {X: 0, Y: 0, Z: 0.1}
+      Pitch: 0.6
+      Yaw: 0.8

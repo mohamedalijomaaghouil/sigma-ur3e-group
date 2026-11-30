@@ -1,0 +1,71 @@
+schema: ur3e_desired_marker_pose/1
+created: '2026-11-30T12:28:18'
+method: teach
+note: ''
+conventions:
+  stored_transform: 'T_camdes_marker: pose of the marker in the desired camera optical
+    frame (p_camdes = T_camdes_marker * p_marker)'
+  units: SI (m, rad); quaternion order x, y, z, w
+  camera_frame: 'optical: x right, y down, z forward (REP 103)'
+  marker_frame: origin at the centre of the black square, x from corner 0 to corner
+    1, y from corner 3 to corner 0, z out of the marker face (towards the camera)
+target:
+  dictionary: DICT_4X4_50
+  marker_id: 0
+  marker_side_m: 1.0
+T_camdes_marker:
+  translation_m:
+  - 0.4190678269748591
+  - -0.3440212733970498
+  - 6.651413871168108
+  quaternion_xyzw:
+  - -0.9442712134480713
+  - -0.3267366011395402
+  - -0.0044154593682393245
+  - 0.039693483692609256
+T_marker_camdes:
+  translation_m:
+  - -0.3454082642904318
+  - -0.04880226388812936
+  - 6.66435191415654
+  quaternion_xyzw:
+  - 0.9442712134480713
+  - 0.3267366011395402
+  - 0.0044154593682393245
+  - 0.039693483692609256
+teach:
+  samples: 60
+  duration_s: 0.9911141395568848
+  translation_std_m:
+  - 0.00027812971704387616
+  - 0.00035528601148737156
+  - 0.0017262956114298328
+  rotation_rms_deg: 0.6664638530860898
+  translation_drift_m: 0.00048335891117822665
+  rotation_drift_deg: 0.03787897218525364
+  stamp_first: 1796038097.6673188
+  stamp_last: 1796038098.658433
+  restarts: 0
+calibration:
+  source: camera_info_topic:/camera/color/camera_info
+  width: 640
+  height: 480
+  frame_id: camera_color_optical_frame
+  image_is_rectified: false
+  distortion_model: plumb_bob
+  K:
+  - 603.837646484375
+  - 0.0
+  - 333.5679626464844
+  - 0.0
+  - 603.9025268554688
+  - 248.45584106445312
+  - 0.0
+  - 0.0
+  - 1.0
+  D:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0

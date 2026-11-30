@@ -1,5 +1,7 @@
 # Group B — Pose Estimation and Position-Based Visual Servoing (PBVS)
 
+> **30/11/2026:** the ArUco reference pose (PBVS-02) is implemented: see [POSE_ESTIMATION.md](POSE_ESTIMATION.md) (`ippe_square_lm`, validity checks, desired pose, 60 Hz on the D435).
+
 Development guide for Group B. Status: plan agreed in planning on 26/11/2026, pending confirmation by the group. Live task status: dashboard → **PBVS**, data in [`progress.yaml`](../progress.yaml) (`vs_tasks`, group `pbvs`).
 
 Common rules that apply here: [conventions.md](conventions.md) (frames, units, twists), [architecture.md](architecture.md) (interfaces), [workflow.md](workflow.md) (Git, experiments, evidence), [VISUAL_SERVOING_BENCHMARK.md](VISUAL_SERVOING_BENCHMARK.md) (final comparison).
