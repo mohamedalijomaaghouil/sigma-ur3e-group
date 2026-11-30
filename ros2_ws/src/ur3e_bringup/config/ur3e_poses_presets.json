@@ -1,0 +1,112 @@
+{
+  "Home": {
+    "ur_deg": [
+      0.0,
+      -90.0,
+      0.0,
+      -90.0,
+      0.0,
+      0.0
+    ],
+    "description": "Safe resting position (compact vertical arm)"
+  },
+  "Observation_Table": {
+    "ur_deg": [
+      0.0,
+      -60.0,
+      90.0,
+      -120.0,
+      -90.0,
+      0.0
+    ],
+    "description": "Top-down overhead view of the workbench (camera facing downwards)"
+  },
+  "Inspection_High": {
+    "ur_deg": [
+      30.0,
+      -75.0,
+      70.0,
+      -85.0,
+      -90.0,
+      30.0
+    ],
+    "description": "High tilted overview for global object and ArUco detection"
+  },
+  "Inspection_Low": {
+    "ur_deg": [
+      -30.0,
+      -45.0,
+      110.0,
+      -155.0,
+      -90.0,
+      -30.0
+    ],
+    "description": "Close low view for detailed inspection and fine calibration"
+  },
+  "Pre_Grasp_Pose": {
+    "ur_deg": [
+      0.0,
+      -50.0,
+      100.0,
+      -140.0,
+      -90.0,
+      0.0
+    ],
+    "description": "Pre-grasp position above the gripping zone"
+  },
+  "Pick_Approach": {
+    "ur_deg": [
+      0.0,
+      -42.0,
+      115.0,
+      -163.0,
+      -90.0,
+      0.0
+    ],
+    "description": "Low approach position for picking object"
+  },
+  "Place_Bin": {
+    "ur_deg": [
+      90.0,
+      -55.0,
+      95.0,
+      -130.0,
+      -90.0,
+      90.0
+    ],
+    "description": "Drop-off position in sorting bin on the right (+90° base)"
+  },
+  "Retract_Safe": {
+    "ur_deg": [
+      0.0,
+      -90.0,
+      -90.0,
+      -90.0,
+      90.0,
+      0.0
+    ],
+    "description": "Retracted obstacle avoidance and transit position"
+  },
+  "Calibration_HandEye": {
+    "ur_deg": [
+      15.0,
+      -65.0,
+      85.0,
+      -110.0,
+      -75.0,
+      15.0
+    ],
+    "description": "Calibrated position for observing ArUco marker #582"
+  },
+  "Observation_Main_Face": {
+    "ur_deg": [
+      0.0,
+      -75.0,
+      75.0,
+      0.0,
+      90.0,
+      0.0
+    ],
+    "description": "Horizontal camera facing operator for hand tracking (STOP posture = 0°)"
+  }
+}

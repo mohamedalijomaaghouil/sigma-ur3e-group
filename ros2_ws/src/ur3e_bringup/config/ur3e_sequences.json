@@ -1,0 +1,70 @@
+[
+  {
+    "type": "GOTO_POSE",
+    "target": "Home",
+    "duration": 3.0,
+    "description": "Initialization to Home position"
+  },
+  {
+    "type": "GOTO_POSE",
+    "target": "Observation_Table",
+    "duration": 2.5,
+    "description": "Move down to overhead observation view"
+  },
+  {
+    "type": "WAIT",
+    "duration": 1.5,
+    "description": "Pause for vision acquisition / ArUco detection"
+  },
+  {
+    "type": "GOTO_POSE",
+    "target": "Inspection_High",
+    "duration": 2.0,
+    "description": "Switch to high inspection view angle"
+  },
+  {
+    "type": "WAIT",
+    "duration": 1.0,
+    "description": "Pause for optical acquisition"
+  },
+  {
+    "type": "GOTO_POSE",
+    "target": "Pre_Grasp_Pose",
+    "duration": 2.5,
+    "description": "Pre-grasp approach"
+  },
+  {
+    "type": "GOTO_POSE",
+    "target": "Pick_Approach",
+    "duration": 1.5,
+    "description": "Lower onto object (Pick)"
+  },
+  {
+    "type": "WAIT",
+    "duration": 1.0,
+    "description": "Simulate object grasping"
+  },
+  {
+    "type": "GOTO_POSE",
+    "target": "Observation_Table",
+    "duration": 2.0,
+    "description": "Ascend with object"
+  },
+  {
+    "type": "GOTO_POSE",
+    "target": "Place_Bin",
+    "duration": 3.0,
+    "description": "Rotate towards drop-off bin (Place)"
+  },
+  {
+    "type": "WAIT",
+    "duration": 1.0,
+    "description": "Simulate object release"
+  },
+  {
+    "type": "GOTO_POSE",
+    "target": "Home",
+    "duration": 3.0,
+    "description": "Return to safe Home position"
+  }
+]
