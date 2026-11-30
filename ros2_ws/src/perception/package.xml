@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>perception</name>
+  <version>0.1.0</version>
+  <description>RGB-only ArUco 6D pose, OpenCV contour detection, ray-plane 3D localization, two-view SfM, and YOLOv8 detector (B4, ROS 2 Jazzy).</description>
+  <maintainer email="kamil.benmadi@sigma-clermont.fr">Kevin PALAIO CORREIA</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>ur3e_velocity</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
