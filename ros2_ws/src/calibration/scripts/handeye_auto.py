@@ -150,8 +150,10 @@ def main():
     p.add_argument("--acc", type=float, default=0.3)
     p.add_argument("--min-height", type=float, default=0.20, help="min TCP height above board (m)")
     p.add_argument("--dry-run", action="store_true")
-    # rough X = T_tcp_cam from try 1 (8 consistent samples, PARK): enough to aim the camera
-    p.add_argument("--x-guess", type=float, nargs=6, default=[-0.029, 0.066, 0.026, 0.0, 0.0, 0.0])
+    # X = T_tcp_cam measured on 30/11 (DANIILIDIS, 11 samples) with the pendant TCP at 131 mm below the
+    # flange. The old guess (-0.029, 0.066, 0.026) was for TCP 30 mm: with TCP 131 mm it put the camera,
+    # hence the TABLE, 13 cm too low (table check 13 cm too permissive). If the pendant TCP changes, update this.
+    p.add_argument("--x-guess", type=float, nargs=6, default=[-0.032, 0.0675, -0.1061, 0.0215, -0.0166, -0.0083])
     args = p.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
