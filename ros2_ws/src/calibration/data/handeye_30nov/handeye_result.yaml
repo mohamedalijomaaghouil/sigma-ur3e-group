@@ -192,28 +192,31 @@ methods:
     - 0.6049958642865728
     - 1.1879957707173006
     - 0.3869204277403717
-tcp_offset_flange_mm_at_collection:
-- -0.9
-- -0.4
-- 131.2
 X_flange_cam:
-- - 0.9998634898064737
-  - 0.004461629035717023
-  - -0.015908979174269876
-  - -0.03323566015376051
-- - -0.004779785526644907
-  - 0.9997882156781224
-  - -0.020016928872200978
-  - 0.06680188581373472
-- - 0.01581630179084162
-  - 0.020090237865767795
-  - 0.9996730600252054
-  - 0.02505387774258519
+- - 0.9998275660656308
+  - 0.00808524287896747
+  - -0.016717266010469942
+  - -0.03200431608884335
+- - -0.00844206568893884
+  - 0.9997356645583677
+  - -0.02138533462311583
+  - 0.06751546234377946
+- - 0.016539941420100294
+  - 0.021522775323528816
+  - 0.999631532355894
+  - 0.02649733236035043
 - - 0.0
   - 0.0
   - 0.0
   - 1.0
-note: 'X_tool0_cam is relative to the TCP set on the pendant (tool0_controller, TCP
-  131 mm below the flange on 30/11; it was 30 mm on 26/11). X_flange_cam = flange
-  (DH tool0, nominal kinematics) -> camera optical frame: use this one if the pendant
-  TCP changes.'
+note: 'X_tool0_cam is relative to the ACTIVE pendant TCP (tool0_controller). Active
+  TCP read with rtde_control.getTCPOffset() on 30/11: (0, 0, 132.6 mm, 0, 0, 0), set
+  by the OnRobot URCap (Installation>TCP shows 0). X_flange_cam = TCP_offset * X_tool0_cam
+  = flange (tool0) -> camera optical frame: use it if the TCP changes.'
+tcp_offset_pendant:
+- 0.0
+- 0.0
+- 0.1326
+- 0.0
+- 0.0
+- 0.0

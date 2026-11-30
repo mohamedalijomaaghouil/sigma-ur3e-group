@@ -93,7 +93,7 @@ MIN_TIP_ABOVE_TABLE = 0.08 # finger tips / flange above the table plane
 # Camera centre in the flange frame (measured by the hand-eye calibration). Model distances
 # (camera centre <-> link axis): contact pose 45 mm to the forearm; all real collision-free poses
 # (26/11 + 30/11 samples) >= 141 mm, start pose 130 mm to the wrist segment -> threshold 100 mm.
-CAM_IN_FLANGE = np.array([-0.033, 0.067, 0.025])   # from the 30/11 hand-eye result (X_flange_cam)
+CAM_IN_FLANGE = np.array([-0.032, 0.0675, 0.0265])   # X_flange_cam, 30/11 hand-eye + exact pendant TCP
 MIN_CAM_ARM = 0.10
 
 
