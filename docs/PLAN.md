@@ -1,6 +1,10 @@
 # Vision-Based UR3e Project — Group Plan
 
+**Version française :** [`PLAN_FR.md`](PLAN_FR.md) | **Task Checklist & Assignments:** [`../TASKS.md`](../TASKS.md)  
 Started 10/11/2026. Edit this file through a pull request like any other file.
+
+> [!WARNING]
+> **Target Environment:** Everything in this workspace runs on **Ubuntu 24.04.5 LTS** with **ROS 2 Jazzy Jalisco** (Python 3.12). Lab PC OS/ROS 2 confirmation remains tracked in open questions below.
 
 ## Project in one paragraph
 

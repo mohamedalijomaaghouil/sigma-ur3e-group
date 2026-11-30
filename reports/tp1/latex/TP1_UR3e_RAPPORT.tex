@@ -1,0 +1,168 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+
+\geometry{margin=2.2cm}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textbf{AIR 3A} --- Commande Manipulateur UR3e \& Vision}
+\rhead{\small Rapport de TP 1}
+\cfoot{\thepage}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.96,0.97,0.98}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\LARGE\bfseries Rapport Technique --- TP 1\par}
+  \vspace{0.8cm}
+  {\huge\bfseries Commande et Contrôle du Robot UR3e\\sous ROS 2 Humble\par}
+  \vspace{1cm}
+  {\Large\itshape Module : Commande des Manipulateurs \& Vision Robotique (AIR 3A)\par}
+  \vspace{2.5cm}
+  \begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,title=\textbf{Cellule Robotique UR3e \& Caméra Intel RealSense D435}]
+    \textbf{Élèves / Auteurs :} Équipe AIR 3A (Kamil BENMADI \& Équipe Projet)\\
+    \textbf{Robot Manipulateur :} Universal Robots UR3e (e-Series)\\
+    \textbf{Capteur de Vision :} Intel RealSense D435 (Montage Eye-in-Hand)\\
+    \textbf{Environnement :} ROS 2 Humble Hawksbill / Ubuntu 22.04 LTS\\
+    \textbf{Date :} Octobre 2026
+  \end{tcolorbox}
+  \vfill
+  {\large Année Académique 2026--2027\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introduction et Objectifs du TP}
+Ce travail pratique est consacré à la prise en main complète du bras manipulateur collaboratif \textbf{Universal Robots UR3e} dans un écosystème \textbf{ROS 2 Humble}. 
+
+S'appuyant sur l'expérience préalable acquise au sein du laboratoire CiTIUS sur le modèle grand frère (UR5e), l'ensemble des modules a été transposé, adapté et enrichi pour répondre aux contraintes du robot UR3e :
+\begin{enumerate}
+    \item Installation et configuration des pilotes matériels ROS 2 (\texttt{Universal\_Robots\_ROS2\_Driver}, \texttt{Universal\_Robots\_ROS2\_Description}).
+    \item Intégration du gestionnaire de planification de trajectoires \textbf{MoveIt 2}.
+    \item Validation du comportement cinématique et dynamique en simulation Gazebo et RViz 2.
+    \item Développement d'un programme Python dédié au déplacement en coordonnées cartésiennes (\texttt{ur3e\_cartesian\_moveit.py}).
+    \item Conception d'un studio de contrôle interactif (\texttt{ur3e\_robot_studio.py}) doté d'un panneau de pilotage des 6 angles articulaires et d'un visualiseur en direct pour la caméra Intel RealSense D435.
+\end{enumerate}
+
+\section{Comparatif Technologique : UR5e vs UR3e}
+Le tableau ci-dessous résume les spécifications comparées entre les robots manipulateurs UR5e et UR3e :
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Universal Robots UR5e} & \textbf{Universal Robots UR3e} & \textbf{Conséquence Pratique} \\
+\midrule
+Portée utile (\textit{Reach}) & 850 mm & \textbf{500 mm} & Espace d'action plus compact \\
+Charge utile nominale & 5.0 kg & \textbf{3.0 kg} & Adapté aux caméras et pinces légères \\
+Masse totale & 20.6 kg & \textbf{11.2 kg} & Inertie réduite, transportabilité \\
+Vitesse max. poignets (J4--J6) & 180$^\circ$/s ($\pi$ rad/s) & \textbf{360$^\circ$/s ($2\pi$ rad/s)} & Dynamique d'orientation 2$\times$ supérieure \\
+Axe Poignet 3 (J6) & $\pm 360^\circ$ & \textbf{Rotation Infinie} & Vissage continu sans débobinage \\
+Répétabilité ISO 9283 & $\pm 0.03$ mm & $\pm 0.03$ mm & Précision sub-millimétrique conservée \\
+\bottomrule
+\end{tabular}
+\caption{Comparatif des caractéristiques mécaniques et dynamiques UR5e vs UR3e.}
+\end{table}
+
+\section{Modélisation Géométrique et Cinématique de l'UR3e}
+L'UR3e est un robot sériel à 6 degrés de liberté rotoïdes ($6R$). Selon la convention standard de Denavit-Hartenberg (DH), la matrice de passage élémentaire entre les repères $R_{i-1}$ et $R_i$ s'écrit :
+\begin{equation}
+T_{i-1}^{i} = \begin{bmatrix}
+\cos\theta_i & -\sin\theta_i \cos\alpha_i & \sin\theta_i \sin\alpha_i & a_i \cos\theta_i \\
+\sin\theta_i & \cos\theta_i \cos\alpha_i & -\cos\theta_i \sin\alpha_i & a_i \sin\theta_i \\
+0 & \sin\alpha_i & \cos\alpha_i & d_i \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\end{equation}
+
+Les paramètres numériques issus des fichiers de calibration d'usine (\texttt{my\_ur3e\_calibration.yaml}) sont répertoriés ci-après :
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{Articulation ($i$)} & \textbf{Nom} & $a_i$ (m) & $\alpha_i$ (rad) & $d_i$ (m) & \textbf{Plage Articulaire} \\
+\midrule
+1 & Base (Pan) & 0.0 & $+\pi/2$ & 0.151955 & $[-360^\circ, +360^\circ]$ \\
+2 & Épaule (Lift) & $-0.243807$ & 0.0 & 0.0 & $[-360^\circ, +360^\circ]$ \\
+3 & Coude (Elbow) & $-0.213260$ & 0.0 & 0.131205 & $[-180^\circ, +180^\circ]$ \\
+4 & Poignet 1 & 0.0 & $+\pi/2$ & 0.0 & $[-360^\circ, +360^\circ]$ \\
+5 & Poignet 2 & 0.0 & $-\pi/2$ & 0.085471 & $[-360^\circ, +360^\circ]$ \\
+6 & Poignet 3 & 0.0 & 0.0 & 0.092079 & $[-360^\circ, +360^\circ]$ \\
+\bottomrule
+\end{tabular}
+\caption{Paramètres Denavit-Hartenberg calibrés de l'UR3e.}
+\end{table}
+
+Le modèle géométrique direct (MGD) s'obtient par le produit matriciel ordonné :
+\begin{equation}
+T_{0}^{6}(q) = \prod_{i=1}^{6} T_{i-1}^{i}(q_i)
+\end{equation}
+
+\section{Commande Cartésienne sous MoveIt 2}
+Le script \texttt{ur3e\_cartesian\_moveit.py} répond à l'exigence de l'étape 4 en autorisant la commande directe de l'effecteur (\texttt{tool0}) en position ($X, Y, Z$) et en orientation (Euler $Roll, Pitch, Yaw$ convertis en quaternions) :
+\begin{itemize}
+    \item \textbf{Mode Interactif :} Détection automatique de la pose TCP actuelle via le serveur TF, affichage dynamique en millimètres et invite pour la saisie des coordonnées cibles.
+    \item \textbf{Mode Scripté :} Ligne de commande directe :
+    \begin{lstlisting}[language=bash]
+python3 "UR3e manip/ur3e_cartesian_moveit.py" --x 0.25 --y -0.10 --z 0.22 --roll 180 --pitch 0 --yaw 15 --cartesian
+    \end{lstlisting}
+    \item \textbf{Interpolation Cartésienne :} Échantillonnage régulier par pas maximal de 5 mm avec évitement de singularités et contrôle de vitesse paramétrable.
+\end{itemize}
+
+\section{Interface Studio UR3e et Vision Intel RealSense}
+L'application graphique \texttt{ur3e\_robot\_studio.py} centralise :
+\begin{itemize}
+    \item Le contrôle individuel des 6 angles articulaires via sliders, spinboxes et touches de jog incrémental ($\pm 1^\circ, \pm 5^\circ, \pm 15^\circ$).
+    \item L'affichage en temps réel du flux vidéo de la caméra Intel RealSense D435 (Topic ROS 2, périphérique USB ou mire synthétique dynamique).
+    \item La détection en direct des marqueurs ArUco (notamment le marqueur \#582 employé pour la calibration \textit{eye-in-hand}).
+    \item La bibliothèque de postures clés (\texttt{ur3e\_poses\_presets.json}) et le séquenceur temporel d'opérations d'inspection.
+    \item Le système de capture instantanée associant l'image enregistrée aux angles articulaires et à la pose cartésienne du TCP dans un fichier JSON compagnon.
+    \item L'arrêt d'urgence logiciel immédiat.
+\end{itemize}
+
+\section{Conclusion et Perspectives}
+Ce travail de TP 1 valide l'ensemble de la chaîne de commande et de simulation du robot UR3e. L'interfaçage réussi avec MoveIt 2 et l'intégration du visualiseur de caméra au sein du studio de commande établissent un socle technique robuste pour aborder immédiatement les phases de détection d'objets (YOLO), d'estimation de pose 6D et d'asservissement visuel du Projet 3A.
+
+\end{document}

@@ -1,0 +1,153 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{../template/ur3e_step_style}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{sigmablue}\textbf{AIR 3A} — Step 3: Perception \& 6D Pose Estimation}
+\fancyhead[R]{\small\color{darkslate}SIGMA Clermont / Clermont Auvergne INP}
+\fancyfoot[L]{\footnotesize\color{codegray}K. Benmadi, K. Palaio Correia, M. T. Guerbej, M. A. Jomaa Ghouil, D. Moutih}
+\fancyfoot[R]{\footnotesize\bfseries\color{sigmablue}Page \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+\includegraphics[width=7.2cm]{../template/logo_sigma.png}\\[0.5cm]
+{\scshape\Large Clermont Auvergne INP — SIGMA Clermont}\\
+{\large\bfseries 3\textsuperscript{rd} Year — Module Application of Intelligent Robotics (AIR 3A)}\\[0.6cm]
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.3cm]
+{\LARGE\bfseries\color{sigmablue} PROGRESS MINI-REPORT — STEP 3}\\[0.2cm]
+{\Large\bfseries Object Detection \& 6D Pose Estimation (RGB-Only)}\\
+{\large\textit{Multi-Dictionary ArUco, Classical OpenCV vs YOLOv8, and Structure-from-Motion (SfM)}}\\
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.6cm]
+
+\begin{fichebox}[Step 3 Technical Scope (\texttt{Project-3A.pdf})]
+\begin{itemize}
+    \item \textbf{6D ArUco markers:} \texttt{ArucoCalibrationDetector} (8 dictionaries in Auto-Detect mode, sub-pixel refinement, \texttt{solvePnPGeneric(IPPE\_SQUARE)} + \texttt{solvePnPRefineLM}).
+    \item \textbf{Object detection (OpenCV vs Deep Learning):} \texttt{GeometricShapeDetector} (circular HSV + moments + PCA + ray-plane intersection) vs \texttt{grasp\_detector.py} (RGB-only YOLOv8).
+    \item \textbf{6D Pose (OpenCV vs DL vs SfM):} \texttt{sfm\_pose\_estimator.py} (SIFT/ORB + Essential Matrix + DLT Triangulation + Bundle Adjustment + kinematic metric scale gauge).
+\end{itemize}
+\end{fichebox}
+
+\vfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushleft\small
+\textbf{\color{sigmablue} Students (AIR 3A Group):}\\
+Kamil BENMADI, Kevin PALAIO CORREIA,\\
+Mohamed Taher GUERBEJ, Mohamed Ali JOMAA GHOUIL,\\
+Dina MOUTIH
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushright\small
+\textbf{\color{sigmablue} Supervisor:} Dr. Mohammad ALKHATIB\\
+\textbf{\color{sigmablue} Defense date:} 09/02/2027 (updated official brief)
+\end{minipage}
+\end{center}
+\end{titlepage}
+
+\selectlanguage{english}
+\tableofcontents
+\vspace{4mm}
+
+% ==============================================================================
+\section{Problem Formulation}
+% ==============================================================================
+Per \texttt{Project-3A.pdf} (Step 3), visual perception must operate exclusively from the \textbf{RGB-only} stream of the RealSense D435 camera in order to:
+\begin{enumerate}
+    \item Detect and estimate the 6D pose $(R, t) \in SE(3)$ of fiducial \textbf{ArUco} markers (e.g., \texttt{DICT\_5X5\_1000 \#582}) and extract optimal jaw contact points for the 2FG7 gripper.
+    \item Compare two families of \textbf{object detection}: classical \textbf{OpenCV} image processing versus a \textbf{Deep Learning (YOLOv8)} detector.
+    \item Compare three families of RGB-only \textbf{pose estimation}: geometric \textbf{OpenCV} (PnP / ray-plane projection), \textbf{Deep Learning}, and multi-view \textbf{Structure-from-Motion (SfM)}.
+\end{enumerate}
+
+% ==============================================================================
+\section{Solution Methods}
+% ==============================================================================
+\subsection{Multi-Dictionary ArUco and \texttt{solvePnPGeneric} + \texttt{RefineLM}}
+To eliminate brittle manual dictionary selection, \texttt{ArucoCalibrationDetector} supports an automatic multi-dictionary scan (\texttt{AUTO\_DETECT\_ID = -1}) that locks onto the detected family in real time. Sub-pixel refined corners (\texttt{CORNER\_\allowbreak REFINE\_\allowbreak SUBPIX}) feed \texttt{cv2.\allowbreak solvePnPGeneric} (using \texttt{SOLVEPNP\_\allowbreak IPPE\_SQUARE}) to disambiguate planar reflections and enforce $Z > 0$, followed by Levenberg-Marquardt nonlinear refinement (\texttt{cv2.\allowbreak solvePnPRefineLM}).
+
+\subsection{RGB-Only 3D Localization via Optical Ray-Table Plane Intersection}
+A common flaw in RGB pipelines is assuming the wrist camera points strictly downward at a fixed height ($Z_c = 0.45\text{ m}$). Whenever the wrist is tilted, that assumption causes large parallax errors. Our fix in \texttt{CameraIntrinsics.\allowbreak pixel\_to\_table\_3d()} and \texttt{grasp\_detector.py} transforms the undistorted optical ray $r_{cam}(u, v)$ into \texttt{base\_link} and solves its exact intersection with the known table elevation $Z = Z_{\text{table}}$:
+\begin{equation}
+d_{base} = {}^{base}R_{cam}\, r_{cam}(u, v), \qquad
+t = \frac{Z_{\text{table}} - p_{cam, z}}{d_{base, z}}, \qquad
+P_{base} = p_{cam} + t\, d_{base}
+\end{equation}
+
+\subsection{RGB-Only Structure-from-Motion (SfM) with Kinematic Metric Gauge}
+The module \texttt{sfm\_pose\_estimator.py} recovers metric 3D geometry from two RGB frames captured at two known joint states $(q_1, q_2)$: SIFT/ORB feature extraction, Lowe ratio matching, RANSAC Essential matrix estimation (\texttt{cv2.findEssentialMat}), pose recovery (\texttt{cv2.recoverPose}), DLT triangulation (\texttt{cv2.triangulatePoints}), metric scaling from the exact robot baseline $b = \|p_{cam}(q_2) - p_{cam}(q_1)\|_2$, and Bundle Adjustment under a fixed-baseline scale gauge constraint.
+
+% ==============================================================================
+\section{Block Diagram and Algorithm}
+% ==============================================================================
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.92, transform shape,
+    node distance=0.8cm and 1.0cm,
+    block/.style={rectangle, draw=sigmablue, fill=tipblue, rounded corners=2pt, thick, minimum height=0.75cm, align=center, font=\footnotesize\bfseries},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=sigmablue}
+]
+\node[block] (rgb) {RGB Frame (K, D)};
+\node[block, above right=0.5cm and 1.1cm of rgb] (aruco) {ArUco Auto-Detect\\IPPE\_SQUARE + LM};
+\node[block, right=1.1cm of rgb] (cv) {OpenCV Contours\\HSV + PCA + Ray-Plane};
+\node[block, below right=0.5cm and 1.1cm of rgb] (yolo) {Deep Learning (YOLOv8)\\\texttt{grasp\_detector.py}};
+\node[block, below=0.8cm of yolo] (sfm) {Multi-View SfM\\SIFT + $E$ + DLT + BA};
+\node[block, right=1.3cm of cv] (grasp) {\texttt{ContourGraspPlan}\\L/R Jaws + $J_6$ Angle};
+
+\draw[arr] (rgb) |- (aruco);
+\draw[arr] (rgb) -- (cv);
+\draw[arr] (rgb) |- (yolo);
+\draw[arr] (rgb) |- (sfm);
+\draw[arr] (aruco) -| (grasp);
+\draw[arr] (cv) -- (grasp);
+\draw[arr] (yolo) -| (grasp);
+\draw[arr] (sfm) -| (grasp);
+\end{tikzpicture}
+\caption{Step 3 multi-method perception architecture comparing OpenCV, Deep Learning (YOLOv8), and RGB-only SfM.}
+\end{figure}
+
+% ==============================================================================
+\section{Explained Code Implementation}
+% ==============================================================================
+\subsection{Ray-Plane Projection in \texttt{ur3e\_vision\_pipeline.py} and \texttt{grasp\_detector.py}}
+\begin{lstlisting}[language=Python, caption={Excerpt from ur3e\_vision\_pipeline.py: depth-free RGB-only 3D table projection}]
+def pixel_to_table_3d(self, u: float, v: float, p_cam_base: np.ndarray,
+                      R_base_cam: np.ndarray, table_z_base_m: float = 0.0):
+    rx, ry, rz = self.pixel_to_ray(u, v)   # Undistorts via cv2.undistortPoints
+    r_cam = np.array([rx, ry, rz], dtype=np.float64)
+    d_base = np.asarray(R_base_cam, dtype=np.float64) @ r_cam
+    if abs(float(d_base[2])) < 1e-3:
+        return None
+    t = (float(table_z_base_m) - float(p_cam_base[2])) / float(d_base[2])
+    return (tuple(t * r_cam), tuple(p_cam_base + t * d_base))
+\end{lstlisting}
+Likewise, \texttt{ros2\_packages/ur\_sim/scripts/grasp\_detector.py} now defaults to \texttt{use\_depth:=false} (RGB-only) using \texttt{tf2} (\texttt{base\_link <- camera\_color\_optical\_frame}), while retaining \texttt{use\_depth:=true} strictly as an optional flag. Morphological $3\times 3$ dilation widening ($2\text{ px}$) is also compensated in \texttt{dims\_mm}.
+
+% ==============================================================================
+\section{Results Analysis, Figures, and Videos}
+% ==============================================================================
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lXXXX}
+\toprule
+\textbf{Method} & \textbf{Input} & \textbf{Measured CPU Runtime} & \textbf{Verified Result (Code / Synth.)} & \textbf{Physical Cell Trial} \\
+\midrule
+ArUco \texttt{IPPE+LM} & 1 RGB view & $0.71\text{ ms}$ (measured) & ID \#582 + 8 dicts verified & \textit{[To measure]} \\
+OpenCV Contours + Ray-Plane & 1 RGB view + $Z_{\text{table}}$ & $3.47\text{ ms}$ (measured) & 8 shapes + wrap-around HSV OK & \textit{[To measure]} \\
+Deep Learning (YOLOv8) & 1 RGB view + TF & \textit{[Benchmark with .pt weights]} & RGB-only node ready (\texttt{models/}) & \textit{[Dataset + weights TBD]} \\
+SfM (SIFT + $E$ + DLT + BA) & 2 RGB views + $q_{1,2}$ & $379\text{ ms}$ (measured) & 405 inliers, reproj. $0.045\text{ px}$, $|\Delta Z|=0.66\text{ mm}$ & \textit{[Run on real object]} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of Step 3 detection and 6D pose estimation methods.}
+\end{table}
+
+\placeholderfigure{images/step3_opencv_vs_yolo.png}{Insert a side-by-side comparison showing OpenCV contour detection (PCA centroid, HSV label) versus YOLOv8 bounding-box detection on the physical target object.}{Qualitative comparison of OpenCV vs Deep Learning (YOLOv8) object detection.}{fig:step3_det}
+
+\placeholderfigure{images/step3_aruco_and_sfm.png}{Insert visualizations of 6D ArUco pose axes and the two-view metric SfM point cloud reconstructed by \texttt{sfm\_pose\_estimator.py} on real object views.}{6D pose via PnP (ArUco) and multi-view SfM reconstruction.}{fig:step3_sfm}
+
+\placeholdervideo{videos/step3\_perception\_comparison.mp4}{Record a real-time video of ArUco Auto-Detect, OpenCV contours, and YOLOv8 detection inside \texttt{UR3e Robot Studio}.}
+
+\end{document}

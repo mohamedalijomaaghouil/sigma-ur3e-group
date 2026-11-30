@@ -1,0 +1,128 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{../template/ur3e_step_style}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{sigmablue}\textbf{AIR 3A} — Step 5: Application Scenario \& System Integration}
+\fancyhead[R]{\small\color{darkslate}SIGMA Clermont / Clermont Auvergne INP}
+\fancyfoot[L]{\footnotesize\color{codegray}K. Benmadi, K. Palaio Correia, M. T. Guerbej, M. A. Jomaa Ghouil, D. Moutih}
+\fancyfoot[R]{\footnotesize\bfseries\color{sigmablue}Page \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+\includegraphics[width=7.2cm]{../template/logo_sigma.png}\\[0.5cm]
+{\scshape\Large Clermont Auvergne INP — SIGMA Clermont}\\
+{\large\bfseries 3\textsuperscript{rd} Year — Module Application of Intelligent Robotics (AIR 3A)}\\[0.6cm]
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.3cm]
+{\LARGE\bfseries\color{sigmablue} PROGRESS MINI-REPORT — STEP 5}\\[0.2cm]
+{\Large\bfseries Industrial Application Scenario \& Full Demonstrator}\\
+{\large\textit{Vision-Guided Autonomous Sorting and Manipulation with Safe Target Latching and Gemma 4}}\\[0.25cm]
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.6cm]
+
+\begin{fichebox}[Step 5 Technical Scope (\texttt{Project-3A.pdf})]
+\begin{itemize}
+    \item \textbf{End-to-end Steps 1--4 integration:} Calibrated RGB camera (Step 1) + Hand-Eye TF2 (Step 2) + ArUco/OpenCV/YOLOv8/SfM perception (Step 3) + 100 Hz Visual Servoing \& obstacle-aware MoveIt 2 / DLS IK (Step 4).
+    \item \textbf{Proposed real-world scenario:} Vision-guided industrial sorting and transfer over a cluttered workstation driven by natural-language intent (\textbf{Gemma 4 VLA}) and \textbf{Look-Mark-Latch} safety.
+    \item \textbf{Software verification:} 74/74 automated unit and integration tests passing (\texttt{test\_ur3e\_vision.py}).
+\end{itemize}
+\end{fichebox}
+
+\vfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushleft\small
+\textbf{\color{sigmablue} Students (AIR 3A Group):}\\
+Kamil BENMADI, Kevin PALAIO CORREIA,\\
+Mohamed Taher GUERBEJ, Mohamed Ali JOMAA GHOUIL,\\
+Dina MOUTIH
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushright\small
+\textbf{\color{sigmablue} Supervisor:} Dr. Mohammad ALKHATIB\\
+\textbf{\color{sigmablue} Defense date:} 09/02/2027 (updated official brief)
+\end{minipage}
+\end{center}
+\end{titlepage}
+
+\selectlanguage{english}
+\tableofcontents
+\vspace{4mm}
+
+% ==============================================================================
+\section{Problem Formulation \& Application Scenario}
+% ==============================================================================
+\textbf{Step 5} integrates all components built in Steps 1 through 4 into a cohesive real-world scenario suitable for the 5-minute live defense demonstration: \textbf{Collaborative vision- and language-guided sorting and transfer over a cluttered industrial workstation}.
+
+On the physical lab cell, the UR3e fitted with the OnRobot 2FG7 gripper and RealSense D435 operates between an instrumented black platform (mini conveyor, orange PLC box, Schneider HMI) and a beige picking desk adjacent to a Dell monitor. To ensure reliable grasping without collisions despite background clutter and gripper occlusion, the workflow adopts the \textbf{Look-Mark-Latch} safety protocol driven from \texttt{UR3e Robot Studio} and \texttt{Gemma4AgentClient}.
+
+% ==============================================================================
+\section{Solution Methods: Modular Architecture \& Safety}
+% ==============================================================================
+The software suite inside \texttt{UR3e manip/} has been refactored into clean, single-responsibility modules:
+\begin{itemize}
+    \item \texttt{ur3e\_kinematics.py}: single source of truth (calibrated URDF FK/Jacobian + Hand-Eye + $J_6$ jaw mapping).
+    \item \texttt{ur3e\_ros\_bridge.py}: unified ROS 2 Jazzy node (\texttt{/joint\_states}, \texttt{CameraInfo K+D}, synchronized controller switching).
+    \item \texttt{ur3e\_vision\_pipeline.py}: unified RGB-only perception engine (6D ArUco + OpenCV contours + ray-plane intersection).
+    \item \texttt{ur3e\_object\_servo\_controller.py}: 100 Hz visual servoing (4-corner IBVS, PBVS, Hybrid 2.5D).
+    \item \texttt{ur3e\_gem4\_assistant.py}: grasp contour analysis, multi-seed obstacle-aware DLS IK, Look-Mark-Latch FSM, and Gemma 4 agent.
+    \item \texttt{ur3e\_gripper\_2fg7.py}: direct XML-RPC driver for the OnRobot 2FG7 gripper (\texttt{:41414}).
+\end{itemize}
+
+% ==============================================================================
+\section{Block Diagram and Operational Sequence}
+% ==============================================================================
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.92, transform shape,
+    node distance=0.7cm and 0.9cm,
+    block/.style={rectangle, draw=sigmablue, fill=tipblue, rounded corners=2pt, thick, minimum height=0.72cm, align=center, font=\footnotesize\bfseries},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=sigmablue}
+]
+\node[block] (op) {Operator / Gemma 4\\(NL Query or Studio)};
+\node[block, right=of op] (scan) {\texttt{SCAN\_AND\_OBSERVE}\\Median of 3+ Static Views};
+\node[block, right=of scan] (latch) {\texttt{MARKED\_LATCHED}\\Obstacle Filter + 3D Lock};
+\node[block, below=0.8cm of latch] (pre) {\texttt{PRE\_GRASP\_APPROACH}\\Calibrated $J_6$ Alignment};
+\node[block, left=of pre] (pick) {\texttt{DESCEND\_AND\_GRASP}\\Linear Path + 2FG7 Close};
+\node[block, left=of pick] (place) {\texttt{LIFT\_AND\_MOVE}\\+ \texttt{RELEASE\_AND\_RETRACT}};
+
+\draw[arr] (op) -- (scan);
+\draw[arr] (scan) -- (latch);
+\draw[arr] (latch) -- (pre);
+\draw[arr] (pre) -- (pick);
+\draw[arr] (pick) -- (place);
+\end{tikzpicture}
+\caption{Autonomous Step 5 state machine: from Gemma 4 command to collision-free pick-and-place without blind live chasing.}
+\end{figure}
+
+% ==============================================================================
+\section{Explained Code Implementation}
+% ==============================================================================
+\begin{lstlisting}[language=Python, caption={Excerpt from ur3e\_gem4\_assistant.py: sensor-grounded intent and latched execution}]
+intent = gem4_client.query(prompt, vision_result=vis_res, grasp_plan=g_plan)
+# Step 1: Stationary target marking (rejects any false positive inside obstacle boxes)
+latched_plan, is_safe, msg = latch_target_from_observations(
+    self.observed_plans, min_z_m=self.min_z_base_m,
+    safe_pick_z_m=self.safe_pick_z_m, use_fixed_pick_z=True
+)
+# Step 2: Execute toward locked 3D target with Hand-Eye J6 compensation
+j6_deg = latched_plan.j6_delta_deg
+\end{lstlisting}
+The PyQt5 graphical user interface (\texttt{UR3eRobotStudioWindow}) integrates the 30 FPS camera overlay, live grasp inspector, and 100 Hz control loop while enforcing Qt thread safety via pyqtSignal updates for background gripper and Gemma 4 threads.
+
+% ==============================================================================
+\section{Results Analysis, Figures, and Videos}
+% ==============================================================================
+At the current milestone, the full software stack has been modularized, verified via Python bytecode compilation (\texttt{py\_compile}) and static analysis (\texttt{flake8}), and validated by \textbf{74/74 automated tests} covering: calibrated kinematics, $J_1$-invariant $J_6$ jaw transform, ray-plane projection, multi-seed IK, link-segment obstacle checks, intrinsic calibration (chessboard \& ChArUco), 5 Hand-Eye solvers, scale-constrained RGB-only SfM, IBVS/PBVS/2.5D convergence, and Look-Mark-Latch FSM execution. The remaining step is recording live hardware trials on the physical UR3e cell for the final defense.
+
+\placeholderfigure{images/step5_studio_full_scenario.png}{Insert a full screenshot of \texttt{UR3e Robot Studio} during target latching and execution of a Gemma 4 + 2FG7 pick-and-place cycle on the real cell.}{UR3e Robot Studio GUI during the full Step 5 scenario.}{fig:step5_studio}
+
+\placeholderfigure{images/step5_cell_pick_and_place.png}{Insert a 4-panel photo sequence of the physical cycle: (1) Observation above the beige desk, (2) Pre-Grasp approach, (3) 2FG7 grasp, (4) Safe placement clear of obstacles.}{Physical execution sequence of the UR3e Step 5 demonstrator.}{fig:step5_cell}
+
+\placeholdervideo{videos/step5\_final\_5min\_demo.mp4}{Full demonstration video (max 5 minutes) chaining Steps 1 through 4 in the final application scenario on the real UR3e robot.}
+
+\end{document}
