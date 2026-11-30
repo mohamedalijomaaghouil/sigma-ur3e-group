@@ -90,10 +90,11 @@ MIN_DIST_BASE = 0.20       # tool segment <-> base/shoulder vertical axis
 MIN_DIST_UPPER_ARM = 0.15  # tool segment <-> upper-arm segment
 MIN_TIP_ABOVE_TABLE = 0.08 # finger tips / flange above the table plane
 # 30/11: the CAMERA (mounted on the side of the gripper) hit the forearm while wrist 2 turned.
-# Camera centre in the flange frame (TCP offset 132 mm x rough hand-eye X). Model distances:
-# contact pose 129 mm to forearm / wrist1-wrist2 segments, normal poses >= 250 mm.
-CAM_IN_FLANGE = np.array([-0.031, 0.065, 0.158])
-MIN_CAM_ARM = 0.20
+# Camera centre in the flange frame (measured by the hand-eye calibration). Model distances
+# (camera centre <-> link axis): contact pose 45 mm to the forearm; all real collision-free poses
+# (26/11 + 30/11 samples) >= 141 mm, start pose 130 mm to the wrist segment -> threshold 100 mm.
+CAM_IN_FLANGE = np.array([-0.033, 0.067, 0.025])   # from the 30/11 hand-eye result (X_flange_cam)
+MIN_CAM_ARM = 0.10
 
 
 def collision(q, table_z=-0.03):
