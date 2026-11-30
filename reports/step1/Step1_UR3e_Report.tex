@@ -1,0 +1,167 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{../template/ur3e_step_style}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{sigmablue}\textbf{AIR 3A} — Step 1: Materials Utilization (UR3e \& D435)}
+\fancyhead[R]{\small\color{darkslate}SIGMA Clermont / Clermont Auvergne INP}
+\fancyfoot[L]{\footnotesize\color{codegray}K. Benmadi, K. Palaio Correia, M. T. Guerbej, M. A. Jomaa Ghouil, D. Moutih}
+\fancyfoot[R]{\footnotesize\bfseries\color{sigmablue}Page \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+% ==============================================================================
+% COMPACT TITLE PAGE
+% ==============================================================================
+\begin{titlepage}
+\begin{center}
+\includegraphics[width=7.2cm]{../template/logo_sigma.png}\\[0.5cm]
+{\scshape\Large Clermont Auvergne INP — SIGMA Clermont}\\
+{\large\bfseries 3\textsuperscript{rd} Year — Module Application of Intelligent Robotics (AIR 3A)}\\[0.6cm]
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.3cm]
+{\LARGE\bfseries\color{sigmablue} PROGRESS MINI-REPORT — STEP 1}\\[0.2cm]
+{\Large\bfseries Materials Utilization, Camera Calibration \& Velocity Control}\\[0.2cm]
+{\large\textit{RGB-Only RealSense D435 Acquisition, Intrinsic Calibration, and 100 Hz ROS 2 Jazzy Control}}\\[0.25cm]
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.6cm]
+
+\begin{fichebox}[Step 1 Technical Scope (\texttt{Project-3A.pdf})]
+\begin{itemize}
+    \item \textbf{Hardware platform:} Universal Robots UR3e collaborative arm (\texttt{192.168.1.102}), OnRobot 2FG7 gripper (XML-RPC \texttt{:41414}), Intel RealSense D435 in \textbf{RGB-only} mode ($640\times 480$ @ $30\text{ FPS}$).
+    \item \textbf{Software environment:} Ubuntu 24.04.5 LTS, ROS 2 Jazzy Jalisco, Python 3.12, OpenCV 4.6+.
+    \item \textbf{Covered deliverables:} Acquisition bridge \texttt{ur3e\_ros\_bridge.py}, intrinsic calibration \texttt{calibrate\_camera\_intrinsics.py}, exact URDF kinematics \texttt{ur3e\_kinematics.py}, and 100 Hz joint/velocity controllers.
+\end{itemize}
+\end{fichebox}
+
+\vfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushleft\small
+\textbf{\color{sigmablue} Students (AIR 3A Group):}\\
+Kamil BENMADI, Kevin PALAIO CORREIA,\\
+Mohamed Taher GUERBEJ, Mohamed Ali JOMAA GHOUIL,\\
+Dina MOUTIH
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushright\small
+\textbf{\color{sigmablue} Supervisor:} Dr. Mohammad ALKHATIB\\
+\textbf{\color{sigmablue} Defense date:} 09/02/2027 (updated official brief)
+\end{minipage}
+\end{center}
+\end{titlepage}
+
+\selectlanguage{english}
+\tableofcontents
+\vspace{4mm}
+
+% ==============================================================================
+\section{Problem Formulation}
+% ==============================================================================
+The goal of \textbf{Step 1} (\textit{Materials Utilization}) is to establish the two foundational subsystems of the vision-guided robotic workcell:
+\begin{enumerate}
+    \item \textbf{Calibrated RGB perception:} acquire a stable RGB-only video stream from the Intel RealSense D435 camera ($640\times 480$ @ $30\text{ FPS}$), undistort optical projection rays, and estimate the intrinsic matrix $K$ and distortion vector $D$ (chessboard or ChArUco) for quantitative comparison against factory EEPROM parameters read from \texttt{/camera/camera/color/camera\_info}.
+    \item \textbf{Joint and Cartesian velocity control:} dynamically switch the UR3e between \texttt{scaled\_joint\_\allowbreak trajectory\_\allowbreak controller} and the direct velocity interface \texttt{forward\_\allowbreak velocity\_\allowbreak controller} ($100\text{ Hz}$), while matching the ROS 2 TF kinematic chain (\texttt{base\_link -> tool0}) down to sub-millimeter precision.
+\end{enumerate}
+
+% ==============================================================================
+\section{Solution Methods}
+% ==============================================================================
+\subsection{Pinhole Model and Intrinsic Calibration \texorpdfstring{($K, D$)}{(K, D)}}
+A 3D point $P_c = [X_c, Y_c, Z_c]^T$ expressed in \texttt{camera\_color\_optical\_frame} projects onto image pixel coordinates $(u, v)$ as:
+\begin{gather}
+\begin{bmatrix} u \\ v \\ 1 \end{bmatrix} \sim K \begin{bmatrix} X_c / Z_c \\ Y_c / Z_c \\ 1 \end{bmatrix}, \qquad
+K = \begin{bmatrix} f_x & 0 & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{bmatrix}, \\
+D = [k_1,\; k_2,\; p_1,\; p_2,\; k_3] \nonumber
+\end{gather}
+Experimental calibration minimizes the root-mean-square reprojection error over $N$ planar target views (\texttt{cv2.calibrateCamera}):
+\begin{equation}
+(K^*, D^*, \{R_k, t_k\}) = \arg\min \sum_{k=1}^{N} \sum_{j=1}^{M} \left\| \mathbf{p}_{k,j}^{\text{obs}} - \pi(K, D, R_k, t_k, \mathbf{P}_j) \right\|_2^2
+\end{equation}
+Every optical ray used downstream for 3D localization is unwarped through \texttt{cv2.undistortPoints}.
+
+\subsection{Calibrated URDF Kinematics \& Differential Velocity Control}
+Instead of simplified textbook Denavit-Hartenberg tables (which introduce a $0.59\text{--}1.06\text{ mm}$ bias relative to the real arm), the shared module \texttt{ur3e\_kinematics.py} reproduces the exact \texttt{ur\_macro.xacro} transform chain parameterized with factory offsets loaded from \texttt{config/my\_ur3e\_calibration.yaml}:
+\begin{equation}
+{}^{base}T_{tool0}(q) = R_z(\pi) \cdot \prod_{i=1}^{6} \left( T_i^{\text{calib}} \, R_z(q_i) \right) \cdot T_{w3 \to tool0}
+\end{equation}
+Desired Cartesian twists $\mathcal{V} = [v, \omega]^T$ are mapped to joint velocities $\dot{q} \in \mathbb{R}^6$ via the geometric Jacobian and Damped Least Squares (DLS) pseudoinverse with hardware speed and acceleration limits:
+\begin{equation}
+\dot{q} = J^T \left(J J^T + \mu^2 I_6\right)^{-1} \mathcal{V}, \qquad \|\dot{q}\|_\infty \le \dot{q}_{\max}, \quad |\Delta \dot{q}| \le \ddot{q}_{\max}\,\Delta t
+\end{equation}
+
+% ==============================================================================
+\section{Block Diagram and Algorithm}
+% ==============================================================================
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.88, transform shape,
+    node distance=0.9cm and 0.9cm,
+    block/.style={rectangle, draw=sigmablue, fill=tipblue, rounded corners=2pt, thick, minimum height=0.85cm, align=center, font=\footnotesize\bfseries},
+    hw/.style={rectangle, draw=darkslate, fill=fichebg, rounded corners=2pt, thick, minimum height=0.85cm, align=center, font=\footnotesize},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=sigmablue}
+]
+\node[hw] (cam) {RealSense D435\\RGB 640x480 @ 30 Hz};
+\node[block, right=of cam] (bridge) {\texttt{ur3e\_ros\_bridge}\\Image + CameraInfo (K,D)};
+\node[block, right=of bridge] (vision) {\texttt{CameraIntrinsics}\\Undistort + Ray-Plane};
+\node[block, below=0.9cm of bridge] (calib) {\texttt{calibrate\_camera\_}\\ \texttt{intrinsics.py}};
+\node[block, right=of vision] (ctrl) {100 Hz Controller\\DLS + Accel Ramps};
+\node[hw, below=0.9cm of ctrl] (ur) {UR3e \texttt{ros2\_control}\\Trajectory / Velocity};
+
+\draw[arr] (cam) -- node[above, font=\tiny]{USB 3.2} (bridge);
+\draw[arr] (bridge) -- (vision);
+\draw[arr] (bridge) -- (calib);
+\draw[arr] (vision) -- (ctrl);
+\draw[arr] (ctrl) -- node[right, font=\tiny]{\texttt{Float64MultiArray}} (ur);
+\end{tikzpicture}
+\caption{Step 1 software architecture: RGB acquisition, \texttt{CameraInfo} ingestion, intrinsic calibration, and 100 Hz velocity control.}
+\end{figure}
+
+% ==============================================================================
+\section{Explained Code Implementation}
+% ==============================================================================
+\subsection{\texttt{CameraInfo} Subscription with Distortion Ingestion}
+In \texttt{UR3e manip/ur3e\_ros\_bridge.py}, both the intrinsic matrix $K$ and distortion vector $D$ published by the RealSense driver are read using sensor QoS (\texttt{qos\_profile\_\allowbreak sensor\_data}), then stored in \texttt{CameraIntrinsics} without being overwritten when resolution scales:
+\begin{lstlisting}[language=Python, caption={Excerpt from ur3e\_ros\_bridge.py: reading K and D from CameraInfo}]
+def _camera_info_callback(self, msg: CameraInfo) -> None:
+    k = list(msg.k)
+    if len(k) >= 9 and k[0] > 50.0 and k[4] > 50.0:
+        d_vals = tuple(float(v) for v in (list(msg.d)[:5] if hasattr(msg, "d") and msg.d else []))
+        if len(d_vals) < 5:
+            d_vals = d_vals + (0.0,) * (5 - len(d_vals))
+        self.latest_camera_intrinsics = (
+            float(k[0]), float(k[4]), float(k[2]), float(k[5]),
+            int(msg.width), int(msg.height), d_vals,
+        )
+\end{lstlisting}
+
+\subsection{Exact URDF Kinematics \& Synchronized Controller Switching}
+The module \texttt{ur3e\_kinematics.py} (inside \texttt{UR3e manip/}) loads \texttt{config/\allowbreak my\_ur3e\_\allowbreak calibration.yaml} directly so that forward kinematics of \texttt{tool0} in \texttt{base\_link} includes the fixed $R_z(\pi)$ rotation of \texttt{base\_link\_\allowbreak inertia}. In \texttt{ur3e\_ros\_bridge.py}, \texttt{\_switch\_\allowbreak controllers} waits up to $0.8\text{ s}$ for confirmation from the ROS 2 controller-manager service and returns the true boolean \texttt{success\_flag} instead of proceeding blind, preventing dropped initial velocity or trajectory commands.
+
+% ==============================================================================
+\section{Results Analysis, Figures, and Videos}
+% ==============================================================================
+The factory EEPROM parameters observed on the cell's RealSense D435 at $640\times 480$ are: $f_x = 603.84\text{ px}$, $f_y = 603.90\text{ px}$, $c_x = 333.57\text{ px}$, $c_y = 240.00\text{ px}$. Before acquiring physical chessboard datasets in the lab, running \texttt{calibrate\_camera\_intrinsics.py --self-test} on 10 synthetic views yields a reprojection RMSE of $0.081\text{ px}$ ($0.047\text{ mm}$ at $Z=350\text{ mm}$), and the ChArUco mode (\texttt{--charuco}) also validates below $0.6\text{ px}$.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.5cm} c c >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\toprule
+\textbf{Intrinsic Source ($640\times 480$)} & \textbf{$f_x$ (px)} & \textbf{$f_y$ (px)} & \textbf{$(c_x, c_y)$ (px)} & \textbf{Reproj. RMSE} \\
+\midrule
+RealSense Factory EEPROM (cell hardware) & $603.84$ & $603.90$ & $(333.57,\; 240.00)$ & — \\
+Synthetic self-test (10 views, \texttt{calibrate\_camera\_intrinsics.py}) & $603.02$ & $603.17$ & $(334.19,\; 240.44)$ & $0.081\text{ px}$ \\
+Physical chessboard calibration (20--30 lab views) & \textit{[To measure]} & \textit{[To measure]} & \textit{[To measure]} & \textit{[To measure]} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison between RealSense D435 factory intrinsics and OpenCV calibration pipeline.}
+\end{table}
+
+\placeholderfigure{images/step1_camera_calibration_grid.png}{Insert a screenshot showing chessboard / ChArUco corner detection across 20--30 tilted views (up to 45 deg) and per-view reprojection error bars.}{Visual validation of intrinsic calibration on a physical checkerboard target.}{fig:step1_calib}
+
+\placeholderfigure{images/step1_velocity_control_rqt.png}{Insert an \texttt{rqt\_plot} or terminal screenshot showing switching to \texttt{forward\_velocity\_controller} and 100 Hz joint velocity tracking on the UR3e.}{Execution of the 100 Hz velocity control loop on the UR3e arm.}{fig:step1_vel}
+
+\placeholdervideo{videos/step1\_camera\_and\_velocity\_demo.mp4}{Record a short video showing: (1) the RealSense RGB 30 FPS stream inside UR3e Robot Studio, (2) a MoveIt 2 Cartesian motion, and (3) 100 Hz velocity tracking.}
+
+\end{document}

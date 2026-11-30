@@ -1,0 +1,157 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{../template/ur3e_step_style}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{sigmablue}\textbf{AIR 3A} — Step 4: Open-Loop \& Visual Servoing Control}
+\fancyhead[R]{\small\color{darkslate}SIGMA Clermont / Clermont Auvergne INP}
+\fancyfoot[L]{\footnotesize\color{codegray}K. Benmadi, K. Palaio Correia, M. T. Guerbej, M. A. Jomaa Ghouil, D. Moutih}
+\fancyfoot[R]{\footnotesize\bfseries\color{sigmablue}Page \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+\includegraphics[width=7.2cm]{../template/logo_sigma.png}\\[0.5cm]
+{\scshape\Large Clermont Auvergne INP — SIGMA Clermont}\\
+{\large\bfseries 3\textsuperscript{rd} Year — Module Application of Intelligent Robotics (AIR 3A)}\\[0.6cm]
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.3cm]
+{\LARGE\bfseries\color{sigmablue} PROGRESS MINI-REPORT — STEP 4}\\[0.2cm]
+{\Large\bfseries Open-Loop Control (MoveIt 2) \& Visual Servoing}\\
+{\large\textit{Safe Look-Mark-Latch Pick-and-Place and 4-Corner IBVS vs PBVS vs Hybrid 2.5D}}\\
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.6cm]
+
+\begin{fichebox}[Step 4 Technical Scope (\texttt{Project-3A.pdf})]
+\begin{itemize}
+    \item \textbf{Safe open-loop execution:} \texttt{ur3e\_cartesian\_moveit.py}, \texttt{pick\_and\_place\_grasp.py} (wired to live 2FG7 driver), and multi-seed obstacle-aware DLS IK in \texttt{ur3e\_gem4\_assistant.py}.
+    \item \textbf{100 Hz closed-loop servo:} \texttt{ur3e\_object\_servo\_controller.py} unifying \textbf{4-corner IBVS}, \textbf{PBVS}, and \textbf{Hybrid 2.5D}.
+    \item \textbf{Benchmark suite:} \texttt{benchmark\_step4\_servo.py} generating CSV traces and convergence curves.
+\end{itemize}
+\end{fichebox}
+
+\vfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushleft\small
+\textbf{\color{sigmablue} Students (AIR 3A Group):}\\
+Kamil BENMADI, Kevin PALAIO CORREIA,\\
+Mohamed Taher GUERBEJ, Mohamed Ali JOMAA GHOUIL,\\
+Dina MOUTIH
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushright\small
+\textbf{\color{sigmablue} Supervisor:} Dr. Mohammad ALKHATIB\\
+\textbf{\color{sigmablue} Defense date:} 09/02/2027 (updated official brief)
+\end{minipage}
+\end{center}
+\end{titlepage}
+
+\selectlanguage{english}
+\tableofcontents
+\vspace{4mm}
+
+% ==============================================================================
+\section{Problem Formulation}
+% ==============================================================================
+\textbf{Step 4} covers UR3e motion control under two complementary architectures:
+\begin{enumerate}
+    \item \textbf{Open-loop control (MoveIt 2 \& Look-Mark-Latch Pick-and-Place):} plan collision-free Cartesian paths for the exact OnRobot 2FG7 TCP ($[-2.41,\; +2.77,\; +146.95]\text{ mm}$ in \texttt{tool0}), preserving the cell's collision-free kinematic branch ($J_3 < 0, J_5 = +90^\circ$) and avoiding cell obstacles (Dell monitor, orange PLC box, Schneider HMI, mini conveyor).
+    \item \textbf{Closed-loop control (100 Hz Visual Servoing):} benchmark \textbf{IBVS}, \textbf{PBVS}, and \textbf{Hybrid 2.5D} while eliminating the $14^\circ\text{--}18^\circ$ wrist tilt drift induced by single-point under-constrained formulations.
+\end{enumerate}
+
+% ==============================================================================
+\section{Solution Methods and Precision Improvements}
+% ==============================================================================
+\subsection{Unified 100 Hz Visual Servoing Control Laws}
+\begin{itemize}
+    \item \textbf{4-corner IBVS ($L_s \in \mathbb{R}^{8 \times 6}$):} stacking the interaction matrices of 4 normalized target vertices $(x_k, y_k)$ yields a full-rank 6-DOF control law:
+    \begin{equation}
+    L_{s,k} = \begin{bmatrix} -\frac{1}{Z} & 0 & \frac{x_k}{Z} & x_k y_k & -(1+x_k^2) & y_k \\ 0 & -\frac{1}{Z} & \frac{y_k}{Z} & 1+y_k^2 & -x_k y_k & -x_k \end{bmatrix}, \qquad
+    \dot{q} = -\lambda \left(L_s \, J_{\text{cam}}\right)^{+}_{\text{DLS}} (s - s^*)
+    \end{equation}
+    \item \textbf{Attitude-regulated 3D PBVS:} the camera twist $\mathcal{V}_c = [\lambda X_c, \lambda Y_c, \lambda(Z_c - Z^*), \omega_x, \omega_y, \lambda \Delta \psi]^T$ regulates $(\omega_x, \omega_y)$ to align the optical axis with the surface normal.
+    \item \textbf{Hybrid 2.5D (Malis \& Chaumette):} decouples image-plane centering $(x_n, y_n)$ from logarithmic depth $\ln(Z / Z^*)$ and 3D orientation error $\theta u$ to avoid both camera retreat and target loss from the field of view.
+\end{itemize}
+
+\subsection{Critical DLS IK and FSM Fixes}
+Five precision and safety defects were fixed in \texttt{ur3e\_gem4\_assistant.py}:
+\begin{enumerate}
+    \item \textbf{Azimuthal $J_1$ multi-seed search:} solves targets in the opposite $X$ hemisphere without stalling in local minima ($< 4\text{ mm}$ error vs $107\text{ mm}$ previously).
+    \item \textbf{$J_1$-invariant $J_6$ alignment before DLS:} with $J[:, 5] = 0$ inside the DLS Jacobian, $(J_1, J_2, J_3)$ automatically compensate the $(-2.41, +2.77)\text{ mm}$ lateral 2FG7 offset ($< 2\text{ mm}$ error vs $5\text{--}7.3\text{ mm}$).
+    \item \textbf{Linear $\Delta\psi$ interpolation:} distributes jaw yaw rotation smoothly across all $n$ Cartesian waypoints.
+    \item \textbf{Full link-segment obstacle check:} \texttt{check\_robot\_links\_obstacles()} validates every robot link up to the gripper tip as well as place destinations against the cell obstacle boxes.
+    \item \textbf{Closed-loop joint settling:} \texttt{\_trajectory\_settled()} monitors \texttt{/joint\_states} convergence before actuating the 2FG7 gripper.
+\end{enumerate}
+
+% ==============================================================================
+\section{Block Diagram and Algorithm}
+% ==============================================================================
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.92, transform shape,
+    node distance=0.85cm and 1.05cm,
+    block/.style={rectangle, draw=sigmablue, fill=tipblue, rounded corners=2pt, thick, minimum height=0.78cm, align=center, font=\footnotesize\bfseries},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=sigmablue}
+]
+\node[block] (fsm) {Marking Mode\\(\texttt{Look-Mark-Latch})};
+\node[block, right=of fsm] (ik) {Multi-Seed DLS IK\\+ 3D Link Check};
+\node[block, right=of ik] (move) {MoveIt 2 / Trajectory\\+ 2FG7 Gripper (:41414)};
+\node[block, below=0.9cm of fsm] (vis) {\texttt{ObjectTarget}\\(4 corners + PnP pose)};
+\node[block, right=of vis] (vs) {\texttt{UR3eObjectVisualServo}\\IBVS / PBVS / 2.5D};
+\node[block, right=of vs] (vel) {\texttt{forward\_velocity\_}\\ \texttt{controller} (100 Hz)};
+
+\draw[arr] (fsm) -- (ik);
+\draw[arr] (ik) -- (move);
+\draw[arr] (vis) -- (vs);
+\draw[arr] (vs) -- node[above, font=\tiny]{Safe $\dot{q}$} (vel);
+\end{tikzpicture}
+\caption{Step 4 dual control architecture: obstacle-safe Look-Mark-Latch execution and 100 Hz visual servoing.}
+\end{figure}
+
+% ==============================================================================
+\section{Explained Code Implementation}
+% ==============================================================================
+\begin{lstlisting}[language=Python, caption={Excerpt from ur3e\_object\_servo\_controller.py: stacking 4-corner IBVS (8x6)}]
+for k in range(4):
+    xk, yk = pts_n[k]
+    dxk, dyk = des_n[k]
+    L_rows.append(_interaction_matrix_point(xk, yk, Z_safe))
+    e_vals.extend([xk - dxk, yk - dyk])
+L_s = np.vstack(L_rows)           # Full-rank (8 x 6) interaction matrix
+e = np.asarray(e_vals, dtype=np.float64)
+dq_des = -lam * (self._dls_pinv(L_s @ J_cam) @ e)
+\end{lstlisting}
+
+% ==============================================================================
+\section{Results Analysis, Figures, and Videos}
+% ==============================================================================
+The script \texttt{benchmark\_step4\_servo.py} evaluates all three laws under identical initial conditions ($\Delta X = +45\text{ mm}$, $\Delta Y = -35\text{ mm}$, $\Delta\psi = +15^\circ$, $Z^* = 320\text{ mm}$, $v_{\max} = 15^\circ/\text{s}$). These kinematic simulation numbers establish a reproducible baseline prior to physical UR3e trials.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lcccccc}
+\toprule
+\textbf{Law (100 Hz Sim.)} & \textbf{Conv. Time} & \textbf{Final px Err} & \textbf{Final $|\Delta Z|$} & \textbf{Final $|\text{Yaw}|$} & \textbf{Tilt Err} & \textbf{Straightness} \\
+\midrule
+\textbf{IBVS (4 corners)} & $4.51\text{ s}$ & $\mathbf{1.59\text{ px}}$ & $\mathbf{0.80\text{ mm}}$ & $\mathbf{0.25^\circ}$ & $1.23^\circ$ & $\mathbf{1.025}$ \\
+\textbf{PBVS (3D)} & $4.49\text{ s}$ & $1.99\text{ px}$ & $1.07\text{ mm}$ & $0.29^\circ$ & $0.70^\circ$ & $1.040$ \\
+\textbf{Hybrid 2.5D} & $\mathbf{4.41\text{ s}}$ & $1.99\text{ px}$ & $0.90\text{ mm}$ & $0.31^\circ$ & $\mathbf{0.64^\circ}$ & $1.069$ \\
+\bottomrule
+\end{tabularx}
+\caption{Closed-loop kinematic benchmark generated by \texttt{benchmark\_step4\_servo.py}.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{images/step4_servo_convergence.png}
+\caption{100 Hz kinematic convergence curves from \texttt{benchmark\_step4\_servo.py}: image error (px), depth error $|\Delta Z|$ (mm), and yaw error (deg).}
+\end{figure}
+
+\placeholderfigure{images/step4_real_robot_benchmark.png}{Insert experimental convergence plots recorded on the physical UR3e (via \texttt{ServoBenchmarkLogger}) along with a photo of the MoveIt 2 + 2FG7 pick-and-place on the desk.}{Experimental validation on the physical UR3e workcell (MoveIt 2 and Visual Servoing).}{fig:step4_real}
+
+\placeholdervideo{videos/step4\_ibvs\_pbvs\_25d\_and\_pick.mp4}{Record a real-robot video comparing IBVS vs PBVS vs Hybrid 2.5D centering on ArUco marker \#582 and a complete collision-free Look-Mark-Latch pick-and-place.}
+
+\end{document}

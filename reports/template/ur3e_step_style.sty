@@ -1,0 +1,135 @@
+% ==============================================================================
+% ur3e_step_style.sty — Shared LaTeX Style for AIR 3A UR3e Step Mini-Reports
+% ==============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ur3e_step_style}[2026/11/28 UR3e Project Step Reports Style]
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage[english]{babel}
+\RequirePackage[a4paper, hmargin=1.75cm, top=1.9cm, bottom=1.9cm, includeheadfoot]{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{parskip}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+
+\RequirePackage{xcolor}
+\RequirePackage{titlesec}
+\definecolor{sigmablue}{RGB}{18, 52, 102}
+\definecolor{sigmagreen}{RGB}{34, 139, 34}
+\definecolor{darkslate}{RGB}{44, 62, 80}
+\definecolor{tipblue}{RGB}{240, 246, 255}
+\definecolor{tipborder}{RGB}{45, 110, 190}
+\definecolor{alertbg}{RGB}{255, 243, 242}
+\definecolor{alertborder}{RGB}{210, 40, 30}
+\definecolor{fichebg}{RGB}{248, 250, 252}
+\definecolor{codebg}{RGB}{248, 249, 250}
+\definecolor{codeframe}{RGB}{215, 220, 228}
+\definecolor{codegreen}{RGB}{40, 140, 60}
+\definecolor{codegray}{RGB}{110, 115, 125}
+\definecolor{codepurple}{RGB}{135, 40, 135}
+\definecolor{placebg}{RGB}{252, 249, 240}
+\definecolor{placeborder}{RGB}{200, 140, 30}
+
+\titleformat{\section}{\color{sigmablue}\large\bfseries}{\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{8pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+\titleformat{\subsection}{\color{sigmablue}\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+\titleformat{\subsubsection}{\color{darkslate}\small\bfseries}{\thesubsubsection}{0.6em}{}
+
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+\captionsetup{font=footnotesize, labelfont=bf, skip=3pt}
+
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit}
+
+\newtcolorbox{infobox}[1][]{
+    enhanced, colback=tipblue, colframe=tipborder, coltitle=sigmablue,
+    fonttitle=\bfseries\small, title={#1}, arc=1.5mm, boxrule=0.7pt,
+    left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm, boxsep=0.5mm
+}
+
+\newtcolorbox{warningbox}[1][]{
+    enhanced, colback=alertbg, colframe=alertborder, coltitle=alertborder,
+    fonttitle=\bfseries\small, title={#1}, arc=1.5mm, boxrule=0.7pt,
+    left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm, boxsep=0.5mm
+}
+
+\newtcolorbox{fichebox}[1][]{
+    enhanced, colback=fichebg, colframe=sigmablue, coltitle=white, colbacktitle=sigmablue,
+    fonttitle=\bfseries\small, title={#1}, arc=1.5mm, boxrule=0.8pt,
+    left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm, boxsep=0.5mm
+}
+
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{enumitem}
+\setlist[itemize]{noitemsep, topsep=1pt, partopsep=0pt, parsep=1pt, leftmargin=12pt}
+\setlist[enumerate]{noitemsep, topsep=1pt, partopsep=0pt, parsep=1pt, leftmargin=12pt}
+
+\RequirePackage{listings}
+\lstdefinestyle{codestyle}{
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{sigmablue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=4pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{codeframe},
+    literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {ç}{{\c{c}}}1 {°}{{\textdegree}}1 {²}{{\textsuperscript{2}}}1 {→}{{$\rightarrow$}}1 {←}{{$\leftarrow$}}1 {±}{{$\pm$}}1
+}
+\lstset{style=codestyle}
+
+% Dedicated placeholder macro for missing student lab photos / plots
+% Usage: \placeholderfigure{images/mon_image.png}{Description of expected figure}{Caption}{fig:label}
+\newcommand{\placeholderfigure}[4]{%
+\begin{figure}[H]
+    \centering
+    \begin{tcolorbox}[
+        enhanced, colback=placebg, colframe=placeborder,
+        arc=1.5mm, boxrule=0.9pt, width=0.94\linewidth,
+        borderline={0.8pt}{0pt}{placeborder, dashed}
+    ]
+        \centering
+        \vspace{1.2cm}
+        {\color{placeborder}\bfseries [ IMAGE PLACEHOLDER — TO BE ADDED ]}\\[2mm]
+        {\small\ttfamily \color{darkslate} Expected file: \detokenize{#1}}\\[2mm]
+        {\footnotesize\color{darkslate} #2}
+        \vspace{1.2cm}
+    \end{tcolorbox}
+    \caption{#3}
+    \label{#4}
+\end{figure}%
+}
+
+% Dedicated placeholder macro for demonstration videos
+\newcommand{\placeholdervideo}[2]{%
+\begin{tcolorbox}[
+    enhanced, colback=placebg, colframe=placeborder,
+    arc=1.5mm, boxrule=0.8pt, width=0.98\linewidth,
+    title={\bfseries [ VIDEO PLACEHOLDER — TO BE ADDED ]},
+    coltitle=white, colbacktitle=placeborder
+]
+    {\small\ttfamily \textbf{Expected file / link:} \detokenize{#1}}\\[1mm]
+    {\footnotesize #2}
+\end{tcolorbox}%
+}
+
+\RequirePackage[pdftex, colorlinks=true, linkcolor=sigmablue, citecolor=sigmablue, urlcolor=sigmablue]{hyperref}

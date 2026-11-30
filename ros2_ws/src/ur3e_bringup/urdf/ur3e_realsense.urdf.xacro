@@ -1,0 +1,154 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="ur3e_realsense">
+  <xacro:arg name="name" default="ur"/>
+  <xacro:arg name="ur_type" default="ur3e"/>
+  <xacro:arg name="tf_prefix" default=""/>
+  <xacro:arg name="joint_limits_parameters_file" default="$(find ur_description)/config/ur3e/joint_limits.yaml"/>
+  <xacro:arg name="kinematics_parameters_file" default="$(find ur_description)/config/ur3e/default_kinematics.yaml"/>
+  <xacro:arg name="physical_parameters_file" default="$(find ur_description)/config/ur3e/physical_parameters.yaml"/>
+  <xacro:arg name="visual_parameters_file" default="$(find ur_description)/config/ur3e/visual_parameters.yaml"/>
+  <xacro:arg name="sim_gazebo" default="false"/>
+
+  <!-- Inclusions URDF officielles UR3e -->
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+
+  <!-- Base world link -->
+  <link name="world"/>
+
+  <!-- Bras UR3e -->
+  <xacro:ur_robot
+    name="$(arg name)"
+    tf_prefix="$(arg tf_prefix)"
+    parent="world"
+    joint_limits_parameters_file="$(arg joint_limits_parameters_file)"
+    kinematics_parameters_file="$(arg kinematics_parameters_file)"
+    physical_parameters_file="$(arg physical_parameters_file)"
+    visual_parameters_file="$(arg visual_parameters_file)"
+  >
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:ur_robot>
+
+  <!-- ========================================================================= -->
+  <!-- Support Bride & Boitier Caméra Intel RealSense D435 (Eye-in-Hand)          -->
+  <!-- ========================================================================= -->
+  
+  <!-- Bride de montage mécanique sur tool0 -->
+  <link name="camera_mount_bracket">
+    <visual>
+      <origin xyz="0.035 -0.015 0.010" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.090 0.050 0.012"/>
+      </geometry>
+      <material name="bracket_anodized_black">
+        <color rgba="0.15 0.15 0.15 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.035 -0.015 0.010" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.090 0.050 0.012"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.08"/>
+      <origin xyz="0.035 -0.015 0.010" rpy="0 0 0"/>
+      <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="tool0_to_camera_mount" type="fixed">
+    <parent link="tool0"/>
+    <child link="camera_mount_bracket"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Boîtier Intel RealSense D435 -->
+  <link name="camera_link">
+    <visual>
+      <!-- Corps de la caméra D435 : 90mm de large, 25mm de haut, 25mm de profondeur -->
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.090 0.025"/>
+      </geometry>
+      <material name="realsense_aluminum">
+        <color rgba="0.75 0.75 0.78 1.0"/>
+      </material>
+    </visual>
+    <!-- Lentilles optiques RGB & Stereo -->
+    <visual>
+      <origin xyz="0.013 0.015 0" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder length="0.002" radius="0.006"/>
+      </geometry>
+      <material name="lens_dark_glass">
+        <color rgba="0.05 0.05 0.08 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.090 0.025"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.072"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.00005" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00005"/>
+    </inertial>
+  </link>
+
+  <!-- Joint tool0 -> camera_link (Positionnement mécanique du boîtier) -->
+  <joint name="tool0_to_camera_link" type="fixed">
+    <parent link="tool0"/>
+    <child link="camera_link"/>
+    <!-- Positionné à proximité du support sur la bride du poignet -->
+    <origin xyz="0.070 -0.038 0.031" rpy="0 0 1.5708"/>
+  </joint>
+
+  <!-- Repère optique calibré Eye-in-Hand (issu de easy_handeye2 ur3e_d435.calib) -->
+  <link name="camera_color_optical_frame"/>
+
+  <joint name="tool0_to_camera_optical_frame" type="fixed">
+    <parent link="tool0"/>
+    <child link="camera_color_optical_frame"/>
+    <!-- Transformation exacte issue du fichier de calibrage ur3e_d435.calib :
+         Translation: x=0.070359, y=-0.037861, z=0.030916
+         Rotation: qx=-0.006238, qy=-0.000647, qz=0.694147, qw=0.719806 (RPY: -0.009879, 0.007728, 1.534468 rad) -->
+    <origin xyz="0.07035858523181109 -0.03786070717680278 0.03091576198336038"
+            rpy="-0.00987927 0.00772837 1.53446772"/>
+  </joint>
+
+  <!-- Repère ArUco de référence pour détection et servoing -->
+  <link name="aruco_marker_frame"/>
+  <joint name="optical_to_aruco_nominal" type="fixed">
+    <parent link="camera_color_optical_frame"/>
+    <child link="aruco_marker_frame"/>
+    <!-- Position nominale devant la caméra pour affichage RViz si pas de détection active -->
+    <origin xyz="0 0 0.35" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ========================================================================= -->
+  <!-- Capteur Caméra Simulé pour Gazebo (si sim_gazebo:=true)                   -->
+  <!-- ========================================================================= -->
+  <gazebo reference="camera_color_optical_frame">
+    <sensor name="ur3e_realsense_rgb" type="camera">
+      <camera>
+        <horizontal_fov>1.211</horizontal_fov> <!-- ~69.4 deg pour RealSense D435 RGB -->
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>5.0</far>
+        </clip>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>30</update_rate>
+      <visualize>true</visualize>
+      <topic>/camera/camera/color/image_raw</topic>
+    </sensor>
+  </gazebo>
+
+</robot>

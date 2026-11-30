@@ -1,0 +1,166 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{../template/ur3e_step_style}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{sigmablue}\textbf{AIR 3A} — Step 2: System Setup \& Hand-Eye Calibration}
+\fancyhead[R]{\small\color{darkslate}SIGMA Clermont / Clermont Auvergne INP}
+\fancyfoot[L]{\footnotesize\color{codegray}K. Benmadi, K. Palaio Correia, M. T. Guerbej, M. A. Jomaa Ghouil, D. Moutih}
+\fancyfoot[R]{\footnotesize\bfseries\color{sigmablue}Page \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+\includegraphics[width=7.2cm]{../template/logo_sigma.png}\\[0.5cm]
+{\scshape\Large Clermont Auvergne INP — SIGMA Clermont}\\
+{\large\bfseries 3\textsuperscript{rd} Year — Module Application of Intelligent Robotics (AIR 3A)}\\[0.6cm]
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.3cm]
+{\LARGE\bfseries\color{sigmablue} PROGRESS MINI-REPORT — STEP 2}\\[0.2cm]
+{\Large\bfseries System Setup \& Hand-Eye Calibration (Eye-in-Hand)}\\[0.2cm]
+{\large\textit{Solving $AX = XB$, Benchmarking Five OpenCV Solvers, and TF2 / URDF Integration}}\\[0.25cm]
+{\color{sigmablue}\rule{\linewidth}{1.3pt}}\\[0.6cm]
+
+\begin{fichebox}[Step 2 Technical Scope (\texttt{Project-3A.pdf})]
+\begin{itemize}
+    \item \textbf{Mounting geometry:} Intel RealSense D435 rigidly mounted on flange \texttt{tool0} (\textbf{Eye-in-Hand}).
+    \item \textbf{Saved calibration:} \texttt{config/ur3e\_d435.calib} and URDF/Xacro model \texttt{UR3e manip/ur3e\_realsense.urdf.xacro}.
+    \item \textbf{Solver benchmark tool:} \texttt{UR3e manip/calibrate\_hand\_eye.py} comparing \texttt{TSAI}, \texttt{PARK}, \texttt{HORAUD}, \texttt{ANDREFF}, and \texttt{DANIILIDIS}.
+    \item \textbf{ROS 2 TF broadcast:} Automatic static TF \texttt{tool0 -> camera\_color\_optical\_frame} launched by \texttt{start\_cellule\_ur3e.sh}.
+\end{itemize}
+\end{fichebox}
+
+\vfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushleft\small
+\textbf{\color{sigmablue} Students (AIR 3A Group):}\\
+Kamil BENMADI, Kevin PALAIO CORREIA,\\
+Mohamed Taher GUERBEJ, Mohamed Ali JOMAA GHOUIL,\\
+Dina MOUTIH
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\flushright\small
+\textbf{\color{sigmablue} Supervisor:} Dr. Mohammad ALKHATIB\\
+\textbf{\color{sigmablue} Defense date:} 09/02/2027 (updated official brief)
+\end{minipage}
+\end{center}
+\end{titlepage}
+
+\selectlanguage{english}
+\tableofcontents
+\vspace{4mm}
+
+% ==============================================================================
+\section{Problem Formulation}
+% ==============================================================================
+In an \textbf{Eye-in-Hand} setup, the RealSense D435 is rigidly attached to the robot flange (\texttt{tool0}) via a lateral bracket introducing both a 3D translation offset and a yaw rotation close to $+90^\circ$ around the tool axis. To convert any visual detection $P_c$ (expressed in meters in \texttt{camera\_color\_optical\_frame}) into the robot control frame (\texttt{base\_link}), we must determine the constant homogeneous transform $X = {}^{tool0}T_{cam} \in SE(3)$:
+\begin{equation}
+{}^{base}T_{object} = {}^{base}T_{tool0}(q) \cdot {}^{tool0}T_{cam} \cdot {}^{cam}T_{object}
+\end{equation}
+When a stationary calibration target rests on the table across $N$ varied robot poses $(k = 1\dots N)$, every pose pair $(i, j)$ satisfies the standard Hand-Eye equation:
+\begin{equation}
+A_{ij} X = X B_{ij}, \qquad
+A_{ij} = \left({}^{base}T_{tool0}^{(j)}\right)^{-1} {}^{base}T_{tool0}^{(i)}, \quad
+B_{ij} = {}^{cam}T_{target}^{(j)} \left({}^{cam}T_{target}^{(i)}\right)^{-1}
+\end{equation}
+
+% ==============================================================================
+\section{Solution Methods and System Integration}
+% ==============================================================================
+\subsection{Benchmarking the Five \texttt{cv2.calibrateHandEye} Solvers}
+The script \texttt{UR3e manip/calibrate\_hand\_eye.py} evaluates all five algorithms provided by OpenCV in parallel:
+\begin{itemize}
+    \item \textbf{Tsai-Lenz (\texttt{TSAI}):} decoupled sequential solution (rotation via modified axis-angle vector, followed by linear least squares for $t$).
+    \item \textbf{Park-Martin (\texttt{PARK}):} closed-form optimization on $SO(3)$ via the matrix logarithm $\mathfrak{so}(3)$.
+    \item \textbf{Horaud-Dornaika (\texttt{HORAUD}):} unit-quaternion formulation jointly minimizing rotation and translation residuals.
+    \item \textbf{Andreff (\texttt{ANDREFF}):} simultaneous linear Kronecker-product system for $(R, t)$ followed by SVD orthogonalization.
+    \item \textbf{Daniilidis (\texttt{DANIILIDIS}):} \textbf{dual-quaternion} screw-motion invariant solver coupling $R$ and $t$ with symmetric noise sensitivity.
+\end{itemize}
+
+\subsection{Critical Wrist Yaw Compensation \texorpdfstring{($J_6$ +87.92\textdegree)}{(J6 +87.92 deg)}}
+Inspecting the OnRobot 2FG7 mounting (\texttt{onrobot\_2fg7\_macro.xacro}) shows that the parallel fingers translate along $\pm X_{tool0}$, whereas the image horizontal axis $+X_{cam}$ is rotated by $+87.92^\circ$ in \texttt{tool0} according to \texttt{ur3e\_d435.calib}. The helper \texttt{camera\_grasp\_angle\_to\_j6\_delta\_rad()} transforms every image grasp axis $\vec{u}_{cam}$ through ${}^{tool0}R_{cam}$ (and invariant to $J_1$ azimuth changes), eliminating a systematic $\approx 90^\circ$ jaw misalignment during grasping.
+
+% ==============================================================================
+\section{Block Diagram and Algorithm}
+% ==============================================================================
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.92, transform shape,
+    node distance=0.85cm and 1.05cm,
+    block/.style={rectangle, draw=sigmablue, fill=tipblue, rounded corners=2pt, thick, minimum height=0.8cm, align=center, font=\footnotesize\bfseries},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=sigmablue}
+]
+\node[block] (q) {Robot Poses $q_k$\\(\texttt{/joint\_states})};
+\node[block, right=of q] (fk) {Calibrated FK\\${}^{base}T_{tool0}^{(k)}$};
+\node[block, below=of q] (img) {RGB + Target\\(\texttt{solvePnP})};
+\node[block, right=of img] (pnp) {Target Pose\\${}^{cam}T_{target}^{(k)}$};
+\coordinate (midfk) at ($(fk)!0.5!(pnp)$);
+\node[block, right=1.1cm of midfk] (he) {\texttt{calibrate\_hand\_eye.py}\\5 Solvers $AX=XB$};
+\node[block, right=of he] (tf) {\texttt{ur3e\_d435.calib}\\Static TF2 \texttt{tool0$\to$cam}};
+
+\draw[arr] (q) -- (fk);
+\draw[arr] (img) -- (pnp);
+\draw[arr] (fk) -- (he);
+\draw[arr] (pnp) -- (he);
+\draw[arr] (he) -- (tf);
+\end{tikzpicture}
+\caption{Hand-Eye calibration pipeline and automatic TF2 broadcast into the ROS 2 tree.}
+\end{figure}
+
+% ==============================================================================
+\section{Explained Code Implementation}
+% ==============================================================================
+\subsection{Base-Frame Consistency Metric Across the Five Solvers}
+To quantify accuracy without assuming ground truth for the board's table placement, each candidate transform $X = {}^{tool0}T_{cam}$ projects the stationary target pose into \texttt{base\_link} across all $N$ views and computes its spatial spread $(\sigma_t, \sigma_R)$:
+\begin{lstlisting}[language=Python, caption={Excerpt from calibrate\_hand\_eye.py: evaluating the 5 OpenCV solvers}]
+for name, flag in HAND_EYE_METHODS.items():
+    R_cam2gripper, t_cam2gripper = cv2.calibrateHandEye(
+        R_gripper2base, t_gripper2base, R_target2cam, t_target2cam, method=flag
+    )
+    for k in range(n):
+        p_bt = t_bg[k] + R_bg[k] @ (t_vec + R_cam2gripper @ t_ct[k])
+        R_bt = R_bg[k] @ R_cam2gripper @ R_ct[k]
+        base_positions.append(p_bt)
+    trans_std_mm = float(np.sqrt(np.mean(np.sum((pos_arr - mean_pos) ** 2, axis=1))) * 1000.0)
+\end{lstlisting}
+
+\subsection{Broadcast of \texttt{tool0 -> camera\_color\_optical\_frame} in \texttt{start\_cellule\_ur3e.sh}}
+The master launcher \texttt{UR3e manip/start\_cellule\_ur3e.sh} parses \texttt{config/ur3e\_d435.calib} directly and publishes the calibrated static TF in both real-robot and Gazebo simulation modes (while disabling redundant camera-side TF broadcasting with \texttt{publish\_tf:=false}):
+\begin{itemize}
+    \item \textbf{Translation:} $t = [+0.070359,\; -0.037861,\; +0.030916]\text{ m}$ ($\|t\| = 85.70\text{ mm}$).
+    \item \textbf{Quaternion:} $q = [-0.006238,\; -0.000647,\; +0.694147,\; +0.719806]$ (RPY: $[-0.57^\circ,\; +0.44^\circ,\; +87.92^\circ]$).
+\end{itemize}
+
+% ==============================================================================
+\section{Results Analysis, Figures, and Videos}
+% ==============================================================================
+The table below compares: (1) the calibrated transform stored in \texttt{config/ur3e\_d435.calib} and (2) the numerical verification of all five solvers via \texttt{calibrate\_hand\_eye.py --self-test} under realistic PnP noise $\sigma_{\text{PnP}} = (0.8\text{ mm}, 0.15^\circ)$ over 18 diverse poses. Real lab measurements await acquisition of a 15--25 pose physical ChArUco dataset on the cell.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{l c c >{\centering\arraybackslash}X >{\centering\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Method / Source} & \textbf{$\sigma_t$ (mm)} & \textbf{$\sigma_R$ (\textdegree)} & \textbf{Diff vs \texttt{.calib} (mm / \textdegree)} & \textbf{Physical Cell} \\
+\midrule
+\texttt{config/ur3e\_d435.calib} & — & — & Ref. ($[70.4,\,-37.9,\,30.9]\text{ mm}$) & Recorded \\
+\texttt{TSAI} (18-pose self-test) & $0.938$ & $0.149$ & $0.623\text{ mm}$ / $0.141^\circ$ & \textit{[To measure]} \\
+\texttt{PARK} (18-pose self-test) & $0.935$ & $0.149$ & $0.532\text{ mm}$ / $0.126^\circ$ & \textit{[To measure]} \\
+\texttt{HORAUD} (18-pose self-test) & $0.936$ & $0.149$ & $0.533\text{ mm}$ / $0.127^\circ$ & \textit{[To measure]} \\
+\texttt{ANDREFF} (18-pose self-test) & $1.196$ & $0.149$ & $2.812\text{ mm}$ / $0.126^\circ$ & \textit{[To measure]} \\
+\texttt{DANIILIDIS} (18-pose self-test) & $0.946$ & $0.149$ & $0.629\text{ mm}$ / $0.142^\circ$ & \textit{[To measure]} \\
+\bottomrule
+\end{tabularx}
+\caption{Benchmark of the five \texttt{cv2.calibrateHandEye} solvers on a controlled synthetic dataset, plus physical cell slots.}
+\end{table}
+
+\placeholderfigure{images/step2_rviz_tf_handeye.png}{Insert an RViz 2 screenshot showing the UR3e model with RealSense bracket (\texttt{ur3e\_realsense.urdf.xacro}) and aligned \texttt{base\_link}, \texttt{tool0}, and \texttt{camera\_color\_optical\_frame} axes.}{Eye-in-Hand TF2 tree visualized in RViz 2.}{fig:step2_rviz}
+
+\placeholderfigure{images/step2_pointer_validation.png}{Insert a photo of the physical touch-point test touching a known target corner with the closed OnRobot 2FG7 jaws to quantify total end-to-end error in millimeters.}{Physical validation of Hand-Eye calibration via mechanical tip pointing.}{fig:step2_pointer}
+
+\placeholdervideo{videos/step2\_handeye\_acquisition.mp4}{Record a short video showing multi-pose acquisition over the stationary calibration board and RViz 2 verification that \texttt{aruco\_marker\_frame} stays stationary in \texttt{base\_link} as the wrist rotates.}
+
+\end{document}

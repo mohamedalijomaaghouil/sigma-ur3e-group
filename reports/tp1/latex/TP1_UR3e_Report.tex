@@ -1,0 +1,519 @@
+\documentclass[10pt,a4paper]{article}
+
+% ==============================================================================
+% PACKAGES & DOCUMENT SETUP
+% Style inspired by Sigma technical reports with explanatory boxes
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+
+% Page Geometry (Compact professional margins)
+\usepackage[a4paper, hmargin=1.8cm, top=1.8cm, bottom=1.8cm, includeheadfoot]{geometry}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\setlength{\parskip}{2.5pt plus 1pt minus 1pt}
+
+% Colors and Styling
+\usepackage{xcolor}
+\usepackage{titlesec}
+\definecolor{sigmablue}{RGB}{18, 52, 102}
+\definecolor{sigmagreen}{RGB}{34, 139, 34}
+\definecolor{darkslate}{RGB}{44, 62, 80}
+\definecolor{tipblue}{RGB}{240, 246, 255}
+\definecolor{tipborder}{RGB}{45, 110, 190}
+\definecolor{alertbg}{RGB}{255, 243, 242}
+\definecolor{alertborder}{RGB}{210, 40, 30}
+\definecolor{fichebg}{RGB}{248, 250, 252}
+\definecolor{codebg}{RGB}{248, 249, 250}
+\definecolor{codeframe}{RGB}{215, 220, 228}
+\definecolor{codegreen}{RGB}{40, 140, 60}
+\definecolor{codegray}{RGB}{110, 115, 125}
+\definecolor{codepurple}{RGB}{135, 40, 135}
+
+\titleformat{\section}{\color{sigmablue}\large\bfseries}{\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{8pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\titleformat{\subsection}{\color{sigmablue}\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+
+\titleformat{\subsubsection}{\color{darkslate}\small\bfseries}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{4pt plus 1pt minus 1pt}{1.5pt plus 1pt minus 1pt}
+
+% Figures & Graphics
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font=footnotesize, labelfont=bf, skip=3pt}
+
+% Explanatory Callout Boxes (tcolorbox)
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{infobox}[1][]{
+    enhanced,
+    colback=tipblue,
+    colframe=tipborder,
+    coltitle=sigmablue,
+    fonttitle=\bfseries\small,
+    title={#1},
+    arc=1.5mm,
+    boxrule=0.7pt,
+    left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm,
+    boxsep=0.5mm
+}
+
+\newtcolorbox{warningbox}[1][]{
+    enhanced,
+    colback=alertbg,
+    colframe=alertborder,
+    coltitle=alertborder,
+    fonttitle=\bfseries\small,
+    title={#1},
+    arc=1.5mm,
+    boxrule=0.7pt,
+    left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm,
+    boxsep=0.5mm
+}
+
+\newtcolorbox{fichebox}[1][]{
+    enhanced,
+    colback=fichebg,
+    colframe=sigmablue,
+    coltitle=white,
+    colbacktitle=sigmablue,
+    fonttitle=\bfseries\small,
+    title={#1},
+    arc=1.5mm,
+    boxrule=0.8pt,
+    left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm,
+    boxsep=0.5mm
+}
+
+\definecolor{tipgreenbg}{RGB}{242, 250, 242}
+
+\newtcolorbox{tipbox}[1][]{
+    enhanced,
+    colback=tipgreenbg,
+    colframe=sigmagreen,
+    coltitle=sigmagreen,
+    fonttitle=\bfseries\small,
+    title={#1},
+    arc=1.5mm,
+    boxrule=0.7pt,
+    left=2.5mm, right=2.5mm, top=1.5mm, bottom=1.5mm,
+    boxsep=0.5mm
+}
+
+% Tables & Lists
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\setlist[itemize]{noitemsep, topsep=1pt, partopsep=0pt, parsep=1pt, leftmargin=12pt}
+\setlist[enumerate]{noitemsep, topsep=1pt, partopsep=0pt, parsep=1pt, leftmargin=12pt}
+
+% Code Listings
+\usepackage{listings}
+\lstdefinestyle{codestyle}{
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{sigmablue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=4pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{codeframe}
+}
+\lstset{style=codestyle}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{sigmablue}\textbf{AIR 3A} — TP 1: UR3e Manipulator Control}
+\fancyhead[R]{\small\color{darkslate}SIGMA Clermont / Clermont Auvergne INP}
+\fancyfoot[L]{\footnotesize\color{codegray}B. Kamil, P. Kevin, G. M. Taher, J. G. M. Ali, M. Dina}
+\fancyfoot[R]{\footnotesize\bfseries\color{sigmablue}Page \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Hyperlinks
+\usepackage[pdftex,
+            pdfauthor={BENMADI Kamil, PALAIO CORREIA Kevin, GUERBEJ Mohamed Taher, JOMAA GHOUIL Mohamed Ali, MOUTIH Dina},
+            pdftitle={TP 1: UR3e Control under ROS 2 Humble - AIR 3A},
+            colorlinks=true,
+            linkcolor=sigmablue,
+            citecolor=sigmablue,
+            urlcolor=sigmablue]{hyperref}
+
+% ==============================================================================
+% DOCUMENT CONTENT
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% TITLE PAGE / PAGE DE GARDE
+% ------------------------------------------------------------------------------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\begin{center}
+
+\vspace*{-0.5cm}
+\includegraphics[width=8.5cm]{images/logo_sigma.png}\\[0.8cm]
+
+{\scshape\Large Clermont Auvergne INP — SIGMA Clermont}\\[2mm]
+{\large École Nationale Supérieure d'Ingénieurs en Chimie et Mécanique Avancée}\\[2mm]
+{\large\bfseries Master 2 / 3\textsuperscript{ème} Année — Filière MRS-IMR}\\[1.5mm]
+{\normalsize\bfseries Module : Application of Intelligent Robotics (AIR 3A)}\\[0.7cm]
+
+{\color{sigmablue}\rule{\linewidth}{1.4pt}}\\[0.35cm]
+{\LARGE \bfseries \color{sigmablue} LABORATORY TECHNICAL REPORT}\\[0.25cm]
+{\Large \bfseries TP 1 : UR3e Manipulator Control under ROS 2 Humble}\\[0.25cm]
+{\large \textit{Kinematic Integration, MoveIt 2 Cartesian Planning and Operator Studio}}\\[0.35cm]
+
+\begin{tcolorbox}[colback=tipblue, colframe=tipborder, arc=1.5mm, boxrule=0.7pt, width=0.96\linewidth, halign=center]
+    \small \bfseries Collaborative Robotics Workcell \& ROS 2 Software Integration\\
+    \normalfont\footnotesize \textit{Industrial manipulator kinematics, trajectory execution, and vision sensor interfacing}
+\end{tcolorbox}
+\vspace{0.1cm}
+{\color{sigmablue}\rule{\linewidth}{1.4pt}}\\[0.8cm]
+
+\begin{minipage}[t]{0.48\textwidth}
+    \flushleft
+    \normalsize
+    \textbf{\color{sigmablue} Authors (Students) :}\\[2mm]
+    \textbf{Kamil BENMADI}\\
+    \textbf{Kevin PALAIO CORREIA}\\
+    \textbf{Mohamed Taher GUERBEJ}\\
+    \textbf{Mohamed Ali JOMAA GHOUIL}\\
+    \textbf{Dina MOUTIH}\\[3mm]
+    \textit{3\textsuperscript{rd} Year Engineering Students (AIR 3A)}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+    \flushright
+    \normalsize
+    \textbf{\color{sigmablue} Course Instructor :}\\[2mm]
+    \textbf{Dr. Mohammad ALKHATIB}\\
+    \textit{Associate Professor / Enseignant-Chercheur}\\[4mm]
+    \textbf{\color{sigmablue} Robotic Platform :}\\[2mm]
+    Universal Robots UR3e (e-Series)\\
+    ROS 2 Humble Hawksbill / Ubuntu 22.04 LTS
+\end{minipage}
+
+\vfill
+
+{\large Academic Year 2026 -- 2027}\\[1.5mm]
+{\small Clermont-Ferrand / Campus des Cézeaux, Aubière}
+
+\end{center}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ------------------------------------------------------------------------------
+% TABLE OF CONTENTS / TABLE DES MATIERES
+% ------------------------------------------------------------------------------
+\newpage
+\thispagestyle{plain}
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\renewcommand{\contentsname}{\color{sigmablue}\Large Table of Contents}
+\tableofcontents
+
+\vspace{1.0cm}
+\begin{fichebox}[Technical Scope \& Practical Work Deliverables]
+This technical report covers the complete laboratory workflow for \textbf{TP 1} of the \textit{Application of Intelligent Robotics} module, following the official assignment roadmap (\texttt{TP1-1.pdf}):
+\begin{itemize}[leftmargin=15pt]
+    \item \textbf{Question 1 (Section 2) :} Package architecture, workspace organization, and automated multi-terminal launcher orchestration.
+    \item \textbf{Questions 2 \& 3 (Sections 3 \& 4) :} Hardware socket topology, network diagnostic and resolution of the Polyscope \textit{"Connection Refused"} error, and MoveIt 2 kinematics/planning configuration.
+    \item \textbf{Question 4 (Section 5) :} Cartesian motion controller implementation (\texttt{ur3e\_cartesian\_moveit.py}), comparative analysis between Cartesian and Joint-space control, and physical hardware verification.
+    \item \textbf{Bonus \& Perspectives (Section 6) :} \textbf{UR3e Robot Studio} graphical user interface with real-time 6-axis joint manipulation and Intel RealSense D435 camera integration for TP 2.
+    \item \textbf{Question 5 (Section 7) :} Technical synthesis and key takeaways.
+\end{itemize}
+\end{fichebox}
+
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ------------------------------------------------------------------------------
+% 1. INTRODUCTION & TP-1 OBJECTIVES
+% ------------------------------------------------------------------------------
+\section{Introduction and Objectives}
+
+This technical report documents the setup, kinematic integration, and experimental control of the \textbf{Universal Robots UR3e (e-Series)} collaborative arm under \textbf{ROS 2 Humble Hawksbill} (Ubuntu 22.04 LTS).
+
+The objective of this work is to establish a robust, modular robotic workstation centered on the compact UR3e manipulator. The workcell integrates official ROS 2 drivers, MoveIt 2 motion planning pipelines, and custom control utilities, while preparing the platform for an upcoming \textbf{Intel RealSense D435} eye-in-hand vision setup for automated inspection and sorting.
+
+\begin{fichebox}[TP 1 Scope and Requirements Checklist]
+Following the assignment sheet (\texttt{TP1-1.pdf}), this work addresses five core tasks:
+\begin{enumerate}
+    \item \textbf{Package Acquisition \& Workspace Setup :} Retrieve and configure all required UR3e ROS 2 driver and description packages.
+    \item \textbf{MoveIt 2 Integration :} Integrate trajectory planning and kinematic solvers for the UR3e manipulator.
+    \item \textbf{Simulation and Real-World Execution :} Run simulation environments (Gazebo/RViz 2) and connect to the physical UR3e robot.
+    \item \textbf{Cartesian Motion Controller :} Develop a custom Python controller using MoveIt 2 to command desired Cartesian poses.
+    \item \textbf{Technical Analysis \& Synthesis :} Benchmark Cartesian vs. Joint-space control and evaluate execution fidelity.
+\end{enumerate}
+\end{fichebox}
+
+% ------------------------------------------------------------------------------
+% 2. WORKSPACE ARCHITECTURE & LAUNCH AUTOMATION (QUESTION 1)
+% ------------------------------------------------------------------------------
+\section{Package Architecture and Workspace Organization}
+
+\subsection{Required UR3e ROS 2 Packages}
+Controlling the UR3e under ROS 2 Humble relies on the official Universal Robots driver suite and description packages:
+\begin{itemize}
+    \item \textbf{\texttt{Universal\_Robots\_ROS2\_Driver} :} Provides the hardware communication interface (\texttt{ur\_robot\_driver}), hardware abstraction nodes (\texttt{ur\_ros2\_control\_node}), dashboard client (\texttt{ur\_dashboard\_client}), and low-level C++ library (\texttt{ur\_client\_library}).
+    \item \textbf{\texttt{Universal\_Robots\_ROS2\_Description} (\texttt{ur\_description}) :} Contains kinematic specifications, visual/collision meshes, and parameterized XACRO macros for the entire UR e-Series.
+    \item \textbf{\texttt{Universal\_Robots\_ROS2\_MoveIt\_Config} (\texttt{ur\_moveit\_config}) :} Houses the Semantic Robot Description Format (SRDF), kinematics configuration (\texttt{kinematics.yaml}), OMPL planning pipelines, and trajectory execution controllers.
+    \item \textbf{\texttt{pymoveit2} :} High-level Python binding library interfacing with MoveIt 2 action servers and planning services.
+\end{itemize}
+
+\subsection{Workspace Directory Hierarchy}
+The project workspace (\texttt{/home/milka/AIR/UR3e Project}) is organized modularly to decouple configuration files, description meshes, execution scripts, and graphical user interfaces:
+
+\begin{lstlisting}[language=bash, caption={Workspace directory hierarchy and symbolic link structure}]
+/home/milka/AIR/UR3e Project/
+|-- start_cellule.sh -> UR3e manip/start_cellule_ur3e.sh    # Master cell launcher
+|-- stop_cellule.sh  -> UR3e manip/stop_cellule_ur3e.sh     # Emergency stop & cleanup
+|-- cartesian_moveit.py -> UR3e manip/ur3e_cartesian_moveit.py  # Interactive MoveIt 2 controller
+|-- robot_studio.py     -> UR3e manip/ur3e_robot_studio.py      # PyQt5 GUI with vision feed
+|-- config/
+|   |-- my_ur3e_calibration.yaml       # Factory-extracted kinematics calibration
+|   `-- ur3e_d435.calib                # Eye-in-hand transformation parameters
+|-- images/                            # Screenshots, diagrams, and institutional logo
+|-- pymoveit2/                         # Standalone MoveIt 2 Python client library
+|-- Universal_Robots_ROS2_Description/ # UR3e meshes, URDF models, and XACRO macros
+`-- UR3e manip/                        # Operational scripts, RViz config, pose libraries
+    |-- ur3e_cartesian_moveit.py       # Core Cartesian interpolation script
+    |-- ur3e_robot_studio.py           # GUI application (6-axis control & camera)
+    |-- ur3e_realsense_view.rviz       # Customized RViz 2 layout with optical frames
+    `-- ur3e_poses_presets.json        # Pre-recorded joint and task-space postures
+\end{lstlisting}
+
+\subsection{Master Launch Automation (\texttt{start\_cellule.sh} and \texttt{stop\_cellule.sh})}
+In laboratory robotics, launching multiple nodes across separate manual terminal windows introduces timing discrepancies, human error, and lingering zombie processes. To streamline startup, we designed a master launcher pair:
+
+\begin{itemize}
+    \item \textbf{\texttt{start\_cellule.sh} :} Automatically launches six coordinated \texttt{gnome-terminal} instances with precise sequential delays:
+    \begin{enumerate}[label={[\arabic*]}]
+        \item \textbf{UR3e Hardware Driver :} Starts \texttt{ur\_control.launch.py} with robot IP, host IP, and kinematic calibration.
+        \item \textbf{MoveIt 2 Planning Server :} Spawns \texttt{move\_group} for trajectory planning and collision monitoring.
+        \item \textbf{Intel RealSense D435 Driver :} Initializes camera streaming on topic \path{/camera/camera/color/image_raw}.
+        \item \textbf{3D RViz 2 Visualizer :} Opens the robot model with the calibrated end-effector optical frame.
+        \item \textbf{Cartesian MoveIt 2 Console :} Starts the interactive target coordinate input terminal.
+        \item \textbf{UR3e Robot Studio :} Displays the PyQt5 operator dashboard with joint controls and live video.
+    \end{enumerate}
+    \item \textbf{\texttt{stop\_cellule.sh} :} Ensures deterministic clean shutdown by killing active nodes (\texttt{ur\_control}, \texttt{move\_group}, \texttt{rviz2}, \texttt{realsense2}, Python processes), releasing hardware sockets and ports cleanly.
+\end{itemize}
+
+\begin{tipbox}[Single-Command Modularity]
+The master script supports modular flags: \texttt{./start\_cellule.sh --cartesian-only} directly opens the interactive motion console without restarting already active driver nodes, and \texttt{./start\_cellule.sh --sim} switches execution to Gazebo.
+\end{tipbox}
+
+% ------------------------------------------------------------------------------
+% 3. HARDWARE & NETWORK TOPOLOGY (CONNECTION DIAGNOSIS)
+% ------------------------------------------------------------------------------
+\section{Hardware Architecture and Network Connectivity}
+
+\subsection{Network Configuration and Port Topology}
+Communication between the host workstation and the UR3e controller box occurs via a dedicated gigabit Ethernet interface (\texttt{enp2s0}) on a private subnet:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+\textbf{Device / Node} & \textbf{Network IP} & \textbf{Port} & \textbf{Functional Role} \\
+\midrule
+Host PC (\texttt{enp2s0}) & \texttt{192.168.50.10/24} & \textbf{50002} & \textbf{Script Sender Port} (URCap queries external control script) \\
+Host PC (\texttt{enp2s0}) & \texttt{192.168.50.10/24} & \textbf{50001} & \textbf{Reverse Interface} (Real-time 500 Hz joint control loop) \\
+Host PC (\texttt{enp2s0}) & \texttt{192.168.50.10/24} & \texttt{50003} / \texttt{50004} & Trajectory port / URScript command forwarding port \\
+UR3e Controller Box & \texttt{192.168.50.102} & \texttt{29999} & Dashboard Server (Safety states, power on, brake release) \\
+UR3e Controller Box & \texttt{192.168.50.102} & \texttt{30004} & RTDE Server (Real-Time Data Exchange at 500 Hz) \\
+\bottomrule
+\end{tabularx}
+\caption{Network topology and socket assignment for UR3e collaborative operation.}
+\label{tab:network}
+\end{table}
+
+\subsection{Diagnostic and Resolution of the "Connection Refused" Error}
+During initial attempts, pressing Play $\blacktriangleright$ on Polyscope reported \textit{"Connection Refused"}. Our investigation identified three distinct root causes:
+
+\begin{warningbox}[Root Cause Breakdown of Socket Failure]
+\begin{enumerate}
+    \item \textbf{XACRO Whitespace Bug :} In ROS 2, passing \texttt{kinematics\_params\_file:=\$PATH} where the path contained spaces (\texttt{/home/milka/AIR/UR3e Project/...}) caused the XACRO parser to split the argument, crashing \texttt{ur\_control.launch.py} within 100 ms of launch. The driver was thus dead before the robot could connect. \\
+    \textit{Fix :} Automatically copying calibration to a sanitized path: \texttt{/home/milka/my\_ur3e\_calibration.yaml}.
+    \item \textbf{Port Collision on 50002 :} In the ROS 2 driver, port \textbf{50002} is hardcoded as the \texttt{script\_sender\_port}, while port \textbf{50001} is the \texttt{reverse\_port}. When the launch file was incorrectly parameterized with \texttt{reverse\_port:=50002}, a socket collision occurred (\textit{"Address already in use"}), preventing the script server from opening. \\
+    \textit{Fix :} Restoring default separation: \texttt{reverse\_port:=50001} and \texttt{script\_sender\_port:=50002}.
+    \item \textbf{Contaminated Workspace Sourcing :} An old workspace (\texttt{milka\_ws}) contained mismatched \texttt{liburcl} library builds, causing undefined symbol crashes. Purging this source line allowed the driver to run stably at 499.8 Hz.
+\end{enumerate}
+\end{warningbox}
+
+With these corrections, the operational sequence is robust: the host PC listens on \texttt{192.168.50.10:50002}. When the user presses Play $\blacktriangleright$ on the teach pendant, the Polyscope External Control program fetches the URScript over port 50002, executes it locally on the robot controller, and connects back to the host on port 50001.
+
+\newpage
+% ------------------------------------------------------------------------------
+% 4. MOVEIT 2 & KINEMATICS SOLVERS (QUESTION 2 & 3)
+% ------------------------------------------------------------------------------
+\section{MoveIt 2 Integration and Kinematics Solvers}
+
+\subsection{MoveIt 2 Architectural Stack}
+Trajectory planning and obstacle avoidance are handled by \textbf{MoveIt 2} through the \texttt{move\_group} action server:
+\begin{itemize}
+    \item \textbf{Planning Group :} \texttt{ur\_manipulator}, encompassing the kinematic chain from \texttt{base\_link} to \texttt{tool0}.
+    \item \textbf{Planning Scene Monitor :} Listens to \texttt{/joint\_states} and TF broadcasts, maintaining an up-to-date collision world.
+    \item \textbf{Execution Interface :} Connects to the \texttt{scaled\_joint\_trajectory\_controller}, ensuring that robot speed automatically scales with the controller's safety and speed-slider settings.
+\end{itemize}
+
+\subsection{Inverse Kinematics and Path Solvers}
+\begin{itemize}
+    \item \textbf{Kinematics Solver (IK Solver) :} MoveIt 2 utilizes the \textbf{KDL plugin} (\texttt{kdl\_kinematics\_plugin}) configured with a tolerance of $1\times 10^{-4}\text{ m}$ and $0.005\text{ s}$ timeout. KDL solves the inverse kinematics numerically via Newton-Raphson iteration with joint limit penalization:
+    \begin{equation}
+        \boldsymbol{\dot{q}} = \boldsymbol{J}^{\dagger}(\boldsymbol{q}) \, \boldsymbol{v}_{e} + (\boldsymbol{I} - \boldsymbol{J}^{\dagger}\boldsymbol{J}) \, \boldsymbol{\nabla} H(\boldsymbol{q})
+    \end{equation}
+    where $\boldsymbol{J}^{\dagger}$ is the Moore-Penrose pseudo-inverse of the manipulator Jacobian, $\boldsymbol{v}_e$ is the task-space twist, and $H(\boldsymbol{q})$ optimizes posture away from joint limits.
+    \item \textbf{Free-Space Trajectory Planner :} \textbf{OMPL} (Open Motion Planning Library) with \textbf{RRTConnect} as the default algorithm. RRTConnect builds bidirectional trees in configuration space $\mathbb{R}^6$, finding collision-free paths between distant configurations.
+    \item \textbf{Cartesian Linear Interpolator :} For pure rectilinear end-effector motions, MoveIt's \texttt{computeCartesianPath} divides the linear segment $[P_{\text{start}}, P_{\text{goal}}]$ into discrete step increments ($\Delta s = 0.005\text{ m}$). At each step, numerical IK resolves joint values while enforcing a jump threshold to prevent sudden axis flips.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+% 5. CARTESIAN VS. JOINT-SPACE CONTROL (QUESTION 4)
+% ------------------------------------------------------------------------------
+\section{Cartesian Control vs. Joint-Space Control}
+
+\subsection{Python Controller Implementation (\texttt{ur3e\_cartesian\_moveit.py})}
+To satisfy Task 4 of the assignment, we developed \texttt{ur3e\_cartesian\_moveit.py}. The node provides an interactive terminal interface that prompts the operator for target positions $(X, Y, Z)$ and Euler angles $(\text{Roll}, \text{Pitch}, \text{Yaw})$, converts them to quaternions, and dispatches the motion request:
+
+\begin{lstlisting}[language=Python, caption={Core Cartesian trajectory planning and quaternion conversion}]
+def euler_to_quaternion(roll_deg: float, pitch_deg: float, yaw_deg: float):
+    r, p, y = math.radians(roll_deg), math.radians(pitch_deg), math.radians(yaw_deg)
+    cy, sy = math.cos(y*0.5), math.sin(y*0.5)
+    cp, sp = math.cos(p*0.5), math.sin(p*0.5)
+    cr, sr = math.cos(r*0.5), math.sin(r*0.5)
+    return [sr*cp*cy - cr*sp*sy, cr*sp*cy + sr*cp*sy, cr*cp*sy - sr*sp*cy, cr*cp*cy + sr*sp*sy]
+
+def move_cartesian(self, target_pos, target_rpy, cartesian_linear=True, velocity_scaling=0.3):
+    quat = self.euler_to_quaternion(*target_rpy)
+    self.moveit2.max_velocity = float(velocity_scaling)
+    self.moveit2.max_acceleration = float(velocity_scaling)
+    self.moveit2.move_to_pose(
+        position=target_pos, quat_xyzw=quat,
+        cartesian=cartesian_linear,
+        cartesian_max_step=0.005,           # 5 mm linear resolution
+        cartesian_fraction_threshold=0.85   # Reject if >15% of path is in collision
+    )
+    self.moveit2.wait_until_executed()
+\end{lstlisting}
+
+\newpage
+\subsection{Comparative Analysis: Cartesian Space vs. Joint Space}
+Understanding the operational differences between Cartesian and Joint-space control is critical for industrial robotics:
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{0.88}
+\begin{tabularx}{\textwidth}{p{3.0cm} X X}
+\toprule
+\textbf{Criterion} & \textbf{Cartesian Space Control ($SE(3)$)} & \textbf{Joint Space Control ($\mathbb{R}^6$)} \\
+\midrule
+\textbf{Trajectory Geometry} & \textbf{Rectilinear in task space} : Straight line $[A, B]$. Crucial for insertions and pick-and-place. & \textbf{Curved arc in task space} : Joint-linear $\theta_i(t)$. End-effector sweeps an unconstrained arc. \\
+\textbf{Kinematic Inversion} & Requires iterative numerical IK at each step. Sensitive to singular configurations ($\det(\boldsymbol{J}) \to 0$). & Direct joint setpoints $[\theta_1, \dots, \theta_6]$. No IK needed during trajectory dispatch. \\
+\textbf{Singularity Sensitivity} & \textbf{High} : Boundary or wrist singularities trigger joint velocity spikes and trajectory abortion. & \textbf{Zero} : Joints interpolate within individual limits without mathematical singularities. \\
+\textbf{Computational Cost} & Moderate-to-high : Numerical IK solving and step interpolation ($\Delta s = 5\text{ mm}$). & Very low : Direct spline interpolation between joint targets on hardware. \\
+\textbf{Operator Intuition} & Highly intuitive : $(X, Y, Z)$ matches the workcell Cartesian frame. & Abstract : Non-obvious correlation between joint angles and TCP pose. \\
+\bottomrule
+\end{tabularx}
+\caption{Systematic comparison between Cartesian-space and Joint-space motion modes.}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Experimental Demonstration on Real UR3e Hardware}
+The Cartesian controller was verified on the physical UR3e workcell. Figure~\ref{fig:cartesian_demo} illustrates two successive executions from the interactive console alongside RViz 2:
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth,height=4.2cm,keepaspectratio]{images/cartesian_moveit_exec1.png}
+        \caption{Execution 1: Current TCP at $Z = 0.449\text{ m}$. Linear move to $Z = 0.694\text{ m}$.}
+        \label{fig:exec1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth,height=4.2cm,keepaspectratio]{images/cartesian_moveit_exec2.png}
+        \caption{Execution 2: Target $Z = 0.450\text{ m}$ executed with success confirmation.}
+        \label{fig:exec2}
+    \end{subfigure}
+    \caption{Interactive Cartesian control verification showing console execution and RViz 2 synchronization.}
+    \label{fig:cartesian_demo}
+\end{figure}
+
+As seen in the terminal logs:
+\begin{enumerate}
+    \item The node queries the live TF tree between \texttt{base\_link} and \texttt{tool0}, displaying current TCP position ($X = 1.2\text{ mm}$, $Y = 225.2\text{ mm}$, $Z = 449.5\text{ mm}$).
+    \item When a user inputs a target (e.g., $Z = 0.450\text{ m}$), MoveIt 2 computes the discretized linear trajectory.
+    \item The trajectory is transmitted to the \texttt{scaled\_joint\_trajectory\_controller}, moving the physical UR3e arm smoothly to the specified coordinate.
+\end{enumerate}
+
+\newpage
+% ------------------------------------------------------------------------------
+% 6. BONUS SECTION: INTERACTIVE GUI & VISION (UR3e ROBOT STUDIO)
+% ------------------------------------------------------------------------------
+\section{Interactive Joint Control and Vision GUI : UR3e Robot Studio}
+
+While command-line interfaces satisfy TP requirements, industrial robotics requires visual feedback and intuitive control. We developed \textbf{UR3e Robot Studio} (PyQt5) to bridge joint manipulation and camera perception in a single application:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth,height=5.2cm,keepaspectratio]{images/ur3e_robot_studio_gui.png}
+    \caption{UR3e Robot Studio GUI showing 6-joint real-time sliders, live camera video feed, and pose library.}
+    \label{fig:studio_gui}
+\end{figure}
+
+\subsection{Key Graphical Modules}
+\begin{enumerate}
+    \item \textbf{6-Joint Real-Time Control (Left Panel) :}
+    Interactive sliders and discrete stepping buttons ($\pm 1^\circ, \pm 5^\circ, \pm 15^\circ$) for joints $J_1$ to $J_6$. Displays real-time angular positions in degrees and radians ($499.8\text{ Hz}$). Includes real-time Forward Kinematics displaying instantaneous TCP coordinates:
+    \begin{equation*}
+        X = -392.1\text{ mm}, \quad Y = -131.2\text{ mm}, \quad Z = +164.4\text{ mm}, \quad \text{Roll} = 180.0^\circ, \quad \text{Pitch} = 0.0^\circ, \quad \text{Yaw} = 90.0^\circ
+    \end{equation*}
+    \item \textbf{RealSense D435 Video Stream (Center Panel) :}
+    Direct video acquisition via USB V4L2 (\texttt{/dev/video4}) and ROS 2 topic (\path{/camera/camera/color/image_raw}). Displays optical crosshairs, grid overlays, and real-time \textbf{ArUco marker detection} (Marker \#582, 4$\times$4 dictionary).
+    \item \textbf{Pose Library and Trajectory Sequencer (Right Panel) :}
+    Pre-saved keyframes (\texttt{Home}, \texttt{Calibration\_HandEye}, \texttt{Observation\_Table}) with a "Teach" button to record real arm configurations and an automated sequencer to chain inspection poses.
+\end{enumerate}
+
+\begin{infobox}[Transition to Vision-Guided TP 2]
+Instead of manually typing coordinates in a terminal, the operator uses this studio to visually inspect targets and execute hand-eye calibration ($A X = X B$). This directly prepares the platform for vision-based visual servoing and pick-and-place tasks in TP 2.
+\end{infobox}
+
+% ------------------------------------------------------------------------------
+% 7. CONCLUSION & SYNTHESIS (QUESTION 5)
+% ------------------------------------------------------------------------------
+\section{Conclusion and Synthesis}
+
+All five objectives of TP 1 have been achieved on the physical Universal Robots UR3e workcell:
+\begin{itemize}
+    \item \textbf{Complete Driver Integration :} Drivers and description packages were deployed with automated launch orchestration (\texttt{start\_cellule.sh} / \texttt{stop\_cellule.sh}).
+    \item \textbf{Resolved Communication Bottlenecks :} The Polyscope External Control connection was resolved by decoupling ports 50002 (script server) and 50001 (reverse real-time loop), combined with sanitized calibration paths.
+    \item \textbf{Verified Cartesian Motion :} The custom MoveIt 2 Python controller (\texttt{ur3e\_cartesian\_moveit.py}) verified straight-line Cartesian motions on hardware using KDL inverse kinematics and linear interpolation.
+    \item \textbf{Integrated Vision Studio :} The PyQt5 GUI unifies 6-axis joint manipulation with Intel RealSense D435 video, positioning the platform for autonomous vision-guided manipulation in TP 2.
+\end{itemize}
+
+\end{document}
