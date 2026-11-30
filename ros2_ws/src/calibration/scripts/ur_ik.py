@@ -42,9 +42,10 @@ def closest(sols,qref,limit=np.radians(355)):
         s=s.copy()
         for j in range(6):   # choose the 2pi-equivalent closest to qref, within limits
             c=s[j]+2*np.pi*np.round((qref[j]-s[j])/(2*np.pi))
-            if abs(c)>limit: c-=2*np.pi*np.sign(c)
+            if j<5 and abs(c)>limit: c-=2*np.pi*np.sign(c)
             s[j]=c
-        if np.any(np.abs(s)>limit): continue
+        # UR3e: wrist 3 has INFINITE rotation (robot read -531 deg on 30/11) -> no limit on joint 6
+        if np.any(np.abs(s[:5])>limit): continue
         dist=np.max(np.abs(s-qref))
         if best is None or dist<best[0]: best=(dist,s)
     return None if best is None else best[1]
@@ -88,6 +89,11 @@ TOOL_LENGTH = 0.22   # flange -> finger tips (OnRobot gripper + margin), along f
 MIN_DIST_BASE = 0.20       # tool segment <-> base/shoulder vertical axis
 MIN_DIST_UPPER_ARM = 0.15  # tool segment <-> upper-arm segment
 MIN_TIP_ABOVE_TABLE = 0.08 # finger tips / flange above the table plane
+# 30/11: the CAMERA (mounted on the side of the gripper) hit the forearm while wrist 2 turned.
+# Camera centre in the flange frame (TCP offset 132 mm x rough hand-eye X). Model distances:
+# contact pose 129 mm to forearm / wrist1-wrist2 segments, normal poses >= 250 mm.
+CAM_IN_FLANGE = np.array([-0.031, 0.065, 0.158])
+MIN_CAM_ARM = 0.20
 
 
 def collision(q, table_z=-0.03):
@@ -99,6 +105,11 @@ def collision(q, table_z=-0.03):
         return "tool vs base/shoulder"
     if _seg_dist(flange, tip, F[1][:3, 3], F[2][:3, 3]) < MIN_DIST_UPPER_ARM:
         return "tool vs upper arm"
+    cam = (F[6] @ np.append(CAM_IN_FLANGE, 1.0))[:3]
+    if _seg_dist(cam, cam, F[2][:3, 3], F[3][:3, 3]) < MIN_CAM_ARM:
+        return "camera vs forearm"
+    if _seg_dist(cam, cam, F[3][:3, 3], F[4][:3, 3]) < MIN_CAM_ARM:
+        return "camera vs wrist"
     if min(tip[2], flange[2]) < table_z + MIN_TIP_ABOVE_TABLE:
         return "tool vs table"
     return None
