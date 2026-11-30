@@ -1,0 +1,4 @@
+profile,acq_rate_hz,dropped_frames,processed_fraction,output_rate_hz,success_rate,detect_ms_median,callback_ms_median,callback_ms_p95,budget_used,age_publish_ms_median,age_publish_ms_p95,age_trend_ms_per_min,side_px,jitter_px,jitter_urad,cpu_camera_pct,cpu_detector_pct,hfov_deg,fx
+640x480@30,29.98,0,1.0,29.96,1.0,1.327,1.786,2.432,0.054,46.718,48.457,-0.483,100.6,0.0364,60.28,2.4,55.7,55.84,603.838
+640x480@60,59.53,0,0.9997,59.51,1.0,1.338,1.984,2.598,0.119,29.749,32.017,1.814,100.6,0.0424,70.2,3.8,118.5,55.84,603.838
+960x540@60,59.4,8,0.4332,25.72,1.0,5.092,5.696,7.478,0.342,30.25,36.679,1.797,112.7,0.0618,91.0,6.0,84.1,70.49,679.317

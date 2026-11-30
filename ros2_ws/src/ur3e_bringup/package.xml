@@ -12,6 +12,7 @@
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>realsense2_camera</exec_depend>
+  <exec_depend>ur3e_perception</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

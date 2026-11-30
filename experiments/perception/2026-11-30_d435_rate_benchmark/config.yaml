@@ -1,0 +1,23 @@
+subsystem: perception
+experiment_id: 2026-11-30_d435_rate_benchmark
+title: "D435 colour profile benchmark with the shared ArUco pipeline"
+date: "2026-11-30"
+operators: [Mohamed Taher GUERBEJ]
+git_commit: ""
+validation_level: hardware (camera only; no robot)
+data_kind: physical
+hardware:
+  camera: "Intel RealSense D435, serial 147122074884, firmware 5.17.0.10, USB 3.2 Gen 1 link (5000 Mb/s)"
+  host: "laptop, Intel Core Ultra 7 255HX, 20 logical CPUs, Ubuntu 22.04, ROS 2 Humble, rmw_fastrtps_cpp (default)"
+  target: "cube with ArUco DICT_4X4_50 ID 0 resting on the table, camera looking down; scene static"
+profiles: ["640,480,30", "640,480,60", "960,540,60"]   # RGB8, auto exposure
+baseline: "experiments/perception/2026-11-30_aruco_d435 (640x480@30, kept unchanged)"
+methods:
+  - name: aruco_subpix
+    role: primary
+    parameters: {config: ros2_ws/src/ur3e_perception/config/aruco.yaml, publish_debug_image: false, qos: "reliable, depth 1"}
+protocol: >
+  bash run_benchmark.sh 60 640,480,30 640,480,60 960,540,60 : for each profile, ros2 launch ur3e_bringup
+  perception.launch.py color_profile:=<p> publish_debug_image:=false timing_log_path:=runs/<p>/timing.csv,
+  5 s warm-up, then monitor.py for 60 s (camera_info stamps, corners, detections, CPU per process via psutil;
+  it subscribes to one image only, to check its size). Then python3 analyse.py.

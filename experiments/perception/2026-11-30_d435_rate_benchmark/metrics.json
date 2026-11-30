@@ -1,0 +1,293 @@
+{
+ "schema_version": 1,
+ "subsystem": "perception",
+ "experiment_id": "2026-11-30_d435_rate_benchmark",
+ "title": "D435 colour profile benchmark with the shared ArUco pipeline (camera + detector, no robot)",
+ "date": "2026-11-30",
+ "validation_level": "hardware (camera only)",
+ "data_kind": "physical",
+ "runs": [
+  {
+   "profile": "640x480@30",
+   "width": 640,
+   "height": 480,
+   "nominal_fps": 30,
+   "duration_s": 60.0,
+   "acquisition": {
+    "frames": 1799,
+    "rate_hz": 29.98,
+    "interval_ms": {
+     "median": 33.357,
+     "p95": 33.362,
+     "max": 33.365
+    },
+    "dropped_frames": 0
+   },
+   "detector": {
+    "frames_processed": 1799,
+    "processed_fraction": 1.0,
+    "output_rate_hz": 29.96,
+    "success_rate": 1.0,
+    "convert_ms": {
+     "median": 0.144,
+     "p95": 0.22,
+     "max": 2.555
+    },
+    "detect_ms": {
+     "median": 1.327,
+     "p95": 1.836,
+     "max": 5.752
+    },
+    "callback_total_ms": {
+     "median": 1.786,
+     "p95": 2.432,
+     "max": 6.325
+    },
+    "budget_used_median": 0.054
+   },
+   "latency": {
+    "age_at_callback_ms": {
+     "median": 44.906,
+     "p95": 46.36,
+     "max": 50.298
+    },
+    "age_at_publish_ms": {
+     "median": 46.718,
+     "p95": 48.457,
+     "max": 56.623
+    },
+    "age_trend_ms_per_min": -0.483,
+    "age_first10s_vs_last10s_ms": [
+     47.18,
+     46.43
+    ]
+   },
+   "jitter": {
+    "detected_frames": 1798,
+    "marker_side_px": 100.6,
+    "corner_rms_px_mean": 0.0364,
+    "corner_rms_px_max": 0.0382,
+    "corner_rms_urad": 60.28,
+    "corner_rms_relative_to_side": 0.000362,
+    "false_marker_ids": []
+   },
+   "cpu_pct_of_one_core": {
+    "camera_node": 2.4,
+    "detector_node": 55.7,
+    "system_pct_of_all_cores": 5.9,
+    "cores": 20
+   },
+   "camera_info": {
+    "size_matches_image": true,
+    "encoding": "rgb8",
+    "fx": 603.838,
+    "fy": 603.903,
+    "cx": 333.568,
+    "cy": 248.456,
+    "principal_point_offset_px": [
+     14.07,
+     8.96
+    ],
+    "hfov_deg": 55.84,
+    "vfov_deg": 43.35,
+    "distortion_model": "plumb_bob",
+    "D": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "P_equals_K": true
+   }
+  },
+  {
+   "profile": "640x480@60",
+   "width": 640,
+   "height": 480,
+   "nominal_fps": 60,
+   "duration_s": 60.0,
+   "acquisition": {
+    "frames": 3572,
+    "rate_hz": 59.53,
+    "interval_ms": {
+     "median": 16.799,
+     "p95": 16.802,
+     "max": 16.808
+    },
+    "dropped_frames": 0
+   },
+   "detector": {
+    "frames_processed": 3571,
+    "processed_fraction": 0.9997,
+    "output_rate_hz": 59.51,
+    "success_rate": 1.0,
+    "convert_ms": {
+     "median": 0.432,
+     "p95": 0.708,
+     "max": 1.448
+    },
+    "detect_ms": {
+     "median": 1.338,
+     "p95": 1.821,
+     "max": 5.736
+    },
+    "callback_total_ms": {
+     "median": 1.984,
+     "p95": 2.598,
+     "max": 6.927
+    },
+    "budget_used_median": 0.119
+   },
+   "latency": {
+    "age_at_callback_ms": {
+     "median": 27.941,
+     "p95": 29.856,
+     "max": 33.262
+    },
+    "age_at_publish_ms": {
+     "median": 29.749,
+     "p95": 32.017,
+     "max": 36.253
+    },
+    "age_trend_ms_per_min": 1.814,
+    "age_first10s_vs_last10s_ms": [
+     26.17,
+     30.56
+    ]
+   },
+   "jitter": {
+    "detected_frames": 3571,
+    "marker_side_px": 100.6,
+    "corner_rms_px_mean": 0.0424,
+    "corner_rms_px_max": 0.0447,
+    "corner_rms_urad": 70.2,
+    "corner_rms_relative_to_side": 0.000421,
+    "false_marker_ids": []
+   },
+   "cpu_pct_of_one_core": {
+    "camera_node": 3.8,
+    "detector_node": 118.5,
+    "system_pct_of_all_cores": 8.3,
+    "cores": 20
+   },
+   "camera_info": {
+    "size_matches_image": true,
+    "encoding": "rgb8",
+    "fx": 603.838,
+    "fy": 603.903,
+    "cx": 333.568,
+    "cy": 248.456,
+    "principal_point_offset_px": [
+     14.07,
+     8.96
+    ],
+    "hfov_deg": 55.84,
+    "vfov_deg": 43.35,
+    "distortion_model": "plumb_bob",
+    "D": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "P_equals_K": true
+   }
+  },
+  {
+   "profile": "960x540@60",
+   "width": 960,
+   "height": 540,
+   "nominal_fps": 60,
+   "duration_s": 60.0,
+   "acquisition": {
+    "frames": 3564,
+    "rate_hz": 59.4,
+    "interval_ms": {
+     "median": 16.798,
+     "p95": 16.803,
+     "max": 33.597
+    },
+    "dropped_frames": 8
+   },
+   "detector": {
+    "frames_processed": 1544,
+    "processed_fraction": 0.4332,
+    "output_rate_hz": 25.72,
+    "success_rate": 1.0,
+    "convert_ms": {
+     "median": 0.233,
+     "p95": 0.389,
+     "max": 3.907
+    },
+    "detect_ms": {
+     "median": 5.092,
+     "p95": 6.794,
+     "max": 10.022
+    },
+    "callback_total_ms": {
+     "median": 5.696,
+     "p95": 7.478,
+     "max": 10.796
+    },
+    "budget_used_median": 0.342
+   },
+   "latency": {
+    "age_at_callback_ms": {
+     "median": 24.523,
+     "p95": 29.797,
+     "max": 39.707
+    },
+    "age_at_publish_ms": {
+     "median": 30.25,
+     "p95": 36.679,
+     "max": 45.139
+    },
+    "age_trend_ms_per_min": 1.797,
+    "age_first10s_vs_last10s_ms": [
+     29.81,
+     31.32
+    ]
+   },
+   "jitter": {
+    "detected_frames": 1544,
+    "marker_side_px": 112.7,
+    "corner_rms_px_mean": 0.0618,
+    "corner_rms_px_max": 0.0716,
+    "corner_rms_urad": 91.0,
+    "corner_rms_relative_to_side": 0.000548,
+    "false_marker_ids": []
+   },
+   "cpu_pct_of_one_core": {
+    "camera_node": 6.0,
+    "detector_node": 84.1,
+    "system_pct_of_all_cores": 7.4,
+    "cores": 20
+   },
+   "camera_info": {
+    "size_matches_image": true,
+    "encoding": "rgb8",
+    "fx": 679.317,
+    "fy": 679.39,
+    "cx": 495.264,
+    "cy": 279.513,
+    "principal_point_offset_px": [
+     15.76,
+     10.01
+    ],
+    "hfov_deg": 70.49,
+    "vfov_deg": 43.35,
+    "distortion_model": "plumb_bob",
+    "D": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "P_equals_K": true
+   }
+  }
+ ]
+}
