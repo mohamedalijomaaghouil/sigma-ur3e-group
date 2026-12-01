@@ -1,0 +1,644 @@
+controller_params:
+  mode: PBVS
+  pbvs_coupling: false
+  gain: 0.8
+  control_depth: true
+  control_yaw: true
+  max_joint_speed_deg_s: 12.0
+  max_joint_accel_deg_s2: 25.0
+  damping_dls: 0.045
+  deadband_xy_m: 0.002
+  deadband_z_m: 0.002
+  deadband_yaw_deg: 1.0
+  deadband_tilt_deg: 1.0
+  realign_factor: 2.0
+  max_target_age_s: 0.1
+  max_joint_age_s: 0.05
+  clock_tolerance_s: 0.02
+  control_rate_hz: 100.0
+  desired_pose_file: ''
+  kinematics_file: ''
+  handeye_file: ''
+  marker_side_m: 0.035
+  show_window: true
+  log_path: ''
+  desired_z_m: 0.2
+calibration:
+  kinematics: /home/guerbej/sigma-ur3e-group/ros2_ws/src/ur3e_bringup/config/calibration/preliminary/my_ur3e_calibration.yaml
+  handeye: /home/guerbej/sigma-ur3e-group/ros2_ws/src/ur3e_bringup/config/calibration/preliminary/ur3e_d435.calib
+calibration_status: PRELIMINARY (see PROVENANCE.md)
+intrinsics: D435 factory 640x480
+marker_side_m: 0.035
+q_start_deg:
+- -90.0
+- -112.0
+- -68.0
+- -90.0
+- 90.0
+- 0.0
+desired: t* = (0, 0, 0.20) m, R* = diag(1, -1, -1)
+scenarios:
+- name: translation
+  t0_mm:
+  - 40
+  - -30
+  - 280
+  R0:
+  - - 1.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - -1.0
+    - 0.0
+  - - 0.0
+    - 0.0
+    - -1.0
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 0
+- name: tilt_x_centred
+  t0_mm:
+  - 0
+  - 0
+  - 200
+  R0:
+  - - 1.0
+    - 0.0
+    - 0.0
+  - - 0.0
+    - -0.9781476007338057
+    - 0.20791169081775934
+  - - 0.0
+    - -0.20791169081775934
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 0
+- name: tilt_y_centred
+  t0_mm:
+  - 0
+  - 0
+  - 200
+  R0:
+  - - 0.9781476007338057
+    - 0.0
+    - 0.20791169081775934
+  - - 0.0
+    - -1.0
+    - 0.0
+  - - 0.20791169081775934
+    - 0.0
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 0
+- name: yaw_centred
+  t0_mm:
+  - 0
+  - 0
+  - 200
+  R0:
+  - - 0.8660254037844387
+    - 0.49999999999999994
+    - 0.0
+  - - 0.49999999999999994
+    - -0.8660254037844387
+    - 0.0
+  - - 0.0
+    - 0.0
+    - -1.0
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 0
+- name: combined
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 0
+- name: combined_large
+  t0_mm:
+  - 70
+  - 50
+  - 320
+  R0:
+  - - 0.5000000000000001
+    - 0.8137976813493737
+    - -0.2961981327260238
+  - - 0.8660254037844386
+    - -0.4698463103929543
+    - 0.17101007166283438
+  - - 0.0
+    - -0.3420201433256687
+    - -0.9396926207859084
+  duration_s: 15.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 0
+- name: loss_cover
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses:
+  - - 1.0
+    - 1.6
+    - cover
+  joint_dropouts: []
+  handeye_error: null
+  seed: 0
+- name: loss_silent_stale
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses:
+  - - 1.0
+    - 1.4
+    - silent
+  joint_dropouts: []
+  handeye_error: null
+  seed: 0
+- name: joint_dropout
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts:
+  - - 1.0
+    - 1.2
+  handeye_error: null
+  seed: 0
+- name: handeye_error_5deg_5mm
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error:
+  - 5.0
+  - 5.0
+  seed: 0
+- name: robust_lat0ms_noise0x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.0
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 0.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat0ms_noise1x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.0
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat0ms_noise3x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.0
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 3.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat32ms_noise0x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 0.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat32ms_noise1x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat32ms_noise3x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.032
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 3.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat66ms_noise0x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.066
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 0.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat66ms_noise1x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.066
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat66ms_noise3x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.066
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 3.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat83ms_noise0x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.083
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 0.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat83ms_noise1x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.083
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 1.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7
+- name: robust_lat83ms_noise3x
+  t0_mm:
+  - 50
+  - -40
+  - 300
+  R0:
+  - - 0.8917876757300855
+    - 0.4080981504341351
+    - -0.19537308163656975
+  - - 0.42790315005452095
+    - -0.9010228987228284
+    - 0.07110998629257216
+  - - -0.14701576646519846
+    - -0.14701576646519846
+    - -0.9781476007338057
+  duration_s: 10.0
+  latency_s: 0.083
+  noise_t_mm:
+  - 0.02
+  - 0.02
+  - 0.1
+  noise_rot_deg: 0.4
+  noise_scale: 3.0
+  losses: []
+  joint_dropouts: []
+  handeye_error: null
+  seed: 7

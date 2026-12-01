@@ -1,0 +1,13 @@
+# First PBVS task: camera 200 mm above the marker, centred, optical axis perpendicular to the marker face,
+# camera axes aligned with the marker axes (marker upright in the image). Manual desired pose (method A),
+# loaded by aruco_pose_estimator (desired_pose_file) and checked by ur3e_pbvs (only this canonical form).
+#   T_camdes_marker: t* = [0, 0, 0.20] m, R* = diag(1, -1, -1) = rotation of pi about x (quaternion [1, 0, 0, 0])
+target:
+  dictionary: DICT_4X4_50
+  marker_id: 0
+  marker_side_m: 0.035          # measured 30/11/2026 (outer black square)
+manual:
+  expressed_as: marker_in_camera   # T_camdes_marker
+  translation_m: [0.0, 0.0, 0.20]
+  quaternion_xyzw: [1.0, 0.0, 0.0, 0.0]
+note: "first PBVS task, 200 mm above the marker (30/11/2026)"

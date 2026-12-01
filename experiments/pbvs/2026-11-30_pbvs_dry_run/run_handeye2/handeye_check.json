@@ -1,0 +1,259 @@
+{
+ "run": "run_handeye2",
+ "poses": {
+  "A": {
+   "t_s": [
+    22.5,
+    64.5
+   ],
+   "q_deg": [
+    -78.26,
+    -66.77,
+    -86.44,
+    245.32,
+    91.59,
+    -530.9
+   ],
+   "cam_marker_mm": [
+    -29.3,
+    -6.7,
+    317.6
+   ]
+  },
+  "B": {
+   "t_s": [
+    75.1,
+    76.8
+   ],
+   "q_deg": [
+    -78.67,
+    -50.69,
+    -69.08,
+    226.12,
+    91.61,
+    -530.28
+   ],
+   "cam_marker_mm": [
+    -28.3,
+    7.7,
+    431.4
+   ]
+  },
+  "C": {
+   "t_s": [
+    82.0,
+    94.3
+   ],
+   "q_deg": [
+    -80.03,
+    -80.95,
+    -89.3,
+    249.84,
+    88.88,
+    -530.48
+   ],
+   "cam_marker_mm": [
+    -0.3,
+    1.1,
+    249.8
+   ]
+  },
+  "D": {
+   "t_s": [
+    97.3,
+    110.3
+   ],
+   "q_deg": [
+    -80.05,
+    -74.93,
+    -76.69,
+    245.88,
+    88.9,
+    -477.09
+   ],
+   "cam_marker_mm": [
+    20.1,
+    -26.3,
+    340.1
+   ]
+  }
+ },
+ "kinematics": "PRELIMINARY (checksum does NOT match this robot, per UR driver)",
+ "robot_rotation_between_poses_deg": [
+  14.3,
+  13.0,
+  55.7,
+  26.9,
+  55.9,
+  55.6
+ ],
+ "preliminary_handeye": {
+  "t_mm": [
+   70.4,
+   -37.9,
+   30.9
+  ],
+  "base_marker_mm": {
+   "A": [
+    7.7,
+    147.3,
+    35.5
+   ],
+   "B": [
+    20.8,
+    145.1,
+    5.1
+   ],
+   "C": [
+    38.1,
+    172.7,
+    50.2
+   ],
+   "D": [
+    27.7,
+    329.1,
+    38.0
+   ]
+  },
+  "max_dev_mm": 130.7,
+  "max_rot_dev_deg": 19.15
+ },
+ "diagnostic_estimates": {
+  "TSAI": {
+   "t_mm": [
+    -13.0,
+    76.9,
+    68.1
+   ],
+   "rotation_vs_preliminary_deg": 93.4,
+   "yaw_about_tool_z_deg": -5.4,
+   "optical_axis_vs_tool_z_deg": 3.3,
+   "base_marker_mm": {
+    "A": [
+     130.4,
+     280.1,
+     0.2
+    ],
+    "B": [
+     131.9,
+     288.0,
+     -1.5
+    ],
+    "C": [
+     130.5,
+     270.6,
+     0.1
+    ],
+    "D": [
+     132.5,
+     279.8,
+     -1.4
+    ]
+   },
+   "max_dev_mm": 9.1,
+   "max_rot_dev_deg": 1.5
+  },
+  "PARK": {
+   "t_mm": [
+    -13.0,
+    76.9,
+    68.1
+   ],
+   "rotation_vs_preliminary_deg": 93.4,
+   "yaw_about_tool_z_deg": -5.4,
+   "optical_axis_vs_tool_z_deg": 3.3,
+   "base_marker_mm": {
+    "A": [
+     130.5,
+     280.1,
+     0.2
+    ],
+    "B": [
+     132.0,
+     288.0,
+     -1.5
+    ],
+    "C": [
+     130.5,
+     270.6,
+     0.1
+    ],
+    "D": [
+     132.6,
+     279.7,
+     -1.4
+    ]
+   },
+   "max_dev_mm": 9.1,
+   "max_rot_dev_deg": 1.5
+  },
+  "HORAUD": {
+   "t_mm": [
+    -13.0,
+    76.9,
+    68.1
+   ],
+   "rotation_vs_preliminary_deg": 93.4,
+   "yaw_about_tool_z_deg": -5.4,
+   "optical_axis_vs_tool_z_deg": 3.3,
+   "base_marker_mm": {
+    "A": [
+     130.4,
+     280.1,
+     0.2
+    ],
+    "B": [
+     131.9,
+     288.0,
+     -1.5
+    ],
+    "C": [
+     130.5,
+     270.6,
+     0.1
+    ],
+    "D": [
+     132.5,
+     279.8,
+     -1.4
+    ]
+   },
+   "max_dev_mm": 9.1,
+   "max_rot_dev_deg": 1.5
+  },
+  "DANIILIDIS": {
+   "t_mm": [
+    -11.7,
+    76.5,
+    67.3
+   ],
+   "rotation_vs_preliminary_deg": 93.6,
+   "yaw_about_tool_z_deg": -5.7,
+   "optical_axis_vs_tool_z_deg": 3.2,
+   "base_marker_mm": {
+    "A": [
+     129.0,
+     279.9,
+     1.0
+    ],
+    "B": [
+     130.3,
+     287.7,
+     -0.6
+    ],
+    "C": [
+     128.9,
+     270.5,
+     0.8
+    ],
+    "D": [
+     131.4,
+     280.7,
+     -0.5
+    ]
+   },
+   "max_dev_mm": 9.3,
+   "max_rot_dev_deg": 1.49
+  }
+ }
+}

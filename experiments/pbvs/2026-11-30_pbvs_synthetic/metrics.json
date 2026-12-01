@@ -1,0 +1,1034 @@
+{
+ "translation__original": {
+  "aligned_first_s": 5.37,
+  "settle_3mm_1p5deg_s": 4.99,
+  "final_t_err_mm": 2.274,
+  "final_t_err_xyz_mm": [
+   0.96,
+   -0.407,
+   2.02
+  ],
+  "final_rot_err_deg": 0.072,
+  "final_tilt_deg": 0.059,
+  "final_yaw_deg": 0.042,
+  "max_lateral_err_mm": 50.0,
+  "min_corner_margin_px": 146.0,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 94.9,
+  "straightness": 1.031,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1290.9,
+  "status_final": "ALIGNED"
+ },
+ "translation__coupled": {
+  "aligned_first_s": 5.27,
+  "settle_3mm_1p5deg_s": 5.06,
+  "final_t_err_mm": 2.533,
+  "final_t_err_xyz_mm": [
+   1.292,
+   -0.39,
+   2.143
+  ],
+  "final_rot_err_deg": 0.075,
+  "final_tilt_deg": 0.064,
+  "final_yaw_deg": 0.04,
+  "max_lateral_err_mm": 50.0,
+  "min_corner_margin_px": 146.0,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 94.8,
+  "straightness": 1.032,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1539.4,
+  "status_final": "ALIGNED"
+ },
+ "tilt_x_centred__original": {
+  "aligned_first_s": 6.0,
+  "settle_3mm_1p5deg_s": 5.28,
+  "final_t_err_mm": 1.961,
+  "final_t_err_xyz_mm": [
+   0.281,
+   1.94,
+   0.034
+  ],
+  "final_rot_err_deg": 0.126,
+  "final_tilt_deg": 0.116,
+  "final_yaw_deg": 0.05,
+  "max_lateral_err_mm": 15.93,
+  "min_corner_margin_px": 130.4,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 40.1,
+  "straightness": 1.016,
+  "peak_joint_speed_deg_s": 8.61,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1482.5,
+  "status_final": "ALIGNED"
+ },
+ "tilt_x_centred__coupled": {
+  "aligned_first_s": 2.97,
+  "settle_3mm_1p5deg_s": 2.76,
+  "final_t_err_mm": 1.142,
+  "final_t_err_xyz_mm": [
+   0.831,
+   0.465,
+   0.629
+  ],
+  "final_rot_err_deg": 1.268,
+  "final_tilt_deg": 1.267,
+  "final_yaw_deg": -0.021,
+  "max_lateral_err_mm": 3.16,
+  "min_corner_margin_px": 176.5,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 38.8,
+  "straightness": 1.047,
+  "peak_joint_speed_deg_s": 8.7,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1188.3,
+  "status_final": "ALIGNED"
+ },
+ "tilt_y_centred__original": {
+  "aligned_first_s": 6.39,
+  "settle_3mm_1p5deg_s": 5.78,
+  "final_t_err_mm": 2.001,
+  "final_t_err_xyz_mm": [
+   1.964,
+   0.326,
+   0.201
+  ],
+  "final_rot_err_deg": 0.119,
+  "final_tilt_deg": 0.118,
+  "final_yaw_deg": 0.017,
+  "max_lateral_err_mm": 17.7,
+  "min_corner_margin_px": 175.0,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 41.6,
+  "straightness": 1.053,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1476.4,
+  "status_final": "ALIGNED"
+ },
+ "tilt_y_centred__coupled": {
+  "aligned_first_s": 3.47,
+  "settle_3mm_1p5deg_s": 3.25,
+  "final_t_err_mm": 2.553,
+  "final_t_err_xyz_mm": [
+   1.783,
+   0.665,
+   1.701
+  ],
+  "final_rot_err_deg": 0.962,
+  "final_tilt_deg": 0.962,
+  "final_yaw_deg": -0.033,
+  "max_lateral_err_mm": 4.29,
+  "min_corner_margin_px": 175.0,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 41.5,
+  "straightness": 1.124,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1180.2,
+  "status_final": "ALIGNED"
+ },
+ "yaw_centred__original": {
+  "aligned_first_s": 4.54,
+  "settle_3mm_1p5deg_s": 4.41,
+  "final_t_err_mm": 1.273,
+  "final_t_err_xyz_mm": [
+   -0.984,
+   0.481,
+   -0.649
+  ],
+  "final_rot_err_deg": 1.333,
+  "final_tilt_deg": 0.047,
+  "final_yaw_deg": 1.332,
+  "max_lateral_err_mm": 2.12,
+  "min_corner_margin_px": 158.4,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 7.3,
+  "straightness": 6.156,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1195.5,
+  "status_final": "ALIGNED"
+ },
+ "yaw_centred__coupled": {
+  "aligned_first_s": 4.54,
+  "settle_3mm_1p5deg_s": 4.41,
+  "final_t_err_mm": 0.854,
+  "final_t_err_xyz_mm": [
+   -0.681,
+   0.277,
+   -0.435
+  ],
+  "final_rot_err_deg": 1.326,
+  "final_tilt_deg": 0.037,
+  "final_yaw_deg": 1.325,
+  "max_lateral_err_mm": 2.07,
+  "min_corner_margin_px": 158.4,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 8.7,
+  "straightness": 9.984,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1406.1,
+  "status_final": "ALIGNED"
+ },
+ "combined__original": {
+  "aligned_first_s": 5.95,
+  "settle_3mm_1p5deg_s": 5.45,
+  "final_t_err_mm": 2.137,
+  "final_t_err_xyz_mm": [
+   -1.603,
+   1.12,
+   0.862
+  ],
+  "final_rot_err_deg": 0.312,
+  "final_tilt_deg": 0.121,
+  "final_yaw_deg": 0.287,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 113.4,
+  "straightness": 1.059,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1441.7,
+  "status_final": "ALIGNED"
+ },
+ "combined__coupled": {
+  "aligned_first_s": 5.24,
+  "settle_3mm_1p5deg_s": 4.92,
+  "final_t_err_mm": 2.272,
+  "final_t_err_xyz_mm": [
+   0.941,
+   -0.553,
+   1.993
+  ],
+  "final_rot_err_deg": 0.546,
+  "final_tilt_deg": 0.197,
+  "final_yaw_deg": 0.51,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.3,
+  "straightness": 1.02,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1569.5,
+  "status_final": "ALIGNED"
+ },
+ "combined_large__original": {
+  "aligned_first_s": 10.09,
+  "settle_3mm_1p5deg_s": 9.36,
+  "final_t_err_mm": 1.908,
+  "final_t_err_xyz_mm": [
+   0.004,
+   1.908,
+   0.015
+  ],
+  "final_rot_err_deg": 0.191,
+  "final_tilt_deg": 0.081,
+  "final_yaw_deg": 0.172,
+  "max_lateral_err_mm": 86.05,
+  "min_corner_margin_px": 93.3,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 165.8,
+  "straightness": 1.063,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1228.3,
+  "status_final": "ALIGNED"
+ },
+ "combined_large__coupled": {
+  "aligned_first_s": 8.4,
+  "settle_3mm_1p5deg_s": 8.07,
+  "final_t_err_mm": 2.265,
+  "final_t_err_xyz_mm": [
+   0.462,
+   1.845,
+   1.229
+  ],
+  "final_rot_err_deg": 0.991,
+  "final_tilt_deg": 0.369,
+  "final_yaw_deg": 0.921,
+  "max_lateral_err_mm": 86.72,
+  "min_corner_margin_px": 92.9,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 158.9,
+  "straightness": 1.027,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1271.2,
+  "status_final": "ALIGNED"
+ },
+ "loss_cover__original": {
+  "aligned_first_s": 6.55,
+  "settle_3mm_1p5deg_s": 6.05,
+  "final_t_err_mm": 2.151,
+  "final_t_err_xyz_mm": [
+   -1.62,
+   1.127,
+   0.857
+  ],
+  "final_rot_err_deg": 0.296,
+  "final_tilt_deg": 0.121,
+  "final_yaw_deg": 0.27,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 115.3,
+  "straightness": 1.076,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1426.5,
+  "status_final": "ALIGNED",
+  "loss_cover_1s": {
+   "t_to_zero_s": 0.51,
+   "speed_at_start_deg_s": 12.0,
+   "statuses": [
+    "TRACKING_PBVS",
+    "WATCHDOG_DECEL",
+    "WATCHDOG_HOLD"
+   ],
+   "reasons": [
+    "target_lost"
+   ]
+  }
+ },
+ "loss_cover__coupled": {
+  "aligned_first_s": 5.79,
+  "settle_3mm_1p5deg_s": 5.49,
+  "final_t_err_mm": 2.288,
+  "final_t_err_xyz_mm": [
+   0.913,
+   -0.582,
+   2.016
+  ],
+  "final_rot_err_deg": 0.54,
+  "final_tilt_deg": 0.194,
+  "final_yaw_deg": 0.504,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 109.0,
+  "straightness": 1.027,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1550.7,
+  "status_final": "ALIGNED",
+  "loss_cover_1s": {
+   "t_to_zero_s": 0.51,
+   "speed_at_start_deg_s": 12.0,
+   "statuses": [
+    "TRACKING_PBVS",
+    "WATCHDOG_DECEL",
+    "WATCHDOG_HOLD"
+   ],
+   "reasons": [
+    "target_lost"
+   ]
+  }
+ },
+ "loss_silent_stale__original": {
+  "aligned_first_s": 6.34,
+  "settle_3mm_1p5deg_s": 5.83,
+  "final_t_err_mm": 2.107,
+  "final_t_err_xyz_mm": [
+   -1.593,
+   1.103,
+   0.83
+  ],
+  "final_rot_err_deg": 0.27,
+  "final_tilt_deg": 0.12,
+  "final_yaw_deg": 0.242,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 115.7,
+  "straightness": 1.079,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1430.4,
+  "status_final": "ALIGNED",
+  "loss_silent_1s": {
+   "t_to_zero_s": null,
+   "speed_at_start_deg_s": 12.0,
+   "statuses": [
+    "TRACKING_PBVS",
+    "WATCHDOG_DECEL"
+   ],
+   "reasons": [
+    "target_stale"
+   ]
+  }
+ },
+ "loss_silent_stale__coupled": {
+  "aligned_first_s": 5.52,
+  "settle_3mm_1p5deg_s": 5.23,
+  "final_t_err_mm": 2.258,
+  "final_t_err_xyz_mm": [
+   0.848,
+   -0.592,
+   2.007
+  ],
+  "final_rot_err_deg": 0.512,
+  "final_tilt_deg": 0.195,
+  "final_yaw_deg": 0.474,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.8,
+  "straightness": 1.025,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1549.4,
+  "status_final": "ALIGNED",
+  "loss_silent_1s": {
+   "t_to_zero_s": null,
+   "speed_at_start_deg_s": 12.0,
+   "statuses": [
+    "TRACKING_PBVS",
+    "WATCHDOG_DECEL"
+   ],
+   "reasons": [
+    "target_stale"
+   ]
+  }
+ },
+ "joint_dropout__original": {
+  "aligned_first_s": 6.17,
+  "settle_3mm_1p5deg_s": 5.57,
+  "final_t_err_mm": 2.065,
+  "final_t_err_xyz_mm": [
+   -1.551,
+   1.102,
+   0.802
+  ],
+  "final_rot_err_deg": 0.267,
+  "final_tilt_deg": 0.104,
+  "final_yaw_deg": 0.246,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 114.3,
+  "straightness": 1.066,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1464.2,
+  "status_final": "ALIGNED",
+  "joint_dropout_1s": {
+   "statuses": [
+    "TRACKING_PBVS",
+    "WATCHDOG_DECEL"
+   ],
+   "reasons": [
+    "joints_stale"
+   ]
+  }
+ },
+ "joint_dropout__coupled": {
+  "aligned_first_s": 5.24,
+  "settle_3mm_1p5deg_s": 4.98,
+  "final_t_err_mm": 2.401,
+  "final_t_err_xyz_mm": [
+   0.952,
+   -0.643,
+   2.108
+  ],
+  "final_rot_err_deg": 0.569,
+  "final_tilt_deg": 0.211,
+  "final_yaw_deg": 0.528,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.1,
+  "straightness": 1.02,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1552.3,
+  "status_final": "ALIGNED",
+  "joint_dropout_1s": {
+   "statuses": [
+    "TRACKING_PBVS",
+    "WATCHDOG_DECEL"
+   ],
+   "reasons": [
+    "joints_stale"
+   ]
+  }
+ },
+ "handeye_error_5deg_5mm__original": {
+  "aligned_first_s": 6.64,
+  "settle_3mm_1p5deg_s": 5.89,
+  "final_t_err_mm": 1.918,
+  "final_t_err_xyz_mm": [
+   -1.849,
+   0.505,
+   0.074
+  ],
+  "final_rot_err_deg": 0.171,
+  "final_tilt_deg": 0.106,
+  "final_yaw_deg": 0.134,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 117.8,
+  "straightness": 1.093,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1541.3,
+  "status_final": "ALIGNED"
+ },
+ "handeye_error_5deg_5mm__coupled": {
+  "aligned_first_s": 5.19,
+  "settle_3mm_1p5deg_s": 4.77,
+  "final_t_err_mm": 2.066,
+  "final_t_err_xyz_mm": [
+   0.564,
+   0.33,
+   1.96
+  ],
+  "final_rot_err_deg": 0.551,
+  "final_tilt_deg": 0.269,
+  "final_yaw_deg": 0.481,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 107.7,
+  "straightness": 1.015,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1566.2,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat0ms_noise0x__original": {
+  "aligned_first_s": 6.0,
+  "settle_3mm_1p5deg_s": 5.49,
+  "final_t_err_mm": 2.191,
+  "final_t_err_xyz_mm": [
+   -1.66,
+   1.082,
+   0.936
+  ],
+  "final_rot_err_deg": 0.294,
+  "final_tilt_deg": 0.127,
+  "final_yaw_deg": 0.265,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 112.8,
+  "straightness": 1.054,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 225.7,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat0ms_noise0x__coupled": {
+  "aligned_first_s": 5.3,
+  "settle_3mm_1p5deg_s": 4.95,
+  "final_t_err_mm": 2.257,
+  "final_t_err_xyz_mm": [
+   0.931,
+   -0.567,
+   1.977
+  ],
+  "final_rot_err_deg": 0.544,
+  "final_tilt_deg": 0.232,
+  "final_yaw_deg": 0.492,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.0,
+  "straightness": 1.018,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 212.3,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat0ms_noise1x__original": {
+  "aligned_first_s": 5.95,
+  "settle_3mm_1p5deg_s": 5.5,
+  "final_t_err_mm": 2.243,
+  "final_t_err_xyz_mm": [
+   -1.673,
+   1.116,
+   0.993
+  ],
+  "final_rot_err_deg": 0.305,
+  "final_tilt_deg": 0.148,
+  "final_yaw_deg": 0.267,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 112.8,
+  "straightness": 1.054,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1404.2,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat0ms_noise1x__coupled": {
+  "aligned_first_s": 5.3,
+  "settle_3mm_1p5deg_s": 5.01,
+  "final_t_err_mm": 2.346,
+  "final_t_err_xyz_mm": [
+   1.001,
+   -0.582,
+   2.041
+  ],
+  "final_rot_err_deg": 0.522,
+  "final_tilt_deg": 0.238,
+  "final_yaw_deg": 0.465,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.2,
+  "straightness": 1.02,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1537.8,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat0ms_noise3x__original": {
+  "aligned_first_s": 5.74,
+  "settle_3mm_1p5deg_s": 5.49,
+  "final_t_err_mm": 2.253,
+  "final_t_err_xyz_mm": [
+   -1.601,
+   1.144,
+   1.096
+  ],
+  "final_rot_err_deg": 0.271,
+  "final_tilt_deg": 0.192,
+  "final_yaw_deg": 0.191,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 113.4,
+  "straightness": 1.061,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1839.7,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat0ms_noise3x__coupled": {
+  "aligned_first_s": 4.99,
+  "settle_3mm_1p5deg_s": 4.89,
+  "final_t_err_mm": 1.489,
+  "final_t_err_xyz_mm": [
+   0.467,
+   -0.29,
+   1.384
+  ],
+  "final_rot_err_deg": 0.337,
+  "final_tilt_deg": 0.169,
+  "final_yaw_deg": 0.291,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 110.3,
+  "straightness": 1.033,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1878.8,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat32ms_noise0x__original": {
+  "aligned_first_s": 6.0,
+  "settle_3mm_1p5deg_s": 5.44,
+  "final_t_err_mm": 2.111,
+  "final_t_err_xyz_mm": [
+   -1.614,
+   1.072,
+   0.838
+  ],
+  "final_rot_err_deg": 0.269,
+  "final_tilt_deg": 0.116,
+  "final_yaw_deg": 0.242,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 113.3,
+  "straightness": 1.058,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 240.4,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat32ms_noise0x__coupled": {
+  "aligned_first_s": 5.24,
+  "settle_3mm_1p5deg_s": 4.88,
+  "final_t_err_mm": 2.21,
+  "final_t_err_xyz_mm": [
+   0.929,
+   -0.542,
+   1.93
+  ],
+  "final_rot_err_deg": 0.532,
+  "final_tilt_deg": 0.227,
+  "final_yaw_deg": 0.481,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.2,
+  "straightness": 1.019,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 227.8,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat32ms_noise1x__original": {
+  "aligned_first_s": 5.92,
+  "settle_3mm_1p5deg_s": 5.45,
+  "final_t_err_mm": 2.184,
+  "final_t_err_xyz_mm": [
+   -1.583,
+   1.166,
+   0.951
+  ],
+  "final_rot_err_deg": 0.291,
+  "final_tilt_deg": 0.144,
+  "final_yaw_deg": 0.253,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 113.3,
+  "straightness": 1.058,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1392.5,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat32ms_noise1x__coupled": {
+  "aligned_first_s": 5.3,
+  "settle_3mm_1p5deg_s": 4.89,
+  "final_t_err_mm": 2.186,
+  "final_t_err_xyz_mm": [
+   0.953,
+   -0.521,
+   1.897
+  ],
+  "final_rot_err_deg": 0.489,
+  "final_tilt_deg": 0.222,
+  "final_yaw_deg": 0.435,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.5,
+  "straightness": 1.021,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1533.1,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat32ms_noise3x__original": {
+  "aligned_first_s": 5.7,
+  "settle_3mm_1p5deg_s": 5.45,
+  "final_t_err_mm": 2.153,
+  "final_t_err_xyz_mm": [
+   -1.571,
+   1.053,
+   1.028
+  ],
+  "final_rot_err_deg": 0.329,
+  "final_tilt_deg": 0.214,
+  "final_yaw_deg": 0.25,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 113.9,
+  "straightness": 1.064,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1827.5,
+  "status_final": "TRACKING_PBVS"
+ },
+ "robust_lat32ms_noise3x__coupled": {
+  "aligned_first_s": 5.02,
+  "settle_3mm_1p5deg_s": 4.92,
+  "final_t_err_mm": 1.643,
+  "final_t_err_xyz_mm": [
+   0.853,
+   -0.434,
+   1.336
+  ],
+  "final_rot_err_deg": 0.373,
+  "final_tilt_deg": 0.206,
+  "final_yaw_deg": 0.311,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 111.0,
+  "straightness": 1.038,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1902.3,
+  "status_final": "TRACKING_PBVS"
+ },
+ "robust_lat66ms_noise0x__original": {
+  "aligned_first_s": 5.99,
+  "settle_3mm_1p5deg_s": 5.39,
+  "final_t_err_mm": 2.04,
+  "final_t_err_xyz_mm": [
+   -1.572,
+   1.064,
+   0.748
+  ],
+  "final_rot_err_deg": 0.246,
+  "final_tilt_deg": 0.107,
+  "final_yaw_deg": 0.221,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 113.9,
+  "straightness": 1.062,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 242.7,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat66ms_noise0x__coupled": {
+  "aligned_first_s": 5.19,
+  "settle_3mm_1p5deg_s": 4.8,
+  "final_t_err_mm": 2.136,
+  "final_t_err_xyz_mm": [
+   0.917,
+   -0.51,
+   1.861
+  ],
+  "final_rot_err_deg": 0.513,
+  "final_tilt_deg": 0.219,
+  "final_yaw_deg": 0.464,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.3,
+  "straightness": 1.019,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 228.4,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat66ms_noise1x__original": {
+  "aligned_first_s": 5.95,
+  "settle_3mm_1p5deg_s": 5.41,
+  "final_t_err_mm": 2.105,
+  "final_t_err_xyz_mm": [
+   -1.565,
+   1.15,
+   0.813
+  ],
+  "final_rot_err_deg": 0.255,
+  "final_tilt_deg": 0.117,
+  "final_yaw_deg": 0.227,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 113.9,
+  "straightness": 1.063,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1383.4,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat66ms_noise1x__coupled": {
+  "aligned_first_s": 5.05,
+  "settle_3mm_1p5deg_s": 4.79,
+  "final_t_err_mm": 2.434,
+  "final_t_err_xyz_mm": [
+   1.071,
+   -0.583,
+   2.107
+  ],
+  "final_rot_err_deg": 0.567,
+  "final_tilt_deg": 0.243,
+  "final_yaw_deg": 0.512,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.3,
+  "straightness": 1.022,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1492.3,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat66ms_noise3x__original": {
+  "aligned_first_s": 5.89,
+  "settle_3mm_1p5deg_s": 5.43,
+  "final_t_err_mm": 2.095,
+  "final_t_err_xyz_mm": [
+   -1.481,
+   1.271,
+   0.763
+  ],
+  "final_rot_err_deg": 0.265,
+  "final_tilt_deg": 0.095,
+  "final_yaw_deg": 0.248,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 114.9,
+  "straightness": 1.071,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1851.8,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat66ms_noise3x__coupled": {
+  "aligned_first_s": 5.05,
+  "settle_3mm_1p5deg_s": 4.91,
+  "final_t_err_mm": 1.644,
+  "final_t_err_xyz_mm": [
+   0.645,
+   -0.33,
+   1.476
+  ],
+  "final_rot_err_deg": 0.335,
+  "final_tilt_deg": 0.181,
+  "final_yaw_deg": 0.282,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 110.3,
+  "straightness": 1.033,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1883.4,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat83ms_noise0x__original": {
+  "aligned_first_s": 5.99,
+  "settle_3mm_1p5deg_s": 5.37,
+  "final_t_err_mm": 2.004,
+  "final_t_err_xyz_mm": [
+   -1.55,
+   1.059,
+   0.703
+  ],
+  "final_rot_err_deg": 0.234,
+  "final_tilt_deg": 0.102,
+  "final_yaw_deg": 0.211,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 114.2,
+  "straightness": 1.065,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 245.3,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat83ms_noise0x__coupled": {
+  "aligned_first_s": 5.15,
+  "settle_3mm_1p5deg_s": 4.76,
+  "final_t_err_mm": 2.134,
+  "final_t_err_xyz_mm": [
+   0.927,
+   -0.503,
+   1.856
+  ],
+  "final_rot_err_deg": 0.512,
+  "final_tilt_deg": 0.218,
+  "final_yaw_deg": 0.463,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.4,
+  "straightness": 1.02,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 232.0,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat83ms_noise1x__original": {
+  "aligned_first_s": 5.87,
+  "settle_3mm_1p5deg_s": 5.38,
+  "final_t_err_mm": 2.103,
+  "final_t_err_xyz_mm": [
+   -1.559,
+   1.142,
+   0.829
+  ],
+  "final_rot_err_deg": 0.279,
+  "final_tilt_deg": 0.14,
+  "final_yaw_deg": 0.242,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 114.1,
+  "straightness": 1.065,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1375.0,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat83ms_noise1x__coupled": {
+  "aligned_first_s": 5.07,
+  "settle_3mm_1p5deg_s": 4.78,
+  "final_t_err_mm": 2.339,
+  "final_t_err_xyz_mm": [
+   1.056,
+   -0.551,
+   2.013
+  ],
+  "final_rot_err_deg": 0.535,
+  "final_tilt_deg": 0.24,
+  "final_yaw_deg": 0.479,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 108.5,
+  "straightness": 1.022,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1481.1,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat83ms_noise3x__original": {
+  "aligned_first_s": 5.82,
+  "settle_3mm_1p5deg_s": 5.36,
+  "final_t_err_mm": 1.988,
+  "final_t_err_xyz_mm": [
+   -1.437,
+   1.142,
+   0.763
+  ],
+  "final_rot_err_deg": 0.295,
+  "final_tilt_deg": 0.182,
+  "final_yaw_deg": 0.232,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 114.8,
+  "straightness": 1.071,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1819.0,
+  "status_final": "ALIGNED"
+ },
+ "robust_lat83ms_noise3x__coupled": {
+  "aligned_first_s": 4.87,
+  "settle_3mm_1p5deg_s": 4.8,
+  "final_t_err_mm": 1.624,
+  "final_t_err_xyz_mm": [
+   0.763,
+   -0.385,
+   1.381
+  ],
+  "final_rot_err_deg": 0.339,
+  "final_tilt_deg": 0.215,
+  "final_yaw_deg": 0.262,
+  "max_lateral_err_mm": 64.03,
+  "min_corner_margin_px": 121.1,
+  "visible_frames_pct": 100.0,
+  "camera_path_mm": 110.9,
+  "straightness": 1.037,
+  "peak_joint_speed_deg_s": 12.0,
+  "peak_joint_accel_deg_s2": 25.0,
+  "rms_joint_jerk_deg_s3": 1864.4,
+  "status_final": "ALIGNED"
+ }
+}

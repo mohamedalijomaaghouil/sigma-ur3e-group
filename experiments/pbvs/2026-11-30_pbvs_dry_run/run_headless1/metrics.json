@@ -1,0 +1,68 @@
+{
+ "run": "run_headless1",
+ "duration_s": 27.1,
+ "control_hz": 100.0,
+ "control_dt_ms": {
+  "p99": 12.4,
+  "max": 18.6
+ },
+ "perception_hz": 58.92,
+ "images_valid_pct": 100.0,
+ "pose_age_ms": {
+  "median": 37.9,
+  "p95": 51.3,
+  "max": 81.1
+ },
+ "status_pct": {
+  "TRACKING_PBVS": 97.41,
+  "WATCHDOG_HOLD": 2.59
+ },
+ "stop_reason_rows": {
+  "": 2637,
+  "target_lost": 70
+ },
+ "twist_vs_error_when_tracking": {
+  "vx/ex_mm": {
+   "corr": 1.0,
+   "ratio": 0.8,
+   "sign_agree_pct": 100.0
+  },
+  "vy/ey_mm": {
+   "corr": 1.0,
+   "ratio": 0.8,
+   "sign_agree_pct": 100.0
+  },
+  "vz/ez_mm": {
+   "corr": 1.0,
+   "ratio": 0.8,
+   "sign_agree_pct": 100.0
+  },
+  "wz/yaw": {
+   "corr": 1.0,
+   "ratio": 0.8
+  }
+ },
+ "error_ranges": {
+  "ex_mm": [
+   -1.6,
+   -1.4
+  ],
+  "ey_mm": [
+   3.1,
+   3.2
+  ],
+  "ez_mm": [
+   118.0,
+   118.7
+  ],
+  "tilt_deg": [
+   0.7,
+   3.6
+  ],
+  "yaw_deg": [
+   0.8,
+   0.9
+  ]
+ },
+ "target_loss_events": []
+}

@@ -1,0 +1,78 @@
+"""Pure safety logic of the PBVS servo node (unit-tested, no ROS).
+
+Command path: every control step sends ONE short trajectory segment to scaled_joint_trajectory_controller:
+the point q + dq·h reached at time h (h = 0.1 s), with velocity dq. A new segment replaces the previous one.
+If the node stops sending, the last segment ends at most h later and the robot stops by itself; the pendant
+speed slider scales the segments (scaled JTC). Disarming sends a final segment that ends at rest.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import List, Optional, Sequence, Tuple
+
+import numpy as np
+
+from ur3e_geometry.transforms import angle_between
+
+
+def make_segment(q: Sequence[float], dq: Sequence[float], horizon_s: float) -> Tuple[List[float], List[float]]:
+    """Point reached after horizon_s at constant velocity dq, with that velocity (streaming segment)."""
+    q, dq = np.asarray(q, float), np.asarray(dq, float)
+    if not (np.all(np.isfinite(q)) and np.all(np.isfinite(dq))) or horizon_s <= 0:
+        raise ValueError('invalid segment input')
+    return list(q + dq * horizon_s), list(dq)
+
+
+def stop_segment(q: Sequence[float], dq: Sequence[float], horizon_s: float) -> Tuple[List[float], List[float]]:
+    """Final segment: decelerate linearly to rest over horizon_s (distance dq·h/2), end velocity 0."""
+    q, dq = np.asarray(q, float), np.asarray(dq, float)
+    return list(q + dq * horizon_s / 2.0), [0.0] * len(q)
+
+
+@dataclass
+class GuardLimits:
+    min_marker_distance_m: float = 0.15        # camera never closer than this to the marker
+    max_camera_travel_m: float = 0.20          # from the camera position at arming
+    max_camera_rotation_deg: float = 45.0      # from the camera orientation at arming
+    max_session_s: float = 60.0                # armed time
+    max_lost_s: float = 1.0                    # target lost (after the controlled stop) -> disarm
+    aligned_done_s: float = 1.0                # ALIGNED continuously this long -> task done, disarm
+
+
+class SessionGuards:
+    """Checks one armed session. check() returns '' or the reason to disarm."""
+
+    def __init__(self, limits: GuardLimits, T_base_cam0: np.ndarray, t0: float):
+        self.L, self.T0, self.t0 = limits, np.asarray(T_base_cam0, float), float(t0)
+        self.lost_since: Optional[float] = None
+        self.aligned_since: Optional[float] = None
+
+    def check(self, now: float, T_base_cam: Optional[np.ndarray], marker_distance_m: Optional[float],
+              status: str, stop_reason: str) -> str:
+        if now - self.t0 > self.L.max_session_s:
+            return 'session_timeout'
+        if stop_reason in ('joints_stale', 'clock_mismatch'):
+            return stop_reason
+        if status in ('ESTOP', 'SAFETY_LIMIT'):
+            return status.lower()
+        if T_base_cam is not None:
+            if np.linalg.norm(T_base_cam[:3, 3] - self.T0[:3, 3]) > self.L.max_camera_travel_m:
+                return 'camera_travel_limit'
+            if math.degrees(angle_between(T_base_cam[:3, :3], self.T0[:3, :3])) > self.L.max_camera_rotation_deg:
+                return 'camera_rotation_limit'
+        if marker_distance_m is not None and marker_distance_m < self.L.min_marker_distance_m:
+            return 'too_close_to_marker'
+        if status == 'WATCHDOG_HOLD':
+            self.lost_since = now if self.lost_since is None else self.lost_since
+            if now - self.lost_since > self.L.max_lost_s:
+                return 'target_lost'
+        else:
+            self.lost_since = None
+        if status == 'ALIGNED':
+            self.aligned_since = now if self.aligned_since is None else self.aligned_since
+            if now - self.aligned_since >= self.L.aligned_done_s:
+                return 'task_done_aligned'
+        else:
+            self.aligned_since = None
+        return ''

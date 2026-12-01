@@ -1,0 +1,27 @@
+# PBVS controller parameters (first task: camera 200 mm above the ArUco marker). PRELIMINARY values.
+# Used by the synthetic study (scripts/pbvs_sim.py) and the dry-run node; same keys as the controller arguments.
+pbvs_dry_run:
+  ros__parameters:
+    mode: PBVS
+    pbvs_coupling: false            # baseline = original law; true = experimental coupled law (simulation comparison)
+    gain: 0.8                       # lambda [1/s] (original default)
+    control_depth: true
+    control_yaw: true
+    max_joint_speed_deg_s: 12.0     # original default; clamped to [1, 25] in the controller
+    max_joint_accel_deg_s2: 25.0    # original default; also the controlled-stop deceleration [C4]
+    damping_dls: 0.045              # original default
+    deadband_xy_m: 0.002            # [C1] ALIGNED tolerances
+    deadband_z_m: 0.002
+    deadband_yaw_deg: 1.0
+    deadband_tilt_deg: 1.0
+    realign_factor: 2.0             # [C7] leave ALIGNED only above 2x a tolerance (1.0 = original)
+    max_target_age_s: 0.10          # [C2] > perception latency (~32 ms) + one frame (16.7 ms) with margin
+    max_joint_age_s: 0.05           # [C3] UR driver publishes joint states at 500 Hz
+    clock_tolerance_s: 0.02
+    control_rate_hz: 100.0
+    desired_pose_file: ""           # default: ur3e_pbvs/config/desired_pose_200mm.yaml (checked: canonical form only)
+    kinematics_file: ""             # default: ur3e_bringup/config/calibration/ur3e_kinematics.yaml (installed)
+    handeye_file: ""                # default: ur3e_bringup/config/calibration/handeye_tool0_camera.calib (installed)
+    marker_side_m: 0.035
+    show_window: true
+    log_path: ""
