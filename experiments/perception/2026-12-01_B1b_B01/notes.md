@@ -54,7 +54,7 @@
 | ↳ other object / inaccurate / none | 3 / 18 / 0 | 0 / 0 / 5 | **1** / 0 / 2 |
 | correct rim, propagated static (c01 + c04 + c06) | 28/149 | 120/149 | 120/149 |
 | distractor frames c06: correct / other object / none | 0 / 0 / 0 | 54 / 0 / 0 | 54 / 0 / 0 |
-| **cap absent c09: false positives** (empty / blue objects) | 59 (29 / 30) | **2** (1 / 1) | **7** (3 / 4) |
+| **cap absent c09: false positives** (empty / blue objects) | 59 (29 / 30) | **2** (1 / 1) | **7** (3 / 4); **5** in reproducible single-threaded mode (see the C0 notes) |
 | rim accuracy, correct selections: centre p50 / p95 | 3.78 / 4.46 px | 1.38 / 3.80 px | 1.38 / 3.80 px |
 | latency p50 / **p95** | 11.3 / 12.8 ms | 14.4 / 17.4 ms | 16.1 / **306 ms** |
 

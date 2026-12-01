@@ -251,6 +251,7 @@ Method B (colour-independent geometry) addresses these.
 **Findings:**
 - **Highlight recovery is decisive in the hybrid** (far: C0b 49/49 vs C0a 20/49).
 - **Remaining misses:** tilted (37 % detected) and occlusion (54 %). They are misses, never wrong picks.
+- **Reproducible evaluation:** every evaluation calls `cap_eval.reproducible()` (one OpenCV thread, fixed seeds; settings stored in the results). Multi-threaded OpenCV flipped a threshold-borderline B1b decision between processes.
 
 ## State of method A (decision 01/12/2026)
 

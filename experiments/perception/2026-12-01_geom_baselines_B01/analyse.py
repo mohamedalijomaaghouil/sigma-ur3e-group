@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ur3e_perception.core.cap_eval import evaluate, load_images, params_for, summarise
+from ur3e_perception.core.cap_eval import evaluate, load_images, params_for, summarise, reproducible
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -26,6 +26,7 @@ OUT = HERE / 'results'
 
 
 def main():
+    settings = reproducible()            # single-threaded OpenCV + fixed seeds: reproducible results
     OUT.mkdir(exist_ok=True)
     (OUT / 'per_image').mkdir(exist_ok=True)
     with (RAW / 'session_log.csv').open() as f:
@@ -52,6 +53,7 @@ def main():
             s['candidates_median'] = float(np.median(nc)) if nc else None
             summary[cond][m] = s
     summary['all'] = {m: summarise(all_rows[m]) for m in METHODS}
+    summary['_settings'] = settings
     (OUT / 'summary.json').write_text(json.dumps(summary, indent=1, default=float))
     lines = ['| Condition | ' + ' | '.join(METHODS) + ' |', '| --- |' + ' --- |' * len(METHODS)]
     for cond in sorted(log):

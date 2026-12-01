@@ -13,7 +13,7 @@ import json
 
 import cv2
 
-from ur3e_perception.core.cap_eval import METHODS, evaluate, load_images, overlay_sheet, params_for, write_results
+from ur3e_perception.core.cap_eval import METHODS, evaluate, load_images, overlay_sheet, params_for, reproducible, write_results
 
 
 def main(argv=None):
@@ -32,6 +32,7 @@ def main(argv=None):
         ap.error(f'unknown methods {unknown}; available {sorted(METHODS)}')
     if any(m.startswith('A') for m in methods) and not a.params:
         ap.error('A-family methods need --params (HSV profile)')
+    reproducible()                                   # single-threaded OpenCV, fixed seeds (recorded in summary.json)
     items = load_images(a.input, a.labels or None)
     results = {m: evaluate(items, m, params_for(m, a.params, a.geom_params)) for m in methods}
     path = write_results(a.out, results, a.params, a.input)

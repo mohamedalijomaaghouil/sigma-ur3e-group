@@ -156,6 +156,30 @@ METHODS['C0b'] = _method_c0('C0b')
 RIM_MATCH_IOU = 0.80
 
 
+def reproducible(threads: int = 1, seed: int = 0) -> dict:
+    """Reproducible evaluation settings (01/12/2026): with multi-threaded OpenCV, a B1b decision lying right at its
+    acceptance threshold flipped between processes (c09 000054); with ONE OpenCV thread it never did. Call at the
+    start of every evaluation script and store the returned settings with the results."""
+    import os
+    import platform
+    import subprocess
+    cv2.setNumThreads(int(threads))
+    cv2.setRNGSeed(int(seed))
+    np.random.seed(int(seed))
+    try:
+        commit = subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', '--short', 'HEAD'],
+                                capture_output=True, text=True).stdout.strip()
+    except Exception:  # noqa: BLE001
+        commit = ''
+    reproducible.last = dict(opencv_threads=cv2.getNumThreads(), opencv=cv2.__version__, numpy=np.__version__,
+                             seed=int(seed), python=platform.python_version(),
+                             pythonhashseed=os.environ.get('PYTHONHASHSEED', 'random'), git_commit=commit)
+    return reproducible.last
+
+
+reproducible.last = None
+
+
 def params_for(method: str, hsv_params: Optional[str], geom_params: Optional[str]) -> str:
     """A-family methods take an HSV profile, the B family a geometric parameter file ('' = generic defaults)."""
     return (hsv_params or '') if method.startswith(('A', 'C')) else (geom_params or '')
@@ -290,7 +314,7 @@ def write_results(out_dir, results: Dict[str, List[dict]], params_file: str, inp
             w.writeheader()
             for r in rows:
                 w.writerow({k: ('' if r.get(k) is None else (f'{r[k]:.4f}' if isinstance(r[k], float) else r[k])) for k in keys})
-    summary = {'input': str(input_dir), 'params_file': str(params_file),
+    summary = {'input': str(input_dir), 'params_file': str(params_file), 'settings': reproducible.last,
                'methods': {m: summarise(rows) for m, rows in results.items()}}
     (out_dir / 'summary.json').write_text(json.dumps(summary, indent=1))
     return out_dir / 'summary.json'

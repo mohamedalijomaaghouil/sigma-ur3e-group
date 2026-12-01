@@ -23,7 +23,7 @@ import numpy as np
 import yaml
 
 from ur3e_perception.core import ellipse as E
-from ur3e_perception.core.cap_eval import METHODS, load_images, params_for
+from ur3e_perception.core.cap_eval import METHODS, load_images, params_for, reproducible
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -48,6 +48,7 @@ def pct(v, q):
 
 
 def main():
+    settings = reproducible()            # single-threaded OpenCV + fixed seeds: reproducible results
     OUT.mkdir(exist_ok=True)
     (OUT / 'images').mkdir(exist_ok=True)
     with (RAW / 'session_log.csv').open() as f:
@@ -130,6 +131,7 @@ def main():
                                    correct=(lambda X: f"{cnt(X, 'correct')}/{len(X)}" if X else '-')([r for r in pos if r['cond'] == c]))
                            for c in sorted(log)},
             latency_ms=dict(p50=pct([r['ms'] for r in R], 50), p95=pct([r['ms'] for r in R], 95)))
+    S['_settings'] = settings
     (OUT / 'summary.json').write_text(json.dumps(S, indent=1))
     L = ['| | ' + ' | '.join(METHOD_LIST) + ' |', '| --- |' + ' --- |' * len(METHOD_LIST)]
     def row(lab, f):
