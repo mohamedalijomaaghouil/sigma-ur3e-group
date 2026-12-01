@@ -4,7 +4,7 @@
 - Phase 1 (ArUco) is implemented in `ros2_ws/src/ur3e_perception`.
 - It is validated **offline on synthetic images** (§6).
 - First **physical** tests (§7): the laptop webcam, and the D435 through ROS 2, both on the cube. No robot was involved.
-- Classical and deep-learning cap detection: not started.
+- Classical cap detection: method A (HSV colour, variants A0/A1/A2) implemented, see [CAP_DETECTION.md](CAP_DETECTION.md). Methods B/C and deep learning: not started.
 
 Related: [architecture.md](architecture.md) (D5), [conventions.md](conventions.md) (pixels, frames), [IBVS.md](IBVS.md), [PBVS.md](PBVS.md).
 

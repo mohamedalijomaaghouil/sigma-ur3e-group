@@ -12,6 +12,7 @@ setup(
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml', 'README.md']),
         ('share/' + package_name + '/config', glob('config/*.yaml')),
+        ('share/' + package_name + '/config/cap_profiles', glob('config/cap_profiles/*.yaml')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -24,6 +25,8 @@ setup(
         'console_scripts': [
             'aruco_detector = ur3e_perception.nodes.aruco_detector:main',
             'aruco_offline = ur3e_perception.scripts.aruco_offline:main',
+            'hsv_tuner = ur3e_perception.nodes.hsv_tuner:main',
+            'cap_eval = ur3e_perception.scripts.cap_eval:main',
         ],
     },
 )

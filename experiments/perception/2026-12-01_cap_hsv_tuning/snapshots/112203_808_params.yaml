@@ -1,0 +1,18 @@
+hsv_cap:
+  h_min: 103
+  h_max: 112
+  s_min: 70
+  s_max: 255
+  v_min: 30
+  v_max: 125
+  blur_ksize: 0
+  open_ksize: 3
+  open_iter: 1
+  close_ksize: 5
+  close_iter: 1
+  min_area_px: 150
+  max_area_px: 120000
+  min_solidity: 0.8
+  min_extent: 0.5
+  max_aspect: 3.0
+  min_score: 0.5

@@ -1,0 +1,51 @@
+{
+ "input": "/home/guerbej/sigma-ur3e-group/experiments/perception/2026-12-01_cap_hsv_tuning/regression_set",
+ "params_file": "/home/guerbej/sigma-ur3e-group/ros2_ws/src/ur3e_perception/config/cap_profiles/dark_blue_cap.yaml",
+ "methods": {
+  "A0": {
+   "n_images": 5,
+   "n_positive": 5,
+   "n_negative": 0,
+   "detected_on_positive": 4,
+   "single_detection_on_positive": 4,
+   "false_positive_images": 0,
+   "processing_ms_median": 1.7882089996419381,
+   "processing_ms_p95": 3.1320359998062486,
+   "score_median": 0.9084009337795911,
+   "center_err_px_median": null,
+   "center_err_px_max": null,
+   "iou_mean": null,
+   "n_labelled": 5
+  },
+  "A1": {
+   "n_images": 5,
+   "n_positive": 5,
+   "n_negative": 0,
+   "detected_on_positive": 5,
+   "single_detection_on_positive": 5,
+   "false_positive_images": 0,
+   "processing_ms_median": 1.4355429993884172,
+   "processing_ms_p95": 2.785102200869005,
+   "score_median": 0.928398064519761,
+   "center_err_px_median": null,
+   "center_err_px_max": null,
+   "iou_mean": null,
+   "n_labelled": 5
+  },
+  "A2": {
+   "n_images": 5,
+   "n_positive": 5,
+   "n_negative": 0,
+   "detected_on_positive": 5,
+   "single_detection_on_positive": 5,
+   "false_positive_images": 0,
+   "processing_ms_median": 1.8684080005186843,
+   "processing_ms_p95": 2.837886000634171,
+   "score_median": 0.9136960405424105,
+   "center_err_px_median": null,
+   "center_err_px_max": null,
+   "iou_mean": null,
+   "n_labelled": 5
+  }
+ }
+}

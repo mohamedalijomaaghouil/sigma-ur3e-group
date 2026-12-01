@@ -1,0 +1,149 @@
+# Bottle-cap detection (WP8): classical methods
+
+**Status (01/12/2026).** Phase A (colour, HSV) is implemented: variants A0/A1/A2, colour profiles, the interactive tuner and the shared evaluation protocol. It is validated on the current bottle. Still to do before Method A is frozen: a live check of A2, and preliminary tests on other caps. 2D detection only: there is no 3D pose and no robot motion. The ArUco pipeline is unchanged.
+
+**Target.** A transparent light-blue bottle with an opaque dark-blue cylindrical screw cap (circular top). Robot stationary, camera on the flange, D435 RGB 640×480 @ 60 Hz.
+
+## Phases
+
+| Phase | Method | Uses the cap colour? | Status |
+| --- | --- | --- | --- |
+| **A** | HSV colour segmentation + region recovery (A0/A1/A2) | yes (a per-cap **profile**) | implemented; to freeze as the colour baseline |
+| B | edges, contours, robust ellipse fitting, bottle geometry | **no** | next |
+| C | A and B combined | yes + geometry | later |
+| D | comparative evaluation (same datasets, same protocol) | | protocol ready (`cap_eval`) |
+
+**All methods share the common interface** (`ur3e_perception/core/detection.py`): `Detection(method='classical', label='cap', bbox, center, contour, mask, area_px, score)` inside a `DetectionFrame`. IBVS and PBVS can therefore use any of them.
+
+## Method A: HSV colour segmentation
+
+**Pipeline** (`ur3e_perception/core/hsv_cap.py`, pure Python):
+1. BGR image → optional blur → HSV.
+2. **Colour mask:** the union of the profile's HSV intervals. Hue may wrap around 180, and a profile can have several intervals.
+3. Opening, then closing.
+4. External contours → **colour blobs**.
+5. **Region recovery** (the variant).
+6. Geometric features of the final region: area, solidity, extent, aspect.
+7. Filters → score.
+8. `Detection` objects.
+
+**Score** = 0.5 · solidity + 0.3 · extent + 0.2 · (aspect term).
+
+| Variant | Region | Pros | Cons |
+| --- | --- | --- | --- |
+| **A0** `none` | the colour blob | simplest | a **specular reflection** on the cap is white, not blue: it punches holes or rim notches into the mask (up to 25 % of the cap) and can get the cap rejected |
+| **A1** `hull` | the convex hull of the blob | fills every notch | also fills concavities that are not reflections; the solidity filter becomes meaningless (always 1), so non-convex distractors pass |
+| **A2** `highlight` | blob + **highlight pixels inside the blob's convex hull** | fills reflections only; white background elsewhere never enters; the shape filter keeps working | needs a guard (below) |
+
+**A2 details:**
+- A **highlight** pixel is bright (`V ≥ hl_v_min`) or washed-out (`S ≤ hl_s_max`).
+- **Guard:** a region whose recovered share exceeds `max_recovered_frac` is rejected (`recovery`). Filling the hollow of a blue "L" on a white background needs about 40 %; a reflection on the cap needed at most 22 %.
+- Defaults: 130 / 70 / 0.30.
+
+**The centre is the region centroid, not the top-rim centre.** Method A fits **no ellipse**: the region is the visible cap silhouette (top + side). The projected circular top rim will be extracted inside this region later (B/C). An ellipse fitted to the whole silhouette would not be the rim.
+
+**Outputs kept:**
+- `CapResult.colour_mask`: before recovery;
+- `region_mask`: after recovery;
+- `recovered_mask`: what recovery added;
+- every candidate, rejected ones included, with metrics and the rejection reason.
+
+### Colour profiles (no hard-coded colours)
+
+- **What a profile is:** a YAML file in `ros2_ws/src/ur3e_perception/config/cap_profiles/`. It holds a primary interval, optional `extra_intervals` (e.g. a two-tone cap), the morphology, the recovery settings and the filters.
+- **How it's made:** tuned on the real D435 image with the tuner. There are no thresholds in the code: the code defaults are the full range.
+- **Current profile:** `dark_blue_cap.yaml`, with H 103–112, S 70–255, V 30–125, A2.
+
+**Why these values:** measured on a live top-view frame (`experiments/perception/2026-12-01_cap_hsv_tuning/step1_zone_measurement`):
+
+| Zone | H (p5 / p50 / p95) | V |
+| --- | --- | --- |
+| cap | 103–108 | ≤ 113 |
+| transparent bottle ring | 93–102 | ≥ 96 |
+
+Hue separates the two zones. The first range, from clicks on the cap (H ≥ 96), took in **37 %** of the ring.
+
+### Interactive tuner (`hsv_tuner`)
+
+```bash
+bash experiments/perception/2026-12-01_cap_hsv_tuning/run_tuner.sh [params_file:=<profile.yaml>]
+```
+
+- **Display:** camera 640×480@60 + tuner. The live image shows accepted candidates (green: bbox, score, centroid) and rejected ones (red: reason). The mask view shows the colour mask in white and recovered pixels in magenta. The info bar shows the cursor pixel's BGR/HSV, the variant, the recovered share, processing time and camera rate.
+- **Trackbars:** primary HSV interval, blur, opening, closing, **Variant 0/1/2**, highlight V min / S max, max recovered %, area, solidity, extent, aspect, score.
+- **Mouse:** left click = HSV sample (5×5 patch); right click = clear samples.
+- **Keys:**
+  - `a`: interval from the samples (5–95th percentile + margin, a starting point only);
+  - `s`: save the YAML;
+  - `p`: snapshot (raw, annotated, mask, params);
+  - `r`: record raw + annotated images in the D2 dataset format;
+  - `f`: freeze the frame;
+  - `q`: quit.
+- **Autosave** every 5 s and on exit (`hsv_params_autosave.yaml`), reloaded at the next start.
+
+The tool never commands the robot.
+
+## Dataset recording and evaluation protocol (all methods)
+
+**Recording:**
+- **Datasets:** tuner `r` writes `<record_dir>/<HHMMSS>_raw/` and `_annotated/` (D2: `images/*.png`, `frames.csv` with per-frame detection columns, `camera_info.yaml`, `manifest.yaml`), plus the parameters in force.
+- **Snapshots:** `p` writes single frames.
+- **Where:** raw datasets go in `data/` (ignored by git, to be copied to the Drive). Only small regression sets go in git.
+
+**Conditions to record**, one dataset per condition, named accordingly:
+- cap profile / bottle;
+- view (top, tilted 30–45°, side);
+- distance (20 / 35 / 50 cm);
+- lighting (normal, direct light → reflections, dim);
+- distractors (same-colour objects, white background, hand);
+- negatives (no cap in view).
+
+**Ground truth** (optional): a `labels.yaml` in the image folder:
+
+```yaml
+<image>: {cap: true|false, center: [u, v], mask: <png, white = cap region>}
+```
+
+- `cap: false` marks a negative image: any detection on it is a false positive.
+- Later (method B) a rim ellipse can be added as a further label.
+
+**Evaluation** (`cap_eval`, `ur3e_perception/core/cap_eval.py`):
+
+```bash
+ros2 run ur3e_perception cap_eval --input <D2 dataset | image folder> --params <yaml> --methods A0,A1,A2 --out <dir> --sheet
+```
+
+- **Per image:** accepted detections, best score, centroid, area, processing time, method metrics (solidity, extent, aspect, recovered share); with ground truth, also centroid error and IoU.
+- **Summary** (`summary.json`): detections on positives, single-detection rate, false-positive images on negatives, processing time p50/p95, median score, centroid-error median/max, mean IoU.
+- **Overlay sheet:** one row per image, one column per method.
+- **Adding a method:** methods B and C plug in by adding a function to `METHODS`.
+
+## Results so far (01/12/2026, current bottle)
+
+Regression set: 5 real D435 frames, all containing the cap (`experiments/perception/2026-12-01_cap_hsv_tuning/regression_set`):
+- 2 top views;
+- 3 tilted, hand-held views with reflections, one of them a strong notch.
+
+| | Detected (of 5) | Single detection | Solidity | Recovered share | Processing p50 / p95 |
+| --- | --- | --- | --- | --- | --- |
+| A0 | **4** (the strong-notch frame rejected) | 4 | 0.81–0.99 | 0 | 1.8 / 3.1 ms |
+| A1 | 5 | 5 | 0.99 | 2–25 % | 1.4 / 2.8 ms |
+| **A2** | **5** | **5** | 0.97–0.99 | 1–19 % | 1.9 / 2.8 ms |
+
+**Synthetic checks** (unit tests):
+- a reflection crossing the rim makes A0 reject the cap, while A2 accepts it (solidity > 0.97, centroid back within 3 px, < 2 % added outside the cap);
+- the A2 guard rejects a blue L whose hollow would be filled (40 % recovered);
+- A1 accepts that L.
+
+**Limits of method A (by design):**
+- it needs a per-cap colour profile;
+- same-coloured objects are only rejected by shape;
+- strong colour casts or very dim light need re-tuning.
+
+Method B (colour-independent geometry) addresses these.
+
+## Before freezing method A
+
+1. **Live check of A2** with the `dark_blue_cap` profile: views, distances, direct light, a blue distractor. Record one dataset per condition.
+2. **Preliminary tests on other caps.** A new profile for each, from the tuner, with no code change. Record a short dataset each.
+3. Run `cap_eval` on everything recorded, then **freeze** method A: tag the commit and keep the profile and the parameters as the colour baseline.

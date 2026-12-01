@@ -1,0 +1,32 @@
+hsv_cap:
+  profile: dark_blue_cap
+  h_min: 103
+  h_max: 112
+  s_min: 70
+  s_max: 255
+  v_min: 30
+  v_max: 125
+  extra_intervals: []
+  blur_ksize: 0
+  open_ksize: 3
+  open_iter: 1
+  close_ksize: 5
+  close_iter: 1
+  recovery: highlight
+  hl_v_min: 130
+  hl_s_max: 70
+  max_recovered_frac: 0.3
+  min_area_px: 150
+  max_area_px: 120000
+  min_solidity: 0.8
+  min_extent: 0.5
+  max_aspect: 3.0
+  min_score: 0.5
+meta:
+  object: opaque dark-blue screw cap on a transparent light-blue water bottle (current
+    project bottle)
+  tuned: 01/12/2026 on the D435 640x480@60 RGB image, robot stationary, lab lighting
+  evidence: experiments/perception/2026-12-01_cap_hsv_tuning (zone measurement, regression
+    set, A0/A1/A2 comparison)
+  note: colour interval separates the cap (H >= 103) from the transparent bottle ring
+    (H <= 102); highlight recovery A2 for specular reflections

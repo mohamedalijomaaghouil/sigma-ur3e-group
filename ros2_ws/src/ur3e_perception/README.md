@@ -2,7 +2,7 @@
 
 Shared perception for both visual servoing groups (IBVS = Group A, PBVS = Group B): object detection and 2D geometric features behind one interface. Theory, design and results: [docs/PERCEPTION.md](../../../docs/PERCEPTION.md).
 
-Status (30/11/2026): **ArUco detection implemented**; validated on **synthetic** images and in first **physical** tests (laptop webcam; D435 through ROS 2). No robot yet. Classical and deep-learning cap detection: not started.
+Status (30/11/2026): **ArUco detection implemented**; validated on **synthetic** images and in first **physical** tests (laptop webcam; D435 through ROS 2). No robot yet. Classical cap detection: **method A (HSV) implemented** (01/12/2026, [docs/CAP_DETECTION.md](../../../docs/CAP_DETECTION.md)); methods B/C and deep learning: not started.
 
 | Path | Content |
 | --- | --- |
@@ -14,6 +14,11 @@ Status (30/11/2026): **ArUco detection implemented**; validated on **synthetic**
 | `ur3e_perception/core/frame_sources.py` | Still images, video file, webcam (no ROS) |
 | `ur3e_perception/nodes/aruco_detector.py` | ROS 2 node |
 | `ur3e_perception/scripts/aruco_offline.py` | Same pipeline without ROS; writes annotated images, CSV, summary |
+| `ur3e_perception/core/hsv_cap.py` | Cap detection method A (HSV colour + region recovery A0/A1/A2), colour profiles, `CapResult` with colour and recovered masks |
+| `ur3e_perception/core/cap_eval.py` | Shared evaluation protocol for all cap detectors (registry `METHODS`, datasets/folders, optional `labels.yaml`, metrics, overlay sheet) |
+| `ur3e_perception/nodes/hsv_tuner.py` | Interactive HSV tuner on the live camera (trackbars, pixel inspection, masks, save YAML, record raw + annotated) |
+| `ur3e_perception/scripts/cap_eval.py` | `cap_eval` CLI |
+| `config/cap_profiles/*.yaml` | Cap colour profiles (tuned on the D435; `dark_blue_cap.yaml` = current bottle) |
 | `config/aruco.yaml` | Defaults: `DICT_4X4_50`, target ID 0 (the physical cube); no marker size (TO MEASURE, not needed for detection) |
 
 ## ROS 2 interface

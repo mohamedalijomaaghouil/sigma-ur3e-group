@@ -1,0 +1,7 @@
+# Regression set for method A (01/12/2026, D435 640x480, robot stationary, lab lighting). All images contain the cap.
+# Only presence is labelled (no centre / mask ground truth yet).
+topview_step1.png:   {cap: true, note: top view, no strong reflection}
+snap_112156_002.png: {cap: true, note: top view, small reflection}
+snap_112201_336.png: {cap: true, note: tilted bottle held by hand, reflection streak inside the cap}
+snap_112203_808.png: {cap: true, note: tilted bottle held by hand, reflection streak crossing the rim}
+snap_112209_063.png: {cap: true, note: tilted bottle, strong reflection notch (A0 rejects it)}

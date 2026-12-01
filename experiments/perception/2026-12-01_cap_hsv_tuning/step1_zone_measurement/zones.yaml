@@ -1,0 +1,9 @@
+# HSV statistics (OpenCV H 0-179, S/V 0-255) of one live D435 frame, 01/12/2026, camera looking straight down at the
+# bottle (top view), robot stationary. Cap located as the darkest strongly-blue blob: centre (352,210) px, radius 71 px.
+cap_core_r_lt_0p7R:    {n: 7787,  H_p5_50_95: [105, 107, 108], S: [150, 195, 216], V: [61, 68, 83]}
+cap_edge_0p7_0p95R:    {n: 6538,  H_p5_50_95: [103, 106, 108], S: [80, 182, 212],  V: [64, 75, 113]}
+bottle_ring_1p1_1p45R: {n: 14169, H_p5_50_95: [93, 99, 102],   S: [14, 139, 211],  V: [96, 150, 223]}
+comparison:
+  auto_from_clicks: {h: [96, 116], s: [54, 255], v: [23, 148], cap_covered_pct: 100.0, ring_included_pct: 37.1, elsewhere_pct: 0.11, solidity: 0.84, centroid_px: [358, 200]}
+  proposed:         {h: [103, 112], s: [70, 255], v: [30, 125], cap_covered_pct: 98.8, ring_included_pct: 0.0, elsewhere_pct: 0.01, solidity: 0.99, centroid_px: [352, 210]}
+conclusion: hue separates cap (>= 103) from the transparent bottle ring (<= 102); value is a second, weaker cue.
