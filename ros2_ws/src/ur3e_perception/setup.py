@@ -27,6 +27,7 @@ setup(
             'aruco_detector = ur3e_perception.nodes.aruco_detector:main',
             'aruco_offline = ur3e_perception.scripts.aruco_offline:main',
             'hsv_tuner = ur3e_perception.nodes.hsv_tuner:main',
+            'cap_viewer = ur3e_perception.nodes.cap_viewer:main',
             'cap_eval = ur3e_perception.scripts.cap_eval:main',
             'rim_annotator = ur3e_perception.scripts.rim_annotator:main',
         ],
