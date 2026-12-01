@@ -49,7 +49,7 @@ Script: `python3 analyse.py` → `results/`.
 | `plots/` | the three figures |
 | `failures/` | representative A2 failure frames |
 
-**Correct frame:** with the cap present, exactly one detection; with the cap absent, no detection. A2 is the validated configuration. A0 and A1 were re-run offline on the same raw frames, with the same profile and only `recovery` changed.
+**Correct frame:** with the cap present, exactly one detection; with the cap absent, no detection. A2 ran live with the locked parameters. A0 and A1 were re-run offline on the same raw frames, with the same profile and only `recovery` changed. The comparison is fair because the raw images are identical; A2 is not thereby the preferred variant.
 
 | Condition | A0 | A1 | **A2** | A2 failures |
 | --- | --- | --- | --- | --- |
@@ -78,12 +78,10 @@ Script: `python3 analyse.py` → `results/`.
 
 ## Conclusions for method A
 
-**A2 is the best method-A variant overall.**
-- A2 beats A0 on occlusion (100 % vs 86 %).
-- It matches A0 under reflections (88 % vs 90 %).
-- It is far better than A1, which merges and accepts too much: tilted 8 %, distractors 5 %.
-
-**A0 is better against same-coloured distractors** (76 % vs 32 %). Recovery makes a distractor's region more compact, so the shape filter passes it more easily.
+**No single method-A variant is selected.** A0, A1 and A2 stay **independent experimental baselines** (decision 01/12/2026):
+- **A0** is best on same-coloured distractors (76 % vs 32 % for A2) and on tilted views (92 % vs 73 %): without recovery, same-coloured objects stay less compact and fail the shape filter more often.
+- **A2** is best on partial occlusion (100 % vs 86 % for A0) and comparable under reflections (88 % vs 90 %).
+- **A1** accepts too much (tilted 8 %, distractors 5 %): kept as a reference for what unconditional hull filling does.
 
 **Method A works where colour is unique.** Top view, near, far, motion and occlusion all reach 100 %, with sub-pixel centroid stability.
 
@@ -95,8 +93,12 @@ Script: `python3 analyse.py` → `results/`.
 - the bottle base and the pencil case share the cap's colour;
 - glare removes the colour altogether.
 
-So the parameters stay as validated. Method A is the colour baseline; its weak conditions (c02, c06, c09 with distractors, c05 glare) are the benchmark for B and C.
+So no further HSV optimisation is done on B01. Method A (A0, A1, A2) is the colour baseline; its weak conditions (c02, c06, c09 with distractors, c05 glare) are the benchmark for B and C.
 
-## Still to do before the freeze
+## Pending: multi-bottle validation
 
-- **Other cap colours.** Each gets its own profile (a separate YAML, tuned with `hsv_tuner`, no code change) and its own short session (B02, B03, …), evaluated separately. The need for retuning is documented per cap.
+**Not done:** no other bottles were available on 01/12/2026. When they are:
+- each cap colour gets its own profile (a separate YAML, tuned with `hsv_tuner`, no code change) and its own session (B02, B03, …), evaluated separately with all three variants;
+- the need for retuning is documented per cap.
+
+Until then, method A is validated on one bottle (B01) only.

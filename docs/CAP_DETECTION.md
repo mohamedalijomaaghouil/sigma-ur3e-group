@@ -1,6 +1,6 @@
 # Bottle-cap detection (WP8): classical methods
 
-**Status (01/12/2026).** Phase A (colour, HSV) is implemented: variants A0/A1/A2, colour profiles, the interactive tuner and the shared evaluation protocol. It is validated on the current bottle. Still to do before Method A is frozen: a live check of A2, and preliminary tests on other caps. 2D detection only: there is no 3D pose and no robot motion. The ArUco pipeline is unchanged.
+**Status (01/12/2026).** Phase A (colour, HSV) is implemented and validated live on bottle B01: variants A0/A1/A2, colour profiles, the interactive tuner (with session mode) and the shared evaluation protocol. **A0, A1 and A2 are kept as independent baselines; none is selected.** **Multi-bottle validation is pending** (no other bottles available yet). Method B (colour-independent geometry) is in planning. 2D detection only: there is no 3D pose and no robot motion. The ArUco pipeline is unchanged.
 
 **Target.** A transparent light-blue bottle with an opaque dark-blue cylindrical screw cap (circular top). Robot stationary, camera on the flange, D435 RGB 640×480 @ 60 Hz.
 
@@ -8,8 +8,8 @@
 
 | Phase | Method | Uses the cap colour? | Status |
 | --- | --- | --- | --- |
-| **A** | HSV colour segmentation + region recovery (A0/A1/A2) | yes (a per-cap **profile**) | implemented; to freeze as the colour baseline |
-| B | edges, contours, robust ellipse fitting, bottle geometry | **no** | next |
+| **A** | HSV colour segmentation + region recovery (A0/A1/A2) | yes (a per-cap **profile**) | implemented, validated on B01; baselines A0/A1/A2 kept; multi-bottle **pending** |
+| B | edges, contours, robust ellipse fitting, bottle geometry | **no** (no HSV thresholds) | plan proposed, not implemented |
 | C | A and B combined | yes + geometry | later |
 | D | comparative evaluation (same datasets, same protocol) | | protocol ready (`cap_eval`) |
 
@@ -175,8 +175,11 @@ Method B (colour-independent geometry) addresses these.
 
   Retuning cannot fix these, because colour is not distinctive there. Geometry (method B) is needed.
 
-## Before freezing method A
+## State of method A (decision 01/12/2026)
 
-1. ~~**Live check of A2**~~: done (B01, above).
-2. **Preliminary tests on other caps.** A new profile for each, from the tuner, with no code change. Record a short dataset each.
-3. Run `cap_eval` on everything recorded, then **freeze** method A: tag the commit and keep the profile and the parameters as the colour baseline.
+1. **Baselines.** A0, A1 and A2 stay independent experimental baselines, with no variant selected:
+   - A0 is best with same-coloured distractors (76 % vs 32 %) and on tilted views;
+   - A2 is best under partial occlusion (100 % vs 86 %);
+   - A1 is a reference.
+2. **No further HSV optimisation on B01.** Its strengths and limits are established.
+3. **Multi-bottle validation: PENDING.** When other bottles are available, each cap colour gets its own profile and session (B02, …), evaluated with all three variants; the need for retuning is documented per cap.

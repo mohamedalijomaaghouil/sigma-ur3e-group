@@ -3,7 +3,7 @@ failure cases. Raw data: data/perception/2026-12-01_B01_A2_validation (D2 datase
 
   python3 analyse.py            (needs the ur3e_perception workspace sourced)
 
-A2 is the validated configuration (parameters locked during recording: each dataset's detector_params.yaml).
+A2 ran live (parameters locked during recording: each dataset's detector_params.yaml).
 A0/A1 are re-run offline on the same raw images with the same profile and only `recovery` changed (reference).
 "Correct" frame: cap present -> exactly one detection; cap absent -> no detection.
 """
@@ -111,7 +111,7 @@ def main():
             summary.setdefault(e['condition'], {'name': e['name'], 'cap_present': cap, 'dataset': e['dataset'],
                                                 'params_sha256': e['params_sha256']})[meth] = m
             table.append(dict(condition=e['condition'], name=e['name'], method=meth, **m))
-        # failure cases for A2 (validated configuration): up to 3 per type
+        # failure cases for A2 (the configuration that ran live): up to 3 per type
         rows = per_rows[(e['condition'], 'A2')]
         kinds = {'missed': [r for r in rows if cap and r['n_accepted'] == 0],
                  'multiple': [r for r in rows if cap and r['n_accepted'] >= 2],
