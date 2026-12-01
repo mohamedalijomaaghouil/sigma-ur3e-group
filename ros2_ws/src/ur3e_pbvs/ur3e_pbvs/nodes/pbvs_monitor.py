@@ -9,6 +9,7 @@ import numpy as np
 import rclpy
 from cv_bridge import CvBridge
 from diagnostic_msgs.msg import DiagnosticArray
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image
@@ -79,7 +80,7 @@ def main():
                 while time.monotonic() < t_end:
                     rclpy.spin_once(node, timeout_sec=0.05)
                 break
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):   # Ctrl-C, or launch shutting down
         pass
     cv2.destroyAllWindows()
     node.destroy_node()

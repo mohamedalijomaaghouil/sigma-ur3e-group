@@ -19,4 +19,8 @@ setsid ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur3e robot_ip:=
   initial_joint_controller:=scaled_joint_trajectory_controller activate_joint_controller:=true \
   launch_rviz:=false launch_dashboard_client:=false > "$LOG" 2>&1 &
 sleep 1; SID=$(ps -o sid= -p "$(running "ur_control.launch.py ur_type:=ur3e robot_ip:=$IP" | tail -1 | cut -d' ' -f1)" | tr -d ' ')
-echo "UR driver started (log $LOG)"; while pgrep -s "$SID" > /dev/null; do sleep 1; done
+# startup check: the driver must confirm that the INSTALLED kinematics match this robot
+for i in $(seq 1 30); do grep -q -e "Calibration checked successfully" -e "does not match" "$LOG" && break; sleep 0.5; done
+if grep -q "Calibration checked successfully" "$LOG"; then echo "UR driver started, kinematics match this robot (log $LOG)"
+else echo "!! UR driver: kinematics NOT confirmed (mismatch or no robot): stopping. See $LOG"; exit 1; fi
+while pgrep -s "$SID" > /dev/null; do sleep 1; done

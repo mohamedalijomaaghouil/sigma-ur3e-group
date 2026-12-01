@@ -19,9 +19,9 @@ pbvs_servo:
     control_rate_hz: 100.0
     segment_horizon_s: 0.1          # each trajectory segment; robot stops within this if the node stops
     min_marker_distance_m: 0.15     # guards (disarm)
-    max_camera_travel_m: 0.20
-    max_camera_rotation_deg: 45.0
-    max_session_s: 60.0
+    max_camera_travel_m: 0.06       # FIRST MOTION (step A, 01/12/2026): start ~240 mm, target 200 mm (40 mm to go)
+    max_camera_rotation_deg: 10.0   # start roughly facing the cube (tilt/yaw < 5 deg on the monitor)
+    max_session_s: 20.0             # convergence ~8 s at gain 0.4. Loosen only after A works: B = 0.10 m/15 deg/30 s
     max_lost_s: 1.0
     aligned_done_s: 1.0             # ALIGNED for 1 s -> task done, disarm
     desired_pose_file: ""           # default: config/desired_pose_200mm.yaml

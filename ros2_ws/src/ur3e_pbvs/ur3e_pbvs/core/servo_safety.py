@@ -30,6 +30,29 @@ def stop_segment(q: Sequence[float], dq: Sequence[float], horizon_s: float) -> T
     return list(q + dq * horizon_s / 2.0), [0.0] * len(q)
 
 
+REQUIRED_ACTIVE = 'scaled_joint_trajectory_controller'
+FORBIDDEN_ACTIVE = ('forward_velocity_controller', 'forward_position_controller', 'joint_trajectory_controller',
+                    'passthrough_trajectory_controller', 'force_mode_controller', 'freedrive_mode_controller')
+MAX_CONTROLLER_STATE_AGE_S = 3.0
+
+
+def command_path_ok(ctrl_state: dict, ctrl_state_age_s: float, program_running: Optional[bool]) -> Tuple[bool, str]:
+    """Can trajectory segments reach the robot as intended? Checked at arming AND at every armed step.
+
+    Fails closed: unknown program state or stale controller list = not ok. A paused/stopped External Control
+    program must disarm, otherwise pressing play again would resume the servo without re-arming.
+    """
+    if program_running is not True:
+        return False, ('External Control program not running' if program_running is False
+                       else 'robot_program_running unknown (UR driver not publishing?)')
+    if ctrl_state_age_s > MAX_CONTROLLER_STATE_AGE_S:
+        return False, 'controller states unknown (controller_manager not answering)'
+    if ctrl_state.get(REQUIRED_ACTIVE) != 'active':
+        return False, f'{REQUIRED_ACTIVE} is not active'
+    bad = [n for n in FORBIDDEN_ACTIVE if ctrl_state.get(n) == 'active']
+    return (False, f'unexpected active controller(s): {bad}') if bad else (True, '')
+
+
 @dataclass
 class GuardLimits:
     min_marker_distance_m: float = 0.15        # camera never closer than this to the marker

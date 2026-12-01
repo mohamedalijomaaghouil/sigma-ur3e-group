@@ -104,9 +104,24 @@ Twist convention: the camera twist `[v; ω]` is the velocity of the optical-fram
 
 Details: `experiments/pbvs/2026-11-30_pbvs_dry_run/notes.md`.
 
-## 8. Before commanding the robot (not done; needs approval)
+## 8. Before commanding the robot
 
-1. **Hand-eye calibration (WP5)** with the current mount, re-checked with the dry-run consistency test: `T_base_marker` constant over 3–4 poses.
-2. **Kinematic calibration:** compare it with `ur_calibration` from our robot.
-3. **Command path:** `forward_velocity_controller` plus a controller switch, reviewed separately. The bridge is not imported yet.
-4. **First motion:** reduced speed and gain, an operator at the e-stop, small initial errors.
+State on 01/12/2026:
+
+1. **Hand-eye calibration:** done 30/11 with the current mount (samples 1–13, leave-one-out 1.9 mm) and installed in `ur3e_bringup/config/calibration/`.
+2. **Kinematic calibration:** read from our robot with `ur_calibration` and installed. The servo refuses `preliminary/` files.
+3. **Joint limits:** C8 applied (J6 unlimited, as in `ur_description`).
+4. **Command path:** short trajectory pieces to `scaled_joint_trajectory_controller` (`pbvs_servo`). There is no velocity controller and no controller switch. Reviewed 01/12; fixes applied:
+   - The External Control program and the active controllers are re-checked at every armed step. A pause on the pendant disarms, and play does not resume without re-arming.
+   - The node handles SIGINT and SIGTERM itself, so it sends a stop piece on shutdown.
+   - If the monitor exits for any reason, the whole launch shuts down (dead-man).
+   - A startup crash (`self.guards` clashing with rclpy) is fixed.
+5. **First motion, in steps.** Operator at the e-stop, pendant speed slider ~30 %, gain 0.4, 4 deg/s.
+
+| Step | Start | Travel guard | Rotation guard | Session |
+| --- | --- | --- | --- | --- |
+| **A (current config)** | ~240 mm from the marker (40 mm to go), lateral < 10 mm, tilt/yaw < 5° | 0.06 m | 10° | 20 s |
+| B (after A works) | ~280 mm (80 mm to go) | 0.10 m | 15° | 30 s |
+| C (full approach) | free | 0.20 m | 45° | 60 s |
+
+   Step A mainly confirms the signs and the hand-eye. If a sign is wrong, the robot moves at most 60 mm before the guard disarms it. Each step needs the previous one to have converged, with its log reviewed.

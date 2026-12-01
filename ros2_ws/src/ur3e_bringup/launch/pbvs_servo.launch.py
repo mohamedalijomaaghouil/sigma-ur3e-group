@@ -4,9 +4,11 @@
 
 Prerequisites (not started here): UR driver with scaled_joint_trajectory_controller ACTIVE and the External
 Control program PLAYING on the pendant (operator). pbvs_servo starts DISARMED; arm from the monitor (SPACE).
+The monitor holds the operator's disarm keys: if it exits for ANY reason (q, crash, window closed, killed), the
+whole launch shuts down and pbvs_servo sends its final stop segment.
 """
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription, Shutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
@@ -23,7 +25,8 @@ def generate_launch_description():
     servo = Node(package='ur3e_pbvs', executable='pbvs_servo', name='pbvs_servo', output='screen', emulate_tty=True,
                  parameters=[PathJoinSubstitution([pbvs, 'config', 'pbvs_servo.yaml']),
                              {'desired_pose_file': desired, 'log_path': LaunchConfiguration('log_path')}])
-    monitor = Node(package='ur3e_pbvs', executable='pbvs_monitor', name='pbvs_monitor', output='screen')
+    monitor = Node(package='ur3e_pbvs', executable='pbvs_monitor', name='pbvs_monitor', output='screen',
+                   on_exit=[Shutdown(reason='pbvs_monitor exited: stopping the servo')])   # monitor = dead-man
     return LaunchDescription([
         DeclareLaunchArgument('log_path', default_value=''),
         DeclareLaunchArgument('pose_log_path', default_value=''),

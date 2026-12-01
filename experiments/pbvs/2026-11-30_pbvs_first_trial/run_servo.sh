@@ -14,6 +14,11 @@ stop_all() { trap - EXIT INT TERM; [ -z "$SID" ] && return
 trap stop_all EXIT INT TERM
 setsid ros2 launch ur3e_bringup pbvs_servo.launch.py log_path:="$OUT/servo.csv" pose_log_path:="$OUT/poses.csv" > "$OUT/launch.log" 2>&1 &
 sleep 1; SID=$(ps -o sid= -p "$(running "pbvs_servo.launch.py log_path:=$OUT" | tail -1 | cut -d' ' -f1)" | tr -d ' ')
-echo "servo started DISARMED; arm from the monitor window (SPACE)"
+# startup check (30/11 rehearsal: the servo had crashed but this line still said "started")
+for i in $(seq 1 30); do grep -q "PBVS servo ready, DISARMED" "$OUT/launch.log" && break
+  grep -q "\[pbvs_servo-[0-9]*\]: process has died" "$OUT/launch.log" && break; sleep 0.5; done
+if grep -q "PBVS servo ready, DISARMED" "$OUT/launch.log" && running "lib/ur3e_pbvs/pbvs_servo" > /dev/null; then
+  echo "servo running, DISARMED; arm from the monitor window (SPACE)"
+else echo "!! pbvs_servo did not start: stopping. See $OUT/launch.log"; exit 1; fi
 while running "lib/ur3e_pbvs/pbvs_monitor" > /dev/null || [ $SECONDS -lt 20 ]; do sleep 1; [ -n "$DURATION" ] && [ $SECONDS -ge "$DURATION" ] && break; done
 stop_all; echo "recorded: $OUT"

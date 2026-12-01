@@ -6,12 +6,15 @@ within h and the robot stops; the pendant speed slider scales the motion. No vel
 switch, no URScript. No GUI here (display: pbvs_monitor, separate process).
 
 Arming (~/arm, std_srvs/SetBool data=true) is refused unless: calibration = INSTALLED files, desired pose loaded,
-fresh joint states and a valid marker pose, scaled_joint_trajectory_controller ACTIVE and no velocity/position
-forward controller active. Disarm (data=false, or any guard) sends a final segment ending at rest.
+fresh joint states and a valid marker pose, External Control program running, scaled_joint_trajectory_controller
+ACTIVE and no velocity/position forward controller active. The program/controller check is repeated at every armed
+step: a pause or stop on the pendant disarms, so pressing play again does NOT resume the servo (re-arm needed).
+Disarm (data=false, or any guard) sends a final segment ending at rest.
 Guards (SessionGuards): camera travel / rotation from the arming pose, minimum marker distance, session time,
 target lost > max_lost_s, ESTOP/SAFETY_LIMIT, stale joints, clock mismatch; ALIGNED for 1 s = task done.
 
-Subscribes /perception/aruco/marker_pose, /perception/aruco/pose_status, /camera/color/camera_info, /joint_states.
+Subscribes /perception/aruco/marker_pose, /perception/aruco/pose_status, /camera/color/camera_info, /joint_states,
+           /io_and_status_controller/robot_program_running.
 Publishes  /scaled_joint_trajectory_controller/joint_trajectory (ONLY while armed), /pbvs/servo/status.
 """
 from __future__ import annotations
@@ -29,8 +32,9 @@ from geometry_msgs.msg import PoseStamped
 from rclpy._rclpy_pybind11 import RCLError
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
-from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import CameraInfo, JointState
+from std_msgs.msg import Bool
 from std_srvs.srv import SetBool
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
@@ -38,13 +42,11 @@ import ur3e_control.core.ur3e_kinematics as K
 from ur3e_geometry.transforms import angle_between, quat_to_matrix
 from ur3e_pbvs.core.adapter import MeasurementBuffer, desired_depth_from_pose, target_from_pose
 from ur3e_pbvs.core.object_servo_controller import R_DESIRED_CAM_MARKER, UR3eObjectVisualServoController
-from ur3e_pbvs.core.servo_safety import GuardLimits, SessionGuards, make_segment, stop_segment
+from ur3e_pbvs.core.servo_safety import GuardLimits, SessionGuards, command_path_ok, make_segment, stop_segment
 
 TRAJ_TOPIC = '/scaled_joint_trajectory_controller/joint_trajectory'
 STATUS_TOPIC = '/pbvs/servo/status'
-REQUIRED_ACTIVE = 'scaled_joint_trajectory_controller'
-FORBIDDEN_ACTIVE = ('forward_velocity_controller', 'forward_position_controller', 'joint_trajectory_controller',
-                    'passthrough_trajectory_controller', 'force_mode_controller', 'freedrive_mode_controller')
+PROGRAM_TOPIC = '/io_and_status_controller/robot_program_running'   # UR driver, latched, published on change
 CTRL_KEYS = ('gain', 'control_depth', 'control_yaw', 'max_joint_speed_deg_s', 'max_joint_accel_deg_s2', 'damping_dls',
              'deadband_xy_m', 'deadband_z_m', 'deadband_yaw_deg', 'deadband_tilt_deg', 'realign_factor',
              'max_target_age_s', 'max_joint_age_s', 'clock_tolerance_s', 'pbvs_coupling')
@@ -87,7 +89,7 @@ class PbvsServo(Node):
         self.limits = GuardLimits(**{k: float(g(k)) for k in GUARD_KEYS})
         self.buf = MeasurementBuffer()
         self.K, self.img_size, self.q, self.q_stamp = None, (640, 480), None, None
-        self.armed, self.guards, self.disarm_reason, self.last_dq = False, None, 'not armed yet', np.zeros(6)
+        self.armed, self.session_guards, self.disarm_reason, self.last_dq = False, None, 'not armed yet', np.zeros(6)
         self.res = None
 
         rel = QoSProfile(depth=5, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE)
@@ -95,6 +97,9 @@ class PbvsServo(Node):
         self.create_subscription(DiagnosticArray, '/perception/aruco/pose_status', self.on_status, rel)
         self.create_subscription(CameraInfo, '/camera/color/camera_info', self.on_info, rel)
         self.create_subscription(JointState, '/joint_states', self.on_joints, 20)
+        self.program_running = None                                   # unknown until the driver says otherwise
+        latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.create_subscription(Bool, PROGRAM_TOPIC, self.on_program, latched)
         self.pub_traj = self.create_publisher(JointTrajectory, TRAJ_TOPIC, 10)
         self.pub_status = self.create_publisher(DiagnosticArray, STATUS_TOPIC, 10)
         self.cli_list = self.create_client(ListControllers, '/controller_manager/list_controllers')
@@ -139,6 +144,11 @@ class PbvsServo(Node):
             self.q = [float(pos[n]) for n in K.UR3E_JOINT_NAMES]
             self.q_stamp = _stamp(m.header) if (m.header.stamp.sec or m.header.stamp.nanosec) else self.now()
 
+    def on_program(self, m):
+        self.program_running = bool(m.data)
+        if self.armed and not self.program_running:
+            self.disarm('External Control program stopped/paused')
+
     def cam_pose(self, q):
         p, R, _, _ = K.compute_ur3e_fk_base_link(q)
         T = np.eye(4)
@@ -158,13 +168,7 @@ class PbvsServo(Node):
             pass
 
     def controllers_ok(self):
-        if self.now() - self.ctrl_state_t > 3.0:
-            return False, 'controller states unknown (controller_manager not answering)'
-        state = self.ctrl_state
-        if state.get(REQUIRED_ACTIVE) != 'active':
-            return False, f'{REQUIRED_ACTIVE} is not active (External Control program playing?)'
-        bad = [n for n in FORBIDDEN_ACTIVE if state.get(n) == 'active']
-        return (False, f'unexpected active controller(s): {bad}') if bad else (True, '')
+        return command_path_ok(self.ctrl_state, self.now() - self.ctrl_state_t, self.program_running)
 
     def on_arm(self, req, resp):
         if not req.data:
@@ -190,7 +194,7 @@ class PbvsServo(Node):
             self.get_logger().warn(resp.message)
             return resp
         self.ctrl = self.new_controller()                                  # fresh state (dq_prev = 0)
-        self.guards = SessionGuards(self.limits, self.cam_pose(self.q), now)
+        self.session_guards = SessionGuards(self.limits, self.cam_pose(self.q), now)
         self.armed, self.disarm_reason = True, ''
         resp.success, resp.message = True, 'ARMED'
         self.get_logger().warn('ARMED: commanding the robot (scaled_joint_trajectory_controller)')
@@ -224,8 +228,9 @@ class PbvsServo(Node):
         self.res = res
         T_bc = self.cam_pose(self.q)
         if self.armed:
-            reason = self.guards.check(now, T_bc, None if T is None else float(np.linalg.norm(T[:3, 3])),
-                                       res.status, res.stop_reason)
+            ok, why = self.controllers_ok()                       # program paused / controller switched -> disarm
+            reason = ('command path: ' + why) if not ok else self.session_guards.check(
+                now, T_bc, None if T is None else float(np.linalg.norm(T[:3, 3])), res.status, res.stop_reason)
             if reason:
                 self.disarm(reason)
             else:
@@ -253,10 +258,11 @@ class PbvsServo(Node):
         if res:
             kv.update(twist=' '.join(f'{v:.4f}' for v in res.camera_twist),
                       dq_deg_s=' '.join(f'{v:.2f}' for v in res.joint_speeds_deg_s))
+        kv['program_running'] = '' if self.program_running is None else str(self.program_running)
         kv['active_controllers'] = ' '.join(n for n, s_ in self.ctrl_state.items() if s_ == 'active')
-        if self.armed and self.guards is not None and T_bc is not None:
-            kv.update(camera_travel_mm=f'{1e3 * np.linalg.norm(T_bc[:3, 3] - self.guards.T0[:3, 3]):.1f}',
-                      armed_s=f'{now - self.guards.t0:.1f}')
+        if self.armed and self.session_guards is not None and T_bc is not None:
+            kv.update(camera_travel_mm=f'{1e3 * np.linalg.norm(T_bc[:3, 3] - self.session_guards.T0[:3, 3]):.1f}',
+                      armed_s=f'{now - self.session_guards.t0:.1f}')
         st.values = [KeyValue(key=k, value=str(v)) for k, v in kv.items()]
         arr = DiagnosticArray()
         arr.header.stamp = self.get_clock().now().to_msg()
@@ -268,16 +274,27 @@ class PbvsServo(Node):
             self.log[1].writerow([f'{now:.4f}', int(self.armed), res.status, res.stop_reason, self.disarm_reason,
                                   kv['pose_age_ms'], kv['joint_age_ms'], *ee[0], ee[1], ee[2], ee[3], *res.camera_twist,
                                   *res.joint_speeds_deg_s, *self.q, *c])
+            self.log[0].flush()                                   # a killed run keeps its log
 
     def close(self):
+        was_armed = self.armed
         self.disarm('shutdown')
+        self.get_logger().warn('shutdown: ' + ('stop segment sent' if was_armed else 'was disarmed, nothing sent'))
         if self.log:
             self.log[0].close()
 
 
 def main(args=None):
-    # own SIGINT handling: on Ctrl+C the node first sends the final stop segment, then shuts down
+    # own signal handling: on Ctrl+C or SIGTERM the node first sends the final stop segment, then shuts down.
+    # Set explicitly: a process started in the background by a script (run_servo.sh, ros2 launch children)
+    # inherits SIGINT = ignored, and SIGTERM's default would kill it without the stop segment (01/12/2026).
+    import signal
     from rclpy.signals import SignalHandlerOptions
+
+    def _stop(signum, frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGINT, _stop)
+    signal.signal(signal.SIGTERM, _stop)
     rclpy.init(args=args, signal_handler_options=SignalHandlerOptions.NO)
     node = PbvsServo()
     try:
