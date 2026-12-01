@@ -1,3 +1,5 @@
+from glob import glob
+
 from setuptools import find_packages, setup
 
 package_name = 'ur3e_control'
@@ -9,6 +11,7 @@ setup(
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        ('share/' + package_name + '/meshes/onrobot_2fg7', glob('meshes/onrobot_2fg7/*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -17,4 +20,7 @@ setup(
     description='UR3e kinematics (FK, geometric and camera Jacobians) imported from the B2 suite; explicit calibration loading',
     license='TODO',
     tests_require=['pytest'],
+    entry_points={'console_scripts': [
+        'tool_collision_model = ur3e_control.nodes.tool_collision_model:main',
+    ]},
 )
