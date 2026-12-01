@@ -4,7 +4,7 @@ pbvs_servo:
     pbvs_coupling: false            # baseline = original law
     gain: 0.4                       # lambda [1/s] (simulation used 0.8)
     control_depth: true
-    control_yaw: true
+    control_yaw: true               # runs of 01/12 used false (cube yaw ~89 deg left as is); see each run's pbvs_servo_used.yaml
     max_joint_speed_deg_s: 4.0      # first trial (simulation: 12)
     max_joint_accel_deg_s2: 25.0
     damping_dls: 0.045
@@ -14,14 +14,22 @@ pbvs_servo:
     deadband_tilt_deg: 1.0
     realign_factor: 2.0
     max_target_age_s: 0.10
+    use_last_pose: true             # marker hidden: continue on the last seen pose (static in base frame)
+    max_blind_s: 10.0               # ... for at most this long, then controlled stop (target_lost)
     max_joint_age_s: 0.05
     clock_tolerance_s: 0.02
     control_rate_hz: 100.0
+    command_mode: blend             # blend = overlapping pieces (smooth; 01/12 4/6 sessions ALIGNED <= 2 mm); step = stop-and-go (works); stream = 10 ms pieces (did NOT move the robot)
+    blend_period_s: 0.4             # a new piece replaces the previous one every 0.4 s (0.2 s: slow speed build-up, run blend_1)
+    blend_cruise_s: 0.5             # piece: cruise at dq for 0.5 s (trajectory time) ...
+    blend_stop_s: 0.3               # ... then decelerate to rest over 0.3 s (robot stops by itself if the node dies)
+    step_duration_s: 0.5            # trajectory time of one step (real time / slider); <= 4 deg/s x 0.5 s = 2 deg per joint
+    min_step_deg: 0.05              # smaller steps are not sent
     segment_horizon_s: 0.1          # each trajectory segment; robot stops within this if the node stops
     min_marker_distance_m: 0.15     # guards (disarm)
-    max_camera_travel_m: 0.06       # FIRST MOTION (step A, 01/12/2026): start ~240 mm, target 200 mm (40 mm to go)
-    max_camera_rotation_deg: 10.0   # start roughly facing the cube (tilt/yaw < 5 deg on the monitor)
-    max_session_s: 20.0             # convergence ~8 s at gain 0.4. Loosen only after A works: B = 0.10 m/15 deg/30 s
+    max_camera_travel_m: 0.06       # step A (first motion): start ~240 mm, 40 mm to go. Runs of 01/12 used 0.20 (see run folders)
+    max_camera_rotation_deg: 10.0   # step A; runs of 01/12 used 20
+    max_session_s: 20.0             # step A; runs of 01/12 used 60. Loosen with evidence: B = 0.10 m/15 deg/30 s
     max_lost_s: 1.0
     aligned_done_s: 1.0             # ALIGNED for 1 s -> task done, disarm
     desired_pose_file: ""           # default: config/desired_pose_200mm.yaml

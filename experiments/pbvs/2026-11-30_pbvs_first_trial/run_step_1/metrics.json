@@ -1,0 +1,24 @@
+{
+ "command_mode": "step",
+ "armed_sessions": [
+  {
+   "duration_s": 31.7,
+   "start_error_mm": [
+    0.4,
+    1.4,
+    146.1
+   ],
+   "end_error_mm": [
+    -0.2,
+    -0.9,
+    2.0
+   ],
+   "end_reason": "task_done_aligned",
+   "camera_travel_mm": 140.9,
+   "max_camera_speed_mm_s": 12.3,
+   "median_camera_speed_mm_s": 3.4,
+   "time_below_1mm_s_pct": 23.0,
+   "blind_s": 0.0
+  }
+ ]
+}

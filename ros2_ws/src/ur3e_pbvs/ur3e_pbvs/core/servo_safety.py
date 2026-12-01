@@ -30,6 +30,20 @@ def stop_segment(q: Sequence[float], dq: Sequence[float], horizon_s: float) -> T
     return list(q + dq * horizon_s / 2.0), [0.0] * len(q)
 
 
+def make_blend_piece(q: Sequence[float], dq: Sequence[float], cruise_s: float, stop_s: float) -> List[Tuple[List[float], List[float], float]]:
+    """Blend piece (command_mode 'blend'): cruise at dq until cruise_s, then decelerate linearly to rest over stop_s.
+
+    Sent every blend period (< cruise_s), so while the node runs the robot never reaches the stop part; if the node
+    stops, the robot ends the cruise and comes to rest by itself. Points: (positions, velocities, time_from_start).
+    """
+    q, dq = np.asarray(q, float), np.asarray(dq, float)
+    if not (np.all(np.isfinite(q)) and np.all(np.isfinite(dq))) or cruise_s <= 0 or stop_s <= 0:
+        raise ValueError('invalid blend piece input')
+    p1 = q + dq * cruise_s
+    p2 = p1 + dq * stop_s / 2.0
+    return [(list(p1), list(dq), cruise_s), (list(p2), [0.0] * len(q), cruise_s + stop_s)]
+
+
 REQUIRED_ACTIVE = 'scaled_joint_trajectory_controller'
 FORBIDDEN_ACTIVE = ('forward_velocity_controller', 'forward_position_controller', 'joint_trajectory_controller',
                     'passthrough_trajectory_controller', 'force_mode_controller', 'freedrive_mode_controller')

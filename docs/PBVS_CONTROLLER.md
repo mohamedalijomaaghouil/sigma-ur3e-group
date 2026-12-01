@@ -125,3 +125,24 @@ State on 01/12/2026:
 | C (full approach) | free | 0.20 m | 45° | 60 s |
 
    Step A mainly confirms the signs and the hand-eye. If a sign is wrong, the robot moves at most 60 mm before the guard disarms it. Each step needs the previous one to have converged, with its log reviewed.
+
+## 9. Command modes and hardware results (01/12/2026)
+
+`pbvs_servo` sends its motion to `scaled_joint_trajectory_controller` in one of three ways (`command_mode` in `config/pbvs_servo.yaml`):
+
+| Mode | What is sent | Result on the robot |
+| --- | --- | --- |
+| `stream` | a 0.1 s piece every 10 ms (topic) | **no motion**: every piece restarts from the measured state, which is at rest, and is replaced after ~3 ms of trajectory time at 30 % slider |
+| `step` | one 0.5 s trajectory ending at rest (action), then re-measure | works, but stop-and-go: ALIGNED in 31.7 s (ez 146 → 2 mm) |
+| **`blend`** (default) | every 0.4 s, a piece "cruise at the PBVS joint speed for 0.5 s, then decelerate to rest over 0.3 s" replaces the previous one | **smooth**: 4 of 6 sessions ALIGNED within ±2 mm; at speed within 0.5–1 s. If the node dies, the robot finishes the piece and stops by itself (≤ 0.65 s × speed per joint) |
+
+**Hidden marker (`use_last_pose`).**
+- The last measured pose is kept in the base frame (the cube is assumed static) and re-projected with the current joints, for up to `max_blind_s` (10 s).
+- A new measurement takes over at once.
+- Seen on hardware: 2.5 s hidden, still ALIGNED.
+
+**Evidence:** `experiments/pbvs/2026-11-30_pbvs_first_trial/notes.md`.
+
+**Open issue:** the robot can stop on a UR controller event (C100A4/A5) without the servo noticing. A "robot not following" guard is still to do.
+
+**Self-collision model:** [COLLISION_MODEL.md](COLLISION_MODEL.md). The servo does not use it yet.

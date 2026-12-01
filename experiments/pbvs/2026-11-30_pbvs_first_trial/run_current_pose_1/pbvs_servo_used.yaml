@@ -1,0 +1,29 @@
+# PBVS SERVO (robot motion): first trial settings, conservative. Same controller keys as pbvs.yaml.
+pbvs_servo:
+  ros__parameters:
+    pbvs_coupling: false            # baseline = original law
+    gain: 0.4                       # lambda [1/s] (simulation used 0.8)
+    control_depth: true
+    control_yaw: false              # RUN current_pose_1 (01/12): yaw not controlled
+    max_joint_speed_deg_s: 4.0      # first trial (simulation: 12)
+    max_joint_accel_deg_s2: 25.0
+    damping_dls: 0.045
+    deadband_xy_m: 0.002
+    deadband_z_m: 0.002
+    deadband_yaw_deg: 1.0
+    deadband_tilt_deg: 1.0
+    realign_factor: 2.0
+    max_target_age_s: 0.10
+    max_joint_age_s: 0.05
+    clock_tolerance_s: 0.02
+    control_rate_hz: 100.0
+    segment_horizon_s: 0.1          # each trajectory segment; robot stops within this if the node stops
+    min_marker_distance_m: 0.15     # guards (disarm)
+    max_camera_travel_m: 0.20       # RUN current_pose_1: start from the current cube pose (~170 mm to go)
+    max_camera_rotation_deg: 20.0   # RUN current_pose_1: tilt 11 deg to correct, yaw off
+    max_session_s: 60.0             # RUN current_pose_1
+    max_lost_s: 1.0
+    aligned_done_s: 1.0             # ALIGNED for 1 s -> task done, disarm
+    desired_pose_file: ""           # default: config/desired_pose_200mm.yaml
+    marker_side_m: 0.035
+    log_path: ""

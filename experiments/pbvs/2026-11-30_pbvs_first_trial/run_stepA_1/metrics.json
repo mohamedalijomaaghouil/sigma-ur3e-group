@@ -1,0 +1,24 @@
+{
+ "command_mode": "stream (before modes existed)",
+ "armed_sessions": [
+  {
+   "duration_s": 38.9,
+   "start_error_mm": [
+    -55.6,
+    -77.8,
+    135.7
+   ],
+   "end_error_mm": [
+    -55.1,
+    -77.8,
+    135.3
+   ],
+   "end_reason": "session_timeout",
+   "camera_travel_mm": 0.2,
+   "max_camera_speed_mm_s": 0.1,
+   "median_camera_speed_mm_s": 0.0,
+   "time_below_1mm_s_pct": 100.0,
+   "blind_s": 0.0
+  }
+ ]
+}

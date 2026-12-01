@@ -1,9 +1,20 @@
 """PBVS SERVO: closes the loop on the UR3e. Starts DISARMED; commands the robot only while armed.
 
-Command path (core/servo_safety.py): one short JointTrajectory segment per control step (q + dq·h at t = h,
-h = 0.1 s) to /scaled_joint_trajectory_controller/joint_trajectory. If this node stops, the last segment ends
-within h and the robot stops; the pendant speed slider scales the motion. No velocity controller, no controller
-switch, no URScript. No GUI here (display: pbvs_monitor, separate process).
+Command path, command_mode = 'step' (default since 01/12/2026): stop-and-go PBVS. While armed and no step is
+running, send ONE FollowJointTrajectory goal to scaled_joint_trajectory_controller: q + dq·T at t = T (T =
+step_duration_s, end velocity 0), wait for its result, re-measure, repeat. Every step ends at rest, so if this node
+dies the robot stops after the current step (<= max speed x T per joint). Disarm cancels the running step (the
+controller holds position). Measured 01/12: single trajectories move the robot; the 100 Hz streaming below did not
+(each 0.1 s piece is replaced after ~3 ms of trajectory time at 30 % slider and restarts from rest).
+command_mode = 'blend' (smooth): every blend_period_s (0.2 s) a piece 'cruise at dq for blend_cruise_s (0.5 s), then
+decelerate to rest over blend_stop_s (0.3 s)' replaces the previous one, so the robot keeps moving while the node runs
+and stops by itself if it dies (<= dq x 0.65 s per joint). Disarm sends a piece decelerating to rest.
+command_mode = 'stream' (did not move the robot, 01/12): one short JointTrajectory segment per control step (q + dq·h at t = h,
+h = 0.1 s) to /scaled_joint_trajectory_controller/joint_trajectory.
+Marker hidden (use_last_pose): PBVS continues on the last seen pose, kept static in the base frame and re-projected
+with the current joints (core/target_memory.py), for up to max_blind_s; a new measurement takes over at once.
+Pendant speed slider scales all modes. No velocity controller, no controller switch, no URScript. No GUI here
+(display: pbvs_monitor, separate process).
 
 Arming (~/arm, std_srvs/SetBool data=true) is refused unless: calibration = INSTALLED files, desired pose loaded,
 fresh joint states and a valid marker pose, External Control program running, scaled_joint_trajectory_controller
@@ -26,10 +37,12 @@ from pathlib import Path
 import numpy as np
 import rclpy
 from builtin_interfaces.msg import Duration
+from control_msgs.action import FollowJointTrajectory
 from controller_manager_msgs.srv import ListControllers
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from geometry_msgs.msg import PoseStamped
 from rclpy._rclpy_pybind11 import RCLError
+from rclpy.action import ActionClient
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
@@ -42,9 +55,12 @@ import ur3e_control.core.ur3e_kinematics as K
 from ur3e_geometry.transforms import angle_between, quat_to_matrix
 from ur3e_pbvs.core.adapter import MeasurementBuffer, desired_depth_from_pose, target_from_pose
 from ur3e_pbvs.core.object_servo_controller import R_DESIRED_CAM_MARKER, UR3eObjectVisualServoController
-from ur3e_pbvs.core.servo_safety import GuardLimits, SessionGuards, command_path_ok, make_segment, stop_segment
+from ur3e_pbvs.core.target_memory import TargetMemory
+from ur3e_pbvs.core.servo_safety import (GuardLimits, SessionGuards, command_path_ok, make_blend_piece, make_segment,
+                                         stop_segment)
 
 TRAJ_TOPIC = '/scaled_joint_trajectory_controller/joint_trajectory'
+TRAJ_ACTION = '/scaled_joint_trajectory_controller/follow_joint_trajectory'
 STATUS_TOPIC = '/pbvs/servo/status'
 PROGRAM_TOPIC = '/io_and_status_controller/robot_program_running'   # UR driver, latched, published on change
 CTRL_KEYS = ('gain', 'control_depth', 'control_yaw', 'max_joint_speed_deg_s', 'max_joint_accel_deg_s2', 'damping_dls',
@@ -71,7 +87,8 @@ class PbvsServo(Node):
                  max_joint_age_s=0.05, clock_tolerance_s=0.02, control_rate_hz=100.0, segment_horizon_s=0.1,
                  min_marker_distance_m=0.15, max_camera_travel_m=0.20, max_camera_rotation_deg=45.0,
                  max_session_s=60.0, max_lost_s=1.0, aligned_done_s=1.0, desired_pose_file='', marker_side_m=0.035,
-                 log_path='')
+                 log_path='', command_mode='step', step_duration_s=0.5, min_step_deg=0.05,
+                 blend_period_s=0.2, blend_cruise_s=0.5, blend_stop_s=0.3, use_last_pose=True, max_blind_s=10.0)
         for k, v in d.items():
             self.declare_parameter(k, v)
         g = lambda k: self.get_parameter(k).value  # noqa: E731
@@ -88,9 +105,12 @@ class PbvsServo(Node):
         self.ctrl = self.new_controller()
         self.limits = GuardLimits(**{k: float(g(k)) for k in GUARD_KEYS})
         self.buf = MeasurementBuffer()
+        self.memory = TargetMemory(float(g('max_blind_s')))
+        self.target_source = 'none'
         self.K, self.img_size, self.q, self.q_stamp = None, (640, 480), None, None
         self.armed, self.session_guards, self.disarm_reason, self.last_dq = False, None, 'not armed yet', np.zeros(6)
         self.res = None
+        self.goal_handle, self.step_busy, self.step_token, self.n_steps = None, False, 0, 0
 
         rel = QoSProfile(depth=5, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE)
         self.create_subscription(PoseStamped, '/perception/aruco/marker_pose', self.on_pose, rel)
@@ -102,6 +122,10 @@ class PbvsServo(Node):
         self.create_subscription(Bool, PROGRAM_TOPIC, self.on_program, latched)
         self.pub_traj = self.create_publisher(JointTrajectory, TRAJ_TOPIC, 10)
         self.pub_status = self.create_publisher(DiagnosticArray, STATUS_TOPIC, 10)
+        self.ac = ActionClient(self, FollowJointTrajectory, TRAJ_ACTION)
+        if g('command_mode') not in ('step', 'blend', 'stream'):
+            raise RuntimeError(f"command_mode must be step, blend or stream, got {g('command_mode')!r}")
+        self.last_blend_t = -1e9
         self.cli_list = self.create_client(ListControllers, '/controller_manager/list_controllers')
         self.ctrl_state, self.ctrl_state_t = {}, -1e9
         self.create_timer(1.0, self.poll_controllers)             # cached; checked at arming (no blocking call)
@@ -112,7 +136,7 @@ class PbvsServo(Node):
             self.log = (f, csv.writer(f))
             self.log[1].writerow(['t', 'armed', 'status', 'stop_reason', 'disarm_reason', 'pose_age_ms', 'joint_age_ms',
                                   'ex_mm', 'ey_mm', 'ez_mm', 'tilt_deg', 'yaw_deg', 'rot_err_deg', 'vx', 'vy', 'vz', 'wx', 'wy', 'wz']
-                                 + [f'dq{i}_deg_s' for i in range(1, 7)] + [f'q{i}' for i in range(1, 7)] + ['cam_x', 'cam_y', 'cam_z'])
+                                 + [f'dq{i}_deg_s' for i in range(1, 7)] + [f'q{i}' for i in range(1, 7)] + ['cam_x', 'cam_y', 'cam_z', 'target_source'])
         self.create_timer(1.0 / float(g('control_rate_hz')), self.step)
         self.get_logger().warn(f'PBVS servo ready, DISARMED. desired z* = {1e3 * self.z_des:.0f} mm, gain {g("gain")}, '
                                f'max {g("max_joint_speed_deg_s")} deg/s. Arm: ros2 service call /pbvs_servo/arm std_srvs/srv/SetBool "{{data: true}}"')
@@ -129,6 +153,8 @@ class PbvsServo(Node):
         T = np.eye(4)
         T[:3, :3], T[:3, 3] = quat_to_matrix([o.x, o.y, o.z, o.w]), [p.x, p.y, p.z]
         self.buf.on_pose(T, _stamp(m.header))
+        if self.q is not None and self.buf.latest()[1] == _stamp(m.header):      # accepted by the buffer: remember
+            self.memory.remember(T, self.cam_pose(self.q), _stamp(m.header))
 
     def on_status(self, m):
         if m.status:
@@ -189,21 +215,31 @@ class PbvsServo(Node):
         ok, why = self.controllers_ok()
         if not ok:
             reasons.append(why)
+        if self.g('command_mode') == 'step' and not self.ac.server_is_ready():
+            reasons.append('trajectory action server not available')
         if reasons:
             resp.success, resp.message = False, 'refused: ' + '; '.join(reasons)
             self.get_logger().warn(resp.message)
             return resp
         self.ctrl = self.new_controller()                                  # fresh state (dq_prev = 0)
         self.session_guards = SessionGuards(self.limits, self.cam_pose(self.q), now)
-        self.armed, self.disarm_reason = True, ''
+        self.armed, self.disarm_reason, self.step_busy, self.n_steps = True, '', False, 0
+        self.step_token += 1
+        self.last_blend_t = -1e9
         resp.success, resp.message = True, 'ARMED'
-        self.get_logger().warn('ARMED: commanding the robot (scaled_joint_trajectory_controller)')
+        self.get_logger().warn(f"ARMED: commanding the robot (scaled_joint_trajectory_controller, mode {self.g('command_mode')})")
         return resp
 
     def disarm(self, reason):
-        if self.armed and self.q is not None:
-            pos, vel = stop_segment(self.q, self.last_dq, float(self.g('segment_horizon_s')))
-            self.send(pos, vel, float(self.g('segment_horizon_s')))
+        if self.armed and self.g('command_mode') == 'step':
+            self.step_token += 1                                  # results of older steps are ignored
+            if self.goal_handle is not None:
+                self.goal_handle.cancel_goal_async()              # controller holds position
+            self.goal_handle, self.step_busy = None, False
+        elif self.armed and self.q is not None:
+            h = float(self.g('blend_stop_s' if self.g('command_mode') == 'blend' else 'segment_horizon_s'))
+            pos, vel = stop_segment(self.q, self.last_dq, h)
+            self.send(pos, vel, h)
         if self.armed:
             self.get_logger().warn(f'DISARMED: {reason}')
         self.armed, self.disarm_reason, self.last_dq = False, reason, np.zeros(6)
@@ -215,10 +251,62 @@ class PbvsServo(Node):
                                            velocities=[float(x) for x in velocities], time_from_start=_dur(t_s))]
         self.pub_traj.publish(msg)
 
+    def send_blend(self, dq):
+        """One blend piece (cruise then stop), replacing the previous one."""
+        msg = JointTrajectory()
+        msg.joint_names = list(K.UR3E_JOINT_NAMES)          # header.stamp = 0: start now
+        for pos, vel, t in make_blend_piece(self.q, dq, float(self.g('blend_cruise_s')), float(self.g('blend_stop_s'))):
+            msg.points.append(JointTrajectoryPoint(positions=[float(x) for x in pos], velocities=[float(x) for x in vel],
+                                                   time_from_start=_dur(t)))
+        self.pub_traj.publish(msg)
+        self.n_steps, self.last_dq = self.n_steps + 1, np.asarray(dq, float)
+
+    def send_step(self, dq):
+        """One stop-and-go PBVS step: q + dq·T reached at T, at rest. Returns False if the step is negligible."""
+        T = float(self.g('step_duration_s'))
+        delta = np.asarray(dq, float) * T
+        if not np.all(np.isfinite(delta)) or np.max(np.abs(np.degrees(delta))) < float(self.g('min_step_deg')):
+            return False
+        goal = FollowJointTrajectory.Goal()
+        goal.trajectory.joint_names = list(K.UR3E_JOINT_NAMES)
+        goal.trajectory.points = [JointTrajectoryPoint(positions=[float(a + b) for a, b in zip(self.q, delta)],
+                                                       velocities=[0.0] * 6, time_from_start=_dur(T))]
+        token = self.step_token
+        self.step_busy, self.n_steps, self.last_dq = True, self.n_steps + 1, np.asarray(dq, float)
+        self.ac.send_goal_async(goal).add_done_callback(lambda f: self._on_step_accepted(f, token))
+        return True
+
+    def _on_step_accepted(self, fut, token):
+        gh = fut.result()
+        if gh is None or not gh.accepted:
+            if token == self.step_token:
+                self.disarm('step rejected by the trajectory controller')
+            return
+        if token != self.step_token or not self.armed:           # disarmed meanwhile: stop it
+            gh.cancel_goal_async()
+            return
+        self.goal_handle = gh
+        gh.get_result_async().add_done_callback(lambda f: self._on_step_done(f, token))
+
+    def _on_step_done(self, fut, token):
+        if token != self.step_token:
+            return
+        self.goal_handle, self.step_busy = None, False
+        r = fut.result()
+        code = r.result.error_code if r is not None else None
+        if code != 0 and self.armed:
+            self.disarm(f'step failed: error_code {code} {r.result.error_string if r else ""}'.strip())
+
     # ---------------------------------------------------------------- control step
     def step(self):
         now = self.now()
         T, stamp = self.buf.latest()
+        fresh = T is not None and now - stamp <= float(self.g('max_target_age_s'))
+        self.target_source = 'measured' if fresh else 'none'
+        if not fresh and self.q is not None and bool(self.g('use_last_pose')):
+            T_pred, _ = self.memory.predict(self.cam_pose(self.q), now)    # marker hidden: last seen pose
+            if T_pred is not None:
+                T, stamp, self.target_source = T_pred, now, 'memory'
         tgt = target_from_pose(T, stamp, self.K, self.img_size, float(self.g('marker_side_m'))) \
             if (T is not None and self.K is not None) else None
         if self.q is None:
@@ -233,6 +321,13 @@ class PbvsServo(Node):
                 now, T_bc, None if T is None else float(np.linalg.norm(T[:3, 3])), res.status, res.stop_reason)
             if reason:
                 self.disarm(reason)
+            elif self.g('command_mode') == 'step':
+                if not self.step_busy:                            # previous step finished: re-measured, next step
+                    self.send_step(res.joint_velocities_rad_s)
+            elif self.g('command_mode') == 'blend':
+                if now - self.last_blend_t >= float(self.g('blend_period_s')):
+                    self.send_blend(res.joint_velocities_rad_s)
+                    self.last_blend_t = now
             else:
                 dq = np.asarray(res.joint_velocities_rad_s)
                 pos, vel = make_segment(self.q, dq, float(self.g('segment_horizon_s')))
@@ -247,7 +342,9 @@ class PbvsServo(Node):
         kv = dict(armed=self.armed, disarm_reason=self.disarm_reason, status=res.status if res else '',
                   stop_reason=res.stop_reason if res else '', z_des_mm=f'{1e3 * self.z_des:.0f}',
                   pose_age_ms='' if stamp is None else f'{1e3 * (now - stamp):.1f}',
-                  joint_age_ms='' if self.q_stamp is None else f'{1e3 * (now - self.q_stamp):.1f}')
+                  joint_age_ms='' if self.q_stamp is None else f'{1e3 * (now - self.q_stamp):.1f}',
+                  target_source=self.target_source,
+                  blind_s='' if self.memory.blind_s(now) is None else f'{self.memory.blind_s(now):.1f}')
         e = None
         if T is not None:
             R = T[:3, :3]
@@ -258,6 +355,7 @@ class PbvsServo(Node):
         if res:
             kv.update(twist=' '.join(f'{v:.4f}' for v in res.camera_twist),
                       dq_deg_s=' '.join(f'{v:.2f}' for v in res.joint_speeds_deg_s))
+        kv['steps'] = str(self.n_steps)
         kv['program_running'] = '' if self.program_running is None else str(self.program_running)
         kv['active_controllers'] = ' '.join(n for n, s_ in self.ctrl_state.items() if s_ == 'active')
         if self.armed and self.session_guards is not None and T_bc is not None:
@@ -273,7 +371,7 @@ class PbvsServo(Node):
             c = T_bc[:3, 3] if T_bc is not None else [np.nan] * 3
             self.log[1].writerow([f'{now:.4f}', int(self.armed), res.status, res.stop_reason, self.disarm_reason,
                                   kv['pose_age_ms'], kv['joint_age_ms'], *ee[0], ee[1], ee[2], ee[3], *res.camera_twist,
-                                  *res.joint_speeds_deg_s, *self.q, *c])
+                                  *res.joint_speeds_deg_s, *self.q, *c, self.target_source])
             self.log[0].flush()                                   # a killed run keeps its log
 
     def close(self):

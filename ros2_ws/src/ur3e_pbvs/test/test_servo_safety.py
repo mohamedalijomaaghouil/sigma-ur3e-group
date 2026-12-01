@@ -7,7 +7,8 @@ import numpy as np
 import pytest
 
 from ur3e_geometry.transforms import rotvec_to_matrix
-from ur3e_pbvs.core.servo_safety import GuardLimits, SessionGuards, command_path_ok, make_segment, stop_segment
+from ur3e_pbvs.core.servo_safety import (GuardLimits, SessionGuards, command_path_ok, make_blend_piece, make_segment,
+                                         stop_segment)
 
 NODES = Path(__file__).resolve().parents[1] / 'ur3e_pbvs' / 'nodes'
 
@@ -139,3 +140,32 @@ def test_monitor_exit_shuts_the_servo_down():
     mon = launch[launch.index("executable='pbvs_monitor'"):]
     assert "on_exit=[Shutdown(" in mon[:300]
     assert 'ExternalShutdownException' in (NODES / 'pbvs_monitor.py').read_text()
+
+
+def test_step_mode_checks_before_every_step_and_cancels_on_disarm():
+    src = (NODES / 'pbvs_servo.py').read_text()
+    step = src[src.index('    def step(self):'):src.index('    def publish_status')]
+    assert step.index('self.controllers_ok()') < step.index('self.send_step(')
+    disarm = src[src.index('    def disarm(self, reason):'):src.index('    def send(self')]
+    assert 'cancel_goal_async()' in disarm and 'self.step_token += 1' in disarm
+    assert "velocities=[0.0] * 6" in src                     # every step ends at rest
+    assert "command_mode='step'" in src
+
+
+
+def test_blend_piece_cruises_then_stops():
+    q, dq = [0.1, -1.0, 1.2, 0.0, 1.5, -4.0], [0.05, -0.02, 0.0, 0.01, 0.0, -0.07]
+    (p1, v1, t1), (p2, v2, t2) = make_blend_piece(q, dq, 0.5, 0.3)
+    assert t1 == 0.5 and t2 == pytest.approx(0.8)
+    assert np.allclose(v1, dq) and np.allclose(v2, 0.0)                       # ends at rest
+    assert np.allclose(np.subtract(p1, q), np.multiply(dq, 0.5))
+    assert np.allclose(np.subtract(p2, p1), np.multiply(dq, 0.15))           # linear deceleration: dq * stop / 2
+    with pytest.raises(ValueError):
+        make_blend_piece(q, [np.nan] * 6, 0.5, 0.3)
+
+
+def test_blend_mode_checks_before_every_piece():
+    src = (NODES / 'pbvs_servo.py').read_text()
+    step = src[src.index('    def step(self):'):src.index('    def publish_status')]
+    assert step.index('self.controllers_ok()') < step.index('self.send_blend(')
+    assert "'blend_stop_s' if self.g('command_mode') == 'blend'" in src     # disarm decelerates to rest

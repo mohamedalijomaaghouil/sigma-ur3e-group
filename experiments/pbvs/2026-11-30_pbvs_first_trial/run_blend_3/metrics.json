@@ -1,0 +1,24 @@
+{
+ "command_mode": "blend",
+ "armed_sessions": [
+  {
+   "duration_s": 60.0,
+   "start_error_mm": [
+    -9.0,
+    -19.1,
+    133.4
+   ],
+   "end_error_mm": [
+    54.7,
+    55.8,
+    163.6
+   ],
+   "end_reason": "session_timeout",
+   "camera_travel_mm": 127.0,
+   "max_camera_speed_mm_s": 17.3,
+   "median_camera_speed_mm_s": 0.0,
+   "time_below_1mm_s_pct": 76.0,
+   "blind_s": 0.8
+  }
+ ]
+}
