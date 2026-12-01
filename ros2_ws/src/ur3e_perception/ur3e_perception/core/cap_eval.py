@@ -103,8 +103,27 @@ def _method_b1a(img: np.ndarray, params_file: str) -> MethodOutput:
 
 METHODS: Dict[str, Callable[[np.ndarray, str], MethodOutput]] = {
     'A0': _method_a('none'), 'A1': _method_a('hull'), 'A2': _method_a('highlight'),
-    'B0': _method_b('B0'), 'R1': _method_b('R1'), 'R2': _method_b('R2'), 'B1a': _method_b1a,
+    'B0': _method_b('B0'), 'R1': _method_b('R1'), 'R2': _method_b('R2'), 'B1a': _method_b1a, 'B1b': None,
 }
+
+
+def _method_b1b(img: np.ndarray, params_file: str) -> MethodOutput:
+    from ur3e_perception.core import ellipse as E
+    from ur3e_perception.core.rim_b1 import detect_rim_b1b, load_b1_params
+    r, info = detect_rim_b1b(img, load_b1_params(params_file or None))
+    vis = img.copy()
+    for x in info['recovered']:
+        cv2.polylines(vis, [np.round(E.sample(x['seed']) * 16).astype(np.int32)], True, (255, 160, 0), 1, cv2.LINE_AA, 4)
+    if r.selected is not None:
+        cv2.polylines(vis, [np.round(E.sample(r.selected.ellipse) * 16).astype(np.int32)], True, (0, 220, 0), 2, cv2.LINE_AA, 4)
+    tag = info['stage'] if r.selected is not None else (r.reason or 'none')
+    cv2.putText(vis, f'B1b: {tag}', (8, 470), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1, cv2.LINE_AA)
+    m = {'n_candidates': float(len(r.candidates)), 'reject_reason': 'accepted' if r.selected is not None else (r.reason or 'none'),
+         'stage': info['stage'], 'n_seeds': float(info['n_seeds'])}
+    return MethodOutput(r.frame, m, vis, [c.ellipse for c in r.candidates])
+
+
+METHODS['B1b'] = _method_b1b
 RIM_MATCH_IOU = 0.80
 
 

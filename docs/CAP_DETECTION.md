@@ -220,6 +220,19 @@ Method B (colour-independent geometry) addresses these.
 - tilted views: 0 % (B1b);
 - far views: 41 %, because the nest context flickers.
 
+**B1b (B1a + localized weak-rim recovery), experimental** (`experiments/perception/2026-12-01_B1b_B01`).
+- **Gains:** 2 more correct tilted rims (18/21 annotated vs 16/21).
+- **Costs:**
+  - its 15 extra detections are only 2/15 correct (fingers, refractions, electronics);
+  - cap-absent false positives 7/59 (B1a: 2/59);
+  - p95 latency 306 ms.
+- **Verdict: not an improvement as it stands.** B1a stays the geometric baseline.
+- **Far-context alternatives** (ring support, concentric contours, ring prominence) do not separate caps from clutter in generic mode.
+- **Recommended:**
+  - rim recovery inside the colour-derived silhouette (Method C);
+  - known-bottle priors;
+  - more tilted annotations.
+
 ## State of method A (decision 01/12/2026)
 
 1. **Baselines.** A0, A1 and A2 stay independent experimental baselines, with no variant selected:

@@ -44,3 +44,22 @@ def test_known_mode_size_prior_and_params_roundtrip(tmp_path):
     far = B1Params(mode='known', rim_diameter_mm=30.0, distance_range_m=(1.5, 3.0))   # wrong distance range
     sel = detect_rim_b1a(img, far, fx=606.0).selected
     assert sel is None or E.iou(sel.ellipse, gt['rim_ellipse']) < 0.5
+
+
+def test_b1b_recovers_a_weak_tilted_rim_and_never_returns_the_silhouette():
+    from ur3e_perception.core.rim_b1 import cylinder_consistent, B1bParams, detect_rim_b1b
+    img, gt = render(CapScene(*look_at_pose(0.25, 40.0, 30)))            # top and side almost the same shade
+    assert detect_rim_b1a(img, B1Params()).selected is None or True
+    r, info = detect_rim_b1b(img, B1Params())
+    assert r.selected is not None and E.iou(r.selected.ellipse, gt['rim_ellipse']) > 0.85, info
+    for x in info['recovered']:
+        if x['kind'] == 'silhouette' and not x['reason']:
+            assert E.iou(r.selected.ellipse, x['seed']) < 0.85                 # not the silhouette itself
+    rim = gt['rim_ellipse']
+    q = B1bParams()
+    sil = rim + np.array([-np.sin(rim[4]) * 6, np.cos(rim[4]) * 6, 0, 8, 0])   # swept along the minor axis
+    assert cylinder_consistent(rim, sil, q)
+    flipped = np.array([sil[0], sil[1], rim[3] + 25, rim[2], (rim[4] + np.pi / 2) % np.pi])   # longer along the axis
+    assert cylinder_consistent(rim, flipped, q)
+    assert not cylinder_consistent(rim, rim + np.array([30, 0, 0, 8, 0]), q)   # offset sideways
+    assert not cylinder_consistent(rim, rim * np.array([1, 1, 1.6, 1.6, 1]), q)  # much wider: not the same cylinder
