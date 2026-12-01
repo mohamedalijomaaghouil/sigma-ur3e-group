@@ -3,7 +3,7 @@
 **Status (30/11/2026).**
 - The pipeline is implemented in `ros2_ws/src/ur3e_pose_estimation` (with `ur3e_geometry` and `ur3e_perception`).
 - It is validated on **synthetic** images (ground truth) and on the **physical** D435 at 640×480@60, camera only.
-- **The marker side is not measured yet.** Physical translations are therefore in *marker sides*; rotations, timing and validity results do not depend on it.
+- **Marker side: 35 mm** (outer edge of the black square, white margin excluded; measured 30/11/2026), set in `config/aruco_pose.yaml`. The first D435 run (`2026-11-30_aruco_pose_d435`) used a unit marker, so its translations are in marker sides (× 35 mm).
 - The PBVS control law is out of scope here.
 
 Related: [PERCEPTION.md](PERCEPTION.md) (detection, edge support), [conventions.md](conventions.md), [PBVS.md](PBVS.md).
@@ -136,7 +136,7 @@ Node `aruco_pose_estimator`. It runs the shared detector in-process, so the sepa
 | `~/teach_desired_pose` | `std_srvs/Trigger` | Teach mode |
 
 ```bash
-ros2 launch ur3e_bringup aruco_pose.launch.py color_profile:=640,480,60 marker_side_m:=<measured> \
+ros2 launch ur3e_bringup aruco_pose.launch.py color_profile:=640,480,60 [marker_side_m:=<override>] \
     [desired_pose_file:=<yaml>] [rviz:=true] [log_path:=<csv>] [compare_method:=iterative]
 ```
 

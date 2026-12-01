@@ -19,6 +19,6 @@ Phase 1 (30/11/2026): **ArUco marker pose** — RGB → shared ArUco detection (
 
 ```bash
 cd ros2_ws/src/ur3e_pose_estimation && python3 -m pytest -q test          # unit tests, no ROS
-ros2 launch ur3e_bringup aruco_pose.launch.py color_profile:=640,480,60 marker_side_m:=<measured> [rviz:=true]
+ros2 launch ur3e_bringup aruco_pose.launch.py color_profile:=640,480,60 [rviz:=true]   # marker side 0.035 m from config/aruco_pose.yaml
 ros2 service call /aruco_pose_estimator/teach_desired_pose std_srvs/srv/Trigger   # teach the desired pose
 ```

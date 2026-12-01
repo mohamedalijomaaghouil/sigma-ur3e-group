@@ -1,11 +1,11 @@
-# TEMPLATE for a manually defined desired pose (method A). Copy it, set marker_side_m to the MEASURED side,
+# TEMPLATE for a manually defined desired pose (method A). Copy it, check marker_side_m equals the node's side,
 # and set the pose. Loading is refused while marker_side_m differs from the node's marker_side_m.
 # Example pose below: the desired camera 0.20 m in front of the marker centre, looking straight at it
 # (camera z = -z_marker, camera x = x_marker, camera y = -y_marker, i.e. a rotation of pi about x).
 target:
   dictionary: DICT_4X4_50
   marker_id: 0
-  marker_side_m: 0.0            # TO MEASURE
+  marker_side_m: 0.035          # measured 30/11/2026 (cube marker, black square)
 manual:
   expressed_as: camera_in_marker   # camera_in_marker (T_marker_camdes) | marker_in_camera (T_camdes_marker)
   translation_m: [0.0, 0.0, 0.20]

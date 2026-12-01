@@ -1,0 +1,18 @@
+# PHYSICAL measurements, filled in by the operator during the session. null = not measured yet.
+# Nothing here is estimated by software.
+reference: >-
+  measured_mm = distance along the camera's viewing direction from the FRONT GLASS of the D435 to the
+  marker face, tape measure. The colour camera's optical centre sits a few mm behind the glass (unknown):
+  the analysis fits estimated = scale * measured + offset, so this constant offset does not bias the scale.
+tape_resolution_mm: 1
+setup: null            # e.g. "camera fixed on the table, looking horizontally; cube slid along a taped ruler, marker face-on"
+positions:             # static distance runs (marker centred in the image, face-on)
+  d20: {measured_mm: null}
+  d30: {measured_mm: null}
+  d40: {measured_mm: null}
+  d60: {measured_mm: null}
+teach:
+  taught_in: t30       # run in which the desired pose is taught (TEACH_AT)
+  checks:              # runs with DESIRED=runs/t30/desired.yaml; expected marker displacement from the taught place
+    t30_back:   {expected_offset_mm: 0,    note: "cube removed and put back at the taught place"}
+    t30_plus50: {expected_offset_mm: null, note: "cube slid away from the camera along the ruler; put the measured shift here"}

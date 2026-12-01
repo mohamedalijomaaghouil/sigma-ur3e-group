@@ -24,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 import rclpy
+from rclpy._rclpy_pybind11 import RCLError
 from cv_bridge import CvBridge
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from geometry_msgs.msg import PoseStamped, TransformStamped
@@ -325,6 +326,9 @@ def main(args=None):
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    except RCLError:                 # a callback published while Ctrl-C was shutting the context down
+        if rclpy.ok():
+            raise
     finally:
         node.close()
         node.destroy_node()

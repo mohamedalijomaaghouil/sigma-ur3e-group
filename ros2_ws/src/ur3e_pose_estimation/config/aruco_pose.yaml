@@ -7,7 +7,7 @@ aruco_pose_estimator:
     camera_info_file: ""                   # camera_info YAML from our ChArUco calibration (intrinsics_source: file)
     expected_frame_id: camera_color_optical_frame   # used with a file (the topic carries its own frame)
     image_is_rectified: false              # raw image: PnP uses K and D; rectified: P and D = 0
-    marker_side_m: 0.0                     # TO MEASURE: outer edge of the black square [m]. 0 = not set: no pose
+    marker_side_m: 0.035                   # MEASURED 30/11/2026: outer edge of the black square, white margin excluded [m]. 0 = no pose
     dictionary: DICT_4X4_50
     target_id: 0
     corner_refinement: subpix

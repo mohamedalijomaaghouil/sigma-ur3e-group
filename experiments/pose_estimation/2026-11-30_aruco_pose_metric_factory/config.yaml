@@ -1,0 +1,17 @@
+subsystem: pose_estimation
+experiment_id: 2026-11-30_aruco_pose_metric_factory
+title: "Metric ArUco pose (35 mm marker) with D435 factory intrinsics: distance sweep, jitter, teach, 60 Hz"
+date: "2026-11-30"
+operators: [Mohamed Taher GUERBEJ]
+git_commit: "b5ec364 + uncommitted marker side / launch changes"
+validation_level: hardware (camera only; no robot, no controller)
+data_kind: physical
+hardware:
+  camera: "Intel RealSense D435, serial 147122074884, USB 3"
+  profile: "RGB 640x480@60, auto exposure"
+  intrinsics: "factory camera_info (camera_info_factory_640x480.yaml)"
+  target: "cube, ArUco DICT_4X4_50 ID 0, marker side 35 mm (outer black square, white margin excluded; measured 30/11/2026)"
+method: ippe_square_lm
+parameters: ros2_ws/src/ur3e_pose_estimation/config/aruco_pose.yaml (installed defaults)
+protocol: notes.md
+compare_with: "same protocol after our own ChArUco calibration (WP3)"

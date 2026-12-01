@@ -1,0 +1,102 @@
+{
+  "run": "run_1",
+  "frames": 7507,
+  "valid_pct_all": 85.5,
+  "pose_hz": 59.5,
+  "processing_ms_median": 2.34,
+  "checks": {
+    "still": {
+      "valid_pct": 100.0,
+      "pass": true,
+      "t_mm": [
+        -8.3,
+        -24.9,
+        308.1
+      ],
+      "distance_mm": 309.2
+    },
+    "closer": {
+      "delta_t_mm": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "rotation_deg": 0.2,
+      "valid_pct": 100.0,
+      "expected": "z - (dominant, > 30 mm)",
+      "pass": false
+    },
+    "right": {
+      "delta_t_mm": [
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "rotation_deg": 0.2,
+      "valid_pct": 100.0,
+      "expected": "x + (dominant, > 30 mm)",
+      "pass": false
+    },
+    "down": {
+      "delta_t_mm": [
+        32.6,
+        -35.5,
+        0.4
+      ],
+      "rotation_deg": 6.6,
+      "valid_pct": 100.0,
+      "expected": "y + (dominant, > 30 mm)",
+      "pass": false
+    },
+    "turn": {
+      "delta_t_mm": [
+        17.0,
+        -37.5,
+        3.5
+      ],
+      "rotation_deg": 63.7,
+      "valid_pct": 18.5,
+      "expected": "rotation > 15 deg",
+      "pass": true
+    },
+    "teach": {
+      "saved": true,
+      "pass": true,
+      "samples": 60,
+      "marker_side_m": 0.035,
+      "t_mm": [
+        -8.3,
+        -24.9,
+        308.1
+      ],
+      "translation_std_mm": [
+        0.008,
+        0.008,
+        0.082
+      ],
+      "rotation_rms_deg": 0.408
+    },
+    "target_loss": {
+      "frames": 239,
+      "valid_pct": 90.8,
+      "reasons": {
+        "": 217,
+        "target_not_found": 12,
+        "reprojection_rms_high edge_support_low": 4
+      },
+      "poses_published": 217,
+      "status_published": 239,
+      "pass": false
+    },
+    "recovery": {
+      "first_valid_after_prompt_s": 0.01,
+      "valid_pct_last_2s": 100.0,
+      "status_reports_desired_offset": true,
+      "pass": true,
+      "offset_to_desired_mm": 35.9,
+      "rotation_to_desired_deg": 10.3,
+      "note": "cube put back by hand: a few mm to tens of mm expected; this checks the desired-pose comparison, not accuracy"
+    }
+  },
+  "all_pass": false
+}
