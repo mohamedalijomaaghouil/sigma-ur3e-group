@@ -16,6 +16,10 @@ automatically at the next start (unless params_file is given), so a session is n
       s = save parameters to YAML     p = snapshot (raw, annotated, mask PNG)
       r = start/stop recording raw + annotated images (dataset format D2, ur3e_camera DatasetWriter)
       f = freeze/unfreeze the frame   q / Esc = quit
+Session mode (session_file:=<yaml>, core/session.py): guided validation with LOCKED parameters (no controls window,
+no auto/save; the parameter file's sha256 is shown and recorded). The info bar shows the current condition and what
+to do; r records it for its fixed duration (raw + annotated D2 datasets, camera_info, timestamps, labels.yaml,
+detector_params.yaml, session_log.csv) and stops by itself; n / b = next / previous condition.
 Never commands the robot. The ArUco pipeline is not used or modified.
 """
 from __future__ import annotations
@@ -39,6 +43,7 @@ from sensor_msgs.msg import CameraInfo, Image
 
 from ur3e_camera.core.dataset import DatasetManifest, DatasetWriter
 from ur3e_camera.nodes.ros_conversions import intrinsics_from_msg
+from ur3e_perception.core.session import dataset_base, load_session, log_take, recorded_conditions, sha256, write_labels
 from ur3e_perception.core.hsv_cap import (RECOVERY_MODES, VARIANT_NAME, HsvCapParams, detect_caps, load_params,
                                           save_params, suggest_range)
 
@@ -73,6 +78,8 @@ class Receiver(Node):
         self.declare_parameter('out_dir', str(REPO / 'experiments' / 'perception' / f'{TODAY}_cap_hsv_tuning'))
         self.declare_parameter('record_dir', str(REPO / 'data' / 'perception' / f'{TODAY}_cap_hsv'))
         self.declare_parameter('record_hz', 5.0)
+        self.declare_parameter('session_file', '')
+        self.declare_parameter('lock_params', False)
         self.lock, self.msg, self.info, self.stamps = threading.Lock(), None, None, deque(maxlen=120)
         q = QoSProfile(depth=2, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE)
         self.create_subscription(Image, self.get_parameter('image_topic').value, self.on_image, q)
@@ -98,27 +105,44 @@ class Tuner:
         pf = node.get_parameter('params_file').value
         self.out_dir = Path(node.get_parameter('out_dir').value)
         self.autosave_file = self.out_dir / 'hsv_params_autosave.yaml'
+        sf = node.get_parameter('session_file').value
+        self.session = load_session(sf, REPO) if sf else None
+        self.cond_idx, self.done, self.rec_info = 0, set(), None
+        if self.session is not None:                                   # resume: first condition not yet recorded
+            self.done = recorded_conditions(self.session)
+            todo = [i for i, c in enumerate(self.session.conditions) if c.id not in self.done]
+            self.cond_idx = todo[0] if todo else 0
+        if self.session is not None:
+            pf = str(self.session.params_file)                         # locked for the whole session
+        self.locked = bool(node.get_parameter('lock_params').value) or self.session is not None
+        if self.locked and not pf:
+            raise RuntimeError('lock_params needs params_file (or a session_file)')
         if not pf and self.autosave_file.is_file():
             pf = str(self.autosave_file)                               # continue the last session
+        self.params_sha = sha256(pf)[:12] if pf else ''
         self.params = load_params(pf) if pf else HsvCapParams()        # full range: nothing hard-coded
         self.params_source = pf or 'defaults (full range)'
         self.autosave_t = time.monotonic()
-        self.rec_root = Path(node.get_parameter('record_dir').value)
-        self.rec_period = 1.0 / max(0.1, float(node.get_parameter('record_hz').value))
+        self.rec_root = self.session.record_root if self.session else Path(node.get_parameter('record_dir').value)
+        self.rec_period = 1.0 / max(0.1, float(self.session.record_hz if self.session else node.get_parameter('record_hz').value))
         self.samples, self.cursor, self.frozen, self.frame = [], None, False, None
         self.proc_ms = deque(maxlen=60)
         self.rec, self.rec_t, self.msg_log = None, 0.0, 'ready'
         cv2.namedWindow(WIN, cv2.WINDOW_AUTOSIZE)
+        cv2.setMouseCallback(WIN, self.on_mouse)
+        if self.locked:
+            return                                                     # no controls: parameters cannot change
         cv2.namedWindow(CTRL, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(CTRL, 560, 760)
         for name, field, mx, scale in BARS:
             v = getattr(self.params, field)
             v = RECOVERY_MODES.index(v) if field == 'recovery' else v
             cv2.createTrackbar(name, CTRL, int(round(v * scale)), mx, lambda v: None)
-        cv2.setMouseCallback(WIN, self.on_mouse)
 
     # ---------------------------------------------------------------- parameters
     def read_bars(self) -> HsvCapParams:
+        if self.locked:
+            return self.params
         vals = {'profile': self.params.profile, 'extra_intervals': self.params.extra_intervals}
         for name, field, _, scale in BARS:
             v = cv2.getTrackbarPos(name, CTRL) / scale
@@ -186,6 +210,18 @@ class Tuner:
                  f'close {p.close_ksize}x{p.close_iter}   accepted {len(acc)} / candidates {len(cands)}   {best}',
                  f'processing {ms:.1f} ms (median {np.median(self.proc_ms) if self.proc_ms else 0:.1f})   '
                  f'camera {self.node.rate_hz():.1f} Hz   {self.msg_log}   [start: {Path(self.params_source).name}]']
+        if self.locked:
+            lines[2] += f'   LOCKED params {Path(self.params_source).name} sha {self.params_sha}'
+        if self.session is not None:
+            c = self.session.conditions[self.cond_idx]
+            rec = ''
+            if self.rec_info:
+                el = time.monotonic() - self.rec_info['t0']
+                rec = f'  REC {el:.1f}/{c.duration_s:.0f} s, {self.rec[0].count} frames'
+            lines.insert(0, f'{self.session.name}  condition {self.cond_idx + 1}/{len(self.session.conditions)}  {c.id} {c.name}  '
+                            f'[cap {"PRESENT" if c.cap_present else "ABSENT"}]{rec}   done: {",".join(sorted(self.done)) or "-"}')
+            lines.insert(1, f'>> {c.instruction}   (r = record {c.duration_s:.0f} s, n = next, b = back)')
+        bar = np.full((28 * len(lines) + 12, width, 3), 30, np.uint8)
         for i, t in enumerate(lines):
             cv2.putText(bar, t, (8, 26 + 28 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (230, 230, 230), 1, cv2.LINE_AA)
         return bar
@@ -201,6 +237,8 @@ class Tuner:
         self.msg_log = f'saved {f.name}'
 
     def autosave(self, force=False):
+        if self.locked:
+            return
         if force or time.monotonic() - self.autosave_t > 5.0:
             save_params(self.params, self.autosave_file, dict(autosave=dt.datetime.now().isoformat(timespec='seconds'),
                                                               started_from=self.params_source))
@@ -220,17 +258,35 @@ class Tuner:
             for w in self.rec:
                 w.close()
             self.msg_log = f'recording stopped: {self.rec[0].count} frames in {self.rec[0].dir.parent}'
-            self.rec = None
+            if self.session is not None and self.rec_info is not None:
+                c = self.rec_info['cond']
+                write_labels(self.rec[0].dir, c.cap_present)
+                for w in self.rec:
+                    (w.dir / 'detector_params.yaml').write_bytes(Path(self.params_source).read_bytes())
+                log_take(self.session, c, self.rec_info['base'], self.rec[0].count, self.rec_info['started'],
+                         dt.datetime.now().isoformat(timespec='seconds'), sha256(self.params_source))
+                self.done.add(c.id)
+                self.msg_log = f'{c.id} recorded: {self.rec[0].count} frames -> {self.rec_info["base"]}_raw'
+            self.rec, self.rec_info = None, None
             return
         name = dt.datetime.now().strftime('%H%M%S')
+        notes = 'hsv_tuner recording'
+        if self.session is not None:
+            c = self.session.conditions[self.cond_idx]
+            name = dataset_base(self.session, c)
+            notes = (f'session {self.session.name}, condition {c.id} {c.name}, cap_present={c.cap_present}; '
+                     f'{c.instruction}; detector params {Path(self.params_source).name} sha256 {sha256(self.params_source)}')
+            self.rec_period = 1.0 / (c.record_hz or self.session.record_hz)
+            self.rec_info = dict(cond=c, base=name, t0=time.monotonic(), started=dt.datetime.now().isoformat(timespec='seconds'))
         cols = ['n_accepted', 'best_score', 'center_u', 'center_v', 'area_px', 'processing_ms',
                 'h_min', 'h_max', 's_min', 's_max', 'v_min', 'v_max']
         writers = []
         for kind in ('raw', 'annotated'):
             m = DatasetManifest(name=f'{name}_{kind}', purpose=f'cap HSV method A, {kind} images', camera_model='D435',
-                                profile='640x480@60', git_commit=_git_commit(), notes='hsv_tuner recording')
+                                profile='640x480@60', git_commit=_git_commit(), notes=notes)
             writers.append(DatasetWriter(self.rec_root, m, extra_columns=cols))
-        save_params(self.params, self.rec_root / f'{name}_params.yaml')
+        if self.session is None:
+            save_params(self.params, self.rec_root / f'{name}_params.yaml')
         self.rec, self.rec_t = writers, 0.0
         self.msg_log = f'recording to {self.rec_root}/{name}_*'
 
@@ -280,15 +336,28 @@ class Tuner:
             cv2.imshow(WIN, np.vstack([top, self.info_bar(top.shape[1], frame, cands, ms)]))
             if self.rec and not self.frozen:
                 self.record(self.frame, ann, last_msg, frame, ms)
+            if self.rec_info and time.monotonic() - self.rec_info['t0'] >= self.rec_info['cond'].duration_s:
+                self.toggle_record()                                   # fixed duration per condition
             k = cv2.waitKey(1) & 0xFF
             if k in (ord('q'), 27) or cv2.getWindowProperty(WIN, cv2.WND_PROP_VISIBLE) < 1:
                 break
-            if k == ord('s'):
+            if k in (ord('s'), ord('a')) and self.locked:
+                self.msg_log = 'parameters are LOCKED in this session'
+            elif k in (ord('n'), ord('b')) and self.session is not None:
+                if self.rec:
+                    self.msg_log = 'recording: wait until it stops'
+                else:
+                    n = len(self.session.conditions)
+                    self.cond_idx = (self.cond_idx + (1 if k == ord('n') else -1)) % n
+                    self.msg_log = f'condition {self.session.conditions[self.cond_idx].id}'
+            elif k == ord('s'):
                 self.save_yaml()
             elif k == ord('p'):
                 self.snapshot(self.frame, ann, mask_bgr)
             elif k == ord('r'):
                 self.toggle_record()
+            elif k == ord('f') and self.rec:
+                self.msg_log = 'no freeze while recording'
             elif k == ord('f'):
                 self.frozen = not self.frozen
                 self.msg_log = 'frozen' if self.frozen else 'live'

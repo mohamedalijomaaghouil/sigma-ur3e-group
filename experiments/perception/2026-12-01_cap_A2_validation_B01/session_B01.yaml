@@ -1,0 +1,16 @@
+# Live validation of cap detector method A2 on bottle B01 (transparent light-blue bottle, opaque dark-blue cap).
+# Parameters LOCKED for the whole session (no retuning). Robot stationary; the operator moves the bottle.
+session: B01
+params_file: ../../../ros2_ws/src/ur3e_perception/config/cap_profiles/dark_blue_cap.yaml
+record_root: data/perception/2026-12-01_B01_A2_validation        # raw data: not in git (copy to the shared Drive)
+record_hz: 5
+conditions:
+  - {id: c01, name: top_view,     cap_present: true,  duration_s: 10, instruction: 'Bottle upright under the camera (~30 cm), cap centred, keep it still'}
+  - {id: c02, name: tilted,       cap_present: true,  duration_s: 12, instruction: 'Tilt the bottle 30-45 deg so the cap side shows; slowly turn it about its own axis'}
+  - {id: c03, name: near,         cap_present: true,  duration_s: 10, instruction: 'Bring the cap close (~20 cm from the camera), move it slowly inside the image'}
+  - {id: c04, name: far,          cap_present: true,  duration_s: 10, instruction: 'Hold the bottle far (~50 cm, or the farthest it stays in view), still'}
+  - {id: c05, name: reflections,  cap_present: true,  duration_s: 12, instruction: 'Shine a direct light (lamp / phone torch) on the cap; change the light angle slowly'}
+  - {id: c06, name: distractors,  cap_present: true,  duration_s: 12, instruction: 'Put blue / similar-colour objects next to the bottle; cap visible; move them around'}
+  - {id: c07, name: occlusion,    cap_present: true,  duration_s: 12, instruction: 'Cover 25-50 % of the cap with a finger or a card; vary which part is hidden'}
+  - {id: c08, name: motion,       cap_present: true,  duration_s: 10, record_hz: 15, instruction: 'Move the bottle continuously across the image (~10 cm/s), cap facing the camera'}
+  - {id: c09, name: absent,       cap_present: false, duration_s: 12, instruction: 'NO bottle in view: 6 s empty scene, then 6 s with the blue distractor(s) alone'}

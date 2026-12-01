@@ -80,6 +80,11 @@ bash experiments/perception/2026-12-01_cap_hsv_tuning/run_tuner.sh [params_file:
   - `f`: freeze the frame;
   - `q`: quit.
 - **Autosave** every 5 s and on exit (`hsv_params_autosave.yaml`), reloaded at the next start.
+- **Session mode** (`session_file:=<yaml>`, `ur3e_perception/core/session.py`) for validation runs:
+  - parameters LOCKED: no controls window, no auto or save; the sha256 is shown and logged;
+  - guided conditions: `r` records the current one for its fixed duration, `n` / `b` move between conditions;
+  - per take: `labels.yaml`, `detector_params.yaml` and a line in `session_log.csv`;
+  - it resumes at the first condition not yet recorded.
 
 The tool never commands the robot.
 
@@ -142,8 +147,36 @@ Regression set: 5 real D435 frames, all containing the cap (`experiments/percept
 
 Method B (colour-independent geometry) addresses these.
 
+## Live validation on bottle B01 (01/12/2026)
+
+- **Parameters:** A2, LOCKED for the whole session (`dark_blue_cap.yaml`).
+- **Recording:** 9 conditions, 640 frames, robot stationary, recorded with `hsv_tuner` session mode.
+- **Raw data:** `data/perception/2026-12-01_B01_A2_validation` (not in git). Raw RGB, intrinsics, timestamps, exact parameters, per-frame labels and annotated outputs; reusable for methods B, C and DL.
+- **Analysis:** `experiments/perception/2026-12-01_cap_A2_validation_B01` (`analyse.py`, `results/`, `notes.md`).
+
+**Correct frames** (cap present: exactly one detection; cap absent: none):
+
+| Condition | A0 | A1 | **A2** |
+| --- | --- | --- | --- |
+| top view | 100 % | 100 % | **100 %** |
+| tilted | 92 % | 8 % | **73 %** |
+| near | 100 % | 88 % | **100 %** |
+| far | 100 % | 100 % | **100 %** |
+| reflections | 90 % | 73 % | **88 %** |
+| same-colour distractors | 76 % | 5 % | **32 %** |
+| occlusion | 86 % | 100 % | **100 %** |
+| motion | 100 % | 100 % | **100 %** |
+| cap absent (empty / with blue objects) | 0/30 / 28/29 false | same | **0/30 / 28/29 false** |
+
+- **Strong:** centroid stability 0.08–0.19 px; processing ≤ 3.9 ms p95.
+- **Failures:**
+  - same-coloured bottle parts and objects give extra detections;
+  - strong glare gives a miss (the recovery guard rejects it, fail-safe).
+
+  Retuning cannot fix these, because colour is not distinctive there. Geometry (method B) is needed.
+
 ## Before freezing method A
 
-1. **Live check of A2** with the `dark_blue_cap` profile: views, distances, direct light, a blue distractor. Record one dataset per condition.
+1. ~~**Live check of A2**~~: done (B01, above).
 2. **Preliminary tests on other caps.** A new profile for each, from the tuner, with no code change. Record a short dataset each.
 3. Run `cap_eval` on everything recorded, then **freeze** method A: tag the commit and keep the profile and the parameters as the colour baseline.
