@@ -22,5 +22,6 @@ setup(
     tests_require=['pytest'],
     entry_points={'console_scripts': [
         'tool_collision_model = ur3e_control.nodes.tool_collision_model:main',
+        'cube_twin = ur3e_control.nodes.cube_twin:main',
     ]},
 )

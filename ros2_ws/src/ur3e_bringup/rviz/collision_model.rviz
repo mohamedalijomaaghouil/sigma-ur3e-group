@@ -30,6 +30,18 @@ Visualization Manager:
         Show Robot Collision: false
         Show Robot Visual: true
       Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Cube twin ArUco marker
+      Enabled: true
+      Namespaces:
+        cube_twin: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /cube_twin/markers
+      Value: true
     - Class: rviz_default_plugins/TF
       Name: TF (tool0, camera)
       Enabled: false
