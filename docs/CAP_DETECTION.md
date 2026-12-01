@@ -205,6 +205,21 @@ Method B (colour-independent geometry) addresses these.
 
 **Conclusion for B1:** the work is (1) context-based selection and (2) recovering the weak tilted rim edge inside the silhouette. Ellipse detection itself is adequate.
 
+**B1a (EDCircles + geometric selection), B01 development results** (`experiments/perception/2026-12-01_B1a_B01`). Weights are reasoned, not tuned.
+
+| Metric | R2 | B1a |
+| --- | --- | --- |
+| correct rim selected (21 annotated rims) | 0/21 | **16/21**; every miss is a tilted frame, rejected, never a wrong pick |
+| correct rim selected (static propagated sets) | 28/149 | **120/149**, 0 other objects |
+| distractor frames: pencil case selected | – | **0/54** |
+| cap absent: false positives | 59/59 | **2/59**; both a small ring-shaped part in the orange electronics box |
+| rim accuracy, correct selections | – | centre 1.38 px p50 |
+| latency p50 / p95 | – | 16.4 / 19.9 ms |
+
+**Weak spots:**
+- tilted views: 0 % (B1b);
+- far views: 41 %, because the nest context flickers.
+
 ## State of method A (decision 01/12/2026)
 
 1. **Baselines.** A0, A1 and A2 stay independent experimental baselines, with no variant selected:

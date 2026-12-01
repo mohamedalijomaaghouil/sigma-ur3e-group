@@ -85,9 +85,25 @@ def _method_b(variant: str) -> Callable[[np.ndarray, str], MethodOutput]:
     return run
 
 
+def _method_b1a(img: np.ndarray, params_file: str) -> MethodOutput:
+    from ur3e_perception.core import ellipse as E
+    from ur3e_perception.core.rim_b1 import detect_rim_b1a, load_b1_params
+    r = detect_rim_b1a(img, load_b1_params(params_file or None))
+    vis = img.copy()
+    for c in r.candidates:
+        cv2.polylines(vis, [np.round(E.sample(c.ellipse) * 16).astype(np.int32)], True,
+                      (0, 220, 255) if c.gates_ok else (150, 150, 150), 1, cv2.LINE_AA, 4)
+    m = {'n_candidates': float(len(r.candidates)), 'reject_reason': r.reason or 'accepted'}
+    if r.selected is not None:
+        cv2.polylines(vis, [np.round(E.sample(r.selected.ellipse) * 16).astype(np.int32)], True, (0, 220, 0), 2, cv2.LINE_AA, 4)
+        m.update(total=r.selected.total, **{f's_{k}': v for k, v in r.selected.scores.items()})
+    cv2.putText(vis, f"B1a: {r.reason or 'accepted'}", (8, 470), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1, cv2.LINE_AA)
+    return MethodOutput(r.frame, m, vis, [c.ellipse for c in r.candidates])
+
+
 METHODS: Dict[str, Callable[[np.ndarray, str], MethodOutput]] = {
     'A0': _method_a('none'), 'A1': _method_a('hull'), 'A2': _method_a('highlight'),
-    'B0': _method_b('B0'), 'R1': _method_b('R1'), 'R2': _method_b('R2'),
+    'B0': _method_b('B0'), 'R1': _method_b('R1'), 'R2': _method_b('R2'), 'B1a': _method_b1a,
 }
 RIM_MATCH_IOU = 0.80
 

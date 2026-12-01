@@ -21,3 +21,45 @@ geom_cap:
 meta:
   mode: unknown_bottle
   note: generic pixel limits only, no object dimensions; used by B0/R1/R2 on B01 (01/12/2026)
+  rim_b1_note: 'B1a selection defaults (01/12/2026): reasoned weights, not tuned on
+    B01; generation = geom_cap (EDCircles)'
+rim_b1:
+  mode: generic
+  weights:
+    edge: 0.2
+    coverage: 0.1
+    size: 0.05
+    shape: 0.05
+    interior: 0.2
+    nest: 0.25
+    lines: 0.15
+  min_edge: 0.35
+  min_coverage: 0.4
+  min_score: 0.7
+  ambiguity_margin: 0.05
+  support_tol_px: 1.5
+  grad_cos: 0.7
+  a_min_px: 10.0
+  a_max_frac: 0.35
+  size_ramp: 0.25
+  rim_diameter_mm: null
+  neck_diameter_mm: null
+  body_diameter_mm: null
+  distance_range_m:
+  - 0.12
+  - 0.8
+  ratio_low: 0.2
+  ratio_ok: 0.4
+  interior_scale: 0.75
+  interior_density_ref: 0.05
+  nest_ratio:
+  - 1.1
+  - 4.0
+  nest_centre_tol: 0.35
+  nest_ratio_tol: 0.3
+  line_min_len: 1.0
+  line_angle_deg: 20.0
+  line_dist:
+  - 0.6
+  - 4.0
+  near_circular: 0.9
