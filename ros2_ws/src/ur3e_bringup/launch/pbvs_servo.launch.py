@@ -27,9 +27,11 @@ def generate_launch_description():
                  parameters=[LaunchConfiguration('servo_params'),
                              {'desired_pose_file': desired, 'log_path': LaunchConfiguration('log_path')}])
     monitor = Node(package='ur3e_pbvs', executable='pbvs_monitor', name='pbvs_monitor', output='screen',
+                   parameters=[{'window_geometry': LaunchConfiguration('monitor_geometry')}],
                    on_exit=[Shutdown(reason='pbvs_monitor exited: stopping the servo')])   # monitor = dead-man
     return LaunchDescription([
         DeclareLaunchArgument('log_path', default_value=''),
+        DeclareLaunchArgument('monitor_geometry', default_value='', description="monitor window 'x,y,width' (empty: natural size)"),
         DeclareLaunchArgument('servo_params', default_value=PathJoinSubstitution([pbvs, 'config', 'pbvs_servo.yaml'])),
         DeclareLaunchArgument('pose_log_path', default_value=''),
         GroupAction([pose], scoped=True),

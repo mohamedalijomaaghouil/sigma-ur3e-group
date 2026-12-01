@@ -1,0 +1,41 @@
+{
+ "command_mode": "blend",
+ "collision_check": true,
+ "video": "video_screen.mp4 (local only, not in git): monitor + RViz",
+ "armed_sessions": [
+  {
+   "duration_s": 22.6,
+   "start_error_mm": [
+    37.4,
+    20.1,
+    237.2
+   ],
+   "end_error_mm": [
+    -35.4,
+    10.5,
+    35.2
+   ],
+   "end_reason": "camera_travel_limit",
+   "camera_travel_mm": 199.9,
+   "max_camera_speed_mm_s": 16.6,
+   "blind_s": 0.0
+  },
+  {
+   "duration_s": 37.9,
+   "start_error_mm": [
+    -42.1,
+    0.8,
+    31.8
+   ],
+   "end_error_mm": [
+    -0.7,
+    1.8,
+    -0.0
+   ],
+   "end_reason": "task_done_aligned",
+   "camera_travel_mm": 49.0,
+   "max_camera_speed_mm_s": 13.7,
+   "blind_s": 0.1
+  }
+ ]
+}
