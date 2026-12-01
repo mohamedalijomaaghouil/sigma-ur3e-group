@@ -1,0 +1,271 @@
+{
+ "samples": 17,
+ "kinematics": "experiments/calibration/2026-11-30_ur_kinematics/ur3e_192.168.1.102_calibration.yaml",
+ "robot_rotation_between_samples_deg": {
+  "min": 5.1,
+  "median": 64.7,
+  "max": 173.7
+ },
+ "marker_distance_mm": [
+  342,
+  378,
+  237,
+  265,
+  403,
+  334,
+  348,
+  453,
+  442,
+  375,
+  322,
+  292,
+  408,
+  409,
+  438,
+  288,
+  387
+ ],
+ "methods": {
+  "TSAI": {
+   "t_mm": [
+    -26.87,
+    54.14,
+    37.1
+   ],
+   "quat_xyzw": [
+    -0.013599,
+    -0.018052,
+    -0.021425,
+    0.999515
+   ],
+   "yaw_about_tool_z_deg": -2.43,
+   "optical_axis_vs_tool_z_deg": 2.59,
+   "spread_rms_mm": 9.82,
+   "spread_max_mm": 18.98,
+   "spread_rms_deg": 16.533,
+   "spread_max_deg": 29.94,
+   "loo_rms_mm": 10.7,
+   "loo_max_mm": 19.99,
+   "loo_rms_deg": 17.735
+  },
+  "PARK": {
+   "t_mm": [
+    -27.36,
+    55.25,
+    39.47
+   ],
+   "quat_xyzw": [
+    -0.006024,
+    -0.016318,
+    -0.022988,
+    0.999584
+   ],
+   "yaw_about_tool_z_deg": -2.62,
+   "optical_axis_vs_tool_z_deg": 1.99,
+   "spread_rms_mm": 11.73,
+   "spread_max_mm": 20.41,
+   "spread_rms_deg": 16.549,
+   "spread_max_deg": 30.018,
+   "loo_rms_mm": 12.6,
+   "loo_max_mm": 24.87,
+   "loo_rms_deg": 17.747
+  },
+  "HORAUD": {
+   "t_mm": [
+    -26.85,
+    54.09,
+    37.03
+   ],
+   "quat_xyzw": [
+    -0.013836,
+    -0.018372,
+    -0.021166,
+    0.999511
+   ],
+   "yaw_about_tool_z_deg": -2.4,
+   "optical_axis_vs_tool_z_deg": 2.64,
+   "spread_rms_mm": 9.81,
+   "spread_max_mm": 18.89,
+   "spread_rms_deg": 16.533,
+   "spread_max_deg": 29.938,
+   "loo_rms_mm": 10.73,
+   "loo_max_mm": 20.0,
+   "loo_rms_deg": 17.741
+  },
+  "ANDREFF": {
+   "t_mm": [
+    -8.29,
+    37.34,
+    346.35
+   ],
+   "quat_xyzw": [
+    -0.001133,
+    -0.025812,
+    -0.065419,
+    0.997523
+   ],
+   "yaw_about_tool_z_deg": -7.51,
+   "optical_axis_vs_tool_z_deg": 2.96,
+   "spread_rms_mm": 98.38,
+   "spread_max_mm": 213.67,
+   "spread_rms_deg": 16.592,
+   "spread_max_deg": 29.847,
+   "loo_rms_mm": 105.47,
+   "loo_max_mm": 232.9,
+   "loo_rms_deg": 17.733
+  },
+  "DANIILIDIS": {
+   "t_mm": [
+    -19.48,
+    59.08,
+    19.21
+   ],
+   "quat_xyzw": [
+    -0.012832,
+    -0.019359,
+    -0.030942,
+    0.999251
+   ],
+   "yaw_about_tool_z_deg": -3.52,
+   "optical_axis_vs_tool_z_deg": 2.66,
+   "spread_rms_mm": 7.41,
+   "spread_max_mm": 13.85,
+   "spread_rms_deg": 16.535,
+   "spread_max_deg": 29.9,
+   "loo_rms_mm": 7.73,
+   "loo_max_mm": 13.18,
+   "loo_rms_deg": 17.746
+  },
+  "REFINED": {
+   "t_mm": [
+    -29.05,
+    65.19,
+    20.24
+   ],
+   "quat_xyzw": [
+    -0.001477,
+    -0.006705,
+    -0.002197,
+    0.999974
+   ],
+   "yaw_about_tool_z_deg": -0.25,
+   "optical_axis_vs_tool_z_deg": 0.79,
+   "spread_rms_mm": 6.59,
+   "spread_max_mm": 11.93,
+   "spread_rms_deg": 16.619,
+   "spread_max_deg": 30.219,
+   "init": "DANIILIDIS",
+   "loo_rms_mm": 7.48,
+   "loo_max_mm": 13.42,
+   "loo_rms_deg": 17.666
+  }
+ },
+ "chosen": "REFINED",
+ "preliminary_file": {
+  "t_mm": [
+   70.36,
+   -37.86,
+   30.92
+  ],
+  "quat_xyzw": [
+   -0.006238,
+   -0.000647,
+   0.694147,
+   0.719806
+  ],
+  "yaw_about_tool_z_deg": 87.92,
+  "optical_axis_vs_tool_z_deg": 0.72,
+  "spread_rms_mm": 102.55,
+  "spread_max_mm": 198.36,
+  "spread_rms_deg": 26.896,
+  "spread_max_deg": 48.148
+ },
+ "chosen_vs_preliminary_deg": 88.2,
+ "per_sample_residual": [
+  {
+   "i": 1,
+   "mm": 2.91,
+   "deg": 8.594
+  },
+  {
+   "i": 2,
+   "mm": 3.79,
+   "deg": 8.594
+  },
+  {
+   "i": 3,
+   "mm": 3.37,
+   "deg": 8.869
+  },
+  {
+   "i": 4,
+   "mm": 2.76,
+   "deg": 8.667
+  },
+  {
+   "i": 5,
+   "mm": 1.79,
+   "deg": 9.4
+  },
+  {
+   "i": 6,
+   "mm": 2.4,
+   "deg": 8.843
+  },
+  {
+   "i": 7,
+   "mm": 3.28,
+   "deg": 8.577
+  },
+  {
+   "i": 8,
+   "mm": 5.71,
+   "deg": 9.664
+  },
+  {
+   "i": 9,
+   "mm": 5.0,
+   "deg": 11.182
+  },
+  {
+   "i": 10,
+   "mm": 5.46,
+   "deg": 9.08
+  },
+  {
+   "i": 11,
+   "mm": 4.81,
+   "deg": 9.081
+  },
+  {
+   "i": 12,
+   "mm": 4.24,
+   "deg": 9.27
+  },
+  {
+   "i": 13,
+   "mm": 5.61,
+   "deg": 8.813
+  },
+  {
+   "i": 14,
+   "mm": 11.35,
+   "deg": 30.105
+  },
+  {
+   "i": 15,
+   "mm": 11.11,
+   "deg": 29.845
+  },
+  {
+   "i": 16,
+   "mm": 11.93,
+   "deg": 29.94
+  },
+  {
+   "i": 17,
+   "mm": 11.06,
+   "deg": 30.219
+  }
+ ]
+}

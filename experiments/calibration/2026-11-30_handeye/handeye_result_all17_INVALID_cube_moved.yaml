@@ -1,0 +1,29 @@
+status: CANDIDATE (not promoted; review metrics.json before use)
+date: '2026-11-30'
+method: REFINED
+samples: 17
+kinematics: experiments/calibration/2026-11-30_ur_kinematics/ur3e_192.168.1.102_calibration.yaml
+parameters:
+  calibration_type: eye_in_hand
+  robot_base_frame: base_link
+  robot_effector_frame: tool0
+  tracking_base_frame: camera_color_optical_frame
+  tracking_marker_frame: aruco_marker
+transform:
+  translation:
+    x: -0.02905294464837108
+    y: 0.06518848053286143
+    z: 0.020235508145057063
+  rotation:
+    x: -0.0014767001024783507
+    y: -0.006705409816157974
+    z: -0.0021972852200762578
+    w: 0.9999740140491984
+validation:
+  spread_rms_mm: 6.59
+  spread_max_mm: 11.93
+  spread_rms_deg: 16.619
+  spread_max_deg: 30.219
+  loo_rms_mm: 7.48
+  loo_max_mm: 13.42
+  loo_rms_deg: 17.666
