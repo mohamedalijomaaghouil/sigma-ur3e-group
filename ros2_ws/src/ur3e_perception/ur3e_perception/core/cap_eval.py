@@ -124,12 +124,41 @@ def _method_b1b(img: np.ndarray, params_file: str) -> MethodOutput:
 
 
 METHODS['B1b'] = _method_b1b
+
+
+def _method_c0(variant: str) -> Callable[[np.ndarray, str], MethodOutput]:
+    def run(img: np.ndarray, params_file: str) -> MethodOutput:
+        from ur3e_perception.core import ellipse as E
+        from ur3e_perception.core.hsv_cap import load_params
+        from ur3e_perception.core.hybrid_cap import detect_cap_c0
+        hsv = load_params(params_file, recovery='none' if variant == 'C0a' else 'highlight')
+        r = detect_cap_c0(img, hsv, variant=variant)
+        vis = img.copy()
+        for c in r.candidates:
+            col = (0, 220, 0) if c is r.selected else (0, 0, 255)
+            cv2.drawContours(vis, [c.contour.reshape(-1, 1, 2).astype(np.int32)], -1, col, 1 if c is not r.selected else 2)
+            x0, y0 = c.bbox[:2].astype(int)
+            cv2.putText(vis, f"{c.total:.2f} {'+'.join(c.evidence) or 'no-ev'}", (x0, max(12, y0 - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.4, col, 1, cv2.LINE_AA)
+        d = r.frame.detections[0] if r.frame.detections else None
+        if d is not None and d.rim_ellipse is not None:
+            cv2.polylines(vis, [np.round(E.sample(d.rim_ellipse) * 16).astype(np.int32)], True, (255, 255, 0), 2, cv2.LINE_AA, 4)
+        cv2.putText(vis, f"{variant}: {r.reason or 'cap'} | rim: {r.rim_source or r.rim_reason}", (8, 470), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1, cv2.LINE_AA)
+        m = {'reject_reason': r.reason or 'accepted', 'rim_reason': r.rim_reason or 'valid', 'rim_source': r.rim_source,
+             'n_colour_candidates': float(len(r.candidates))}
+        if r.selected is not None:
+            m.update(total=r.selected.total, evidence='+'.join(r.selected.evidence), **{f's_{k}': v for k, v in r.selected.scores.items()})
+        return MethodOutput(r.frame, m, vis, list(r.selected.rim_ellipses) if r.selected is not None else [])
+    return run
+
+
+METHODS['C0a'] = _method_c0('C0a')
+METHODS['C0b'] = _method_c0('C0b')
 RIM_MATCH_IOU = 0.80
 
 
 def params_for(method: str, hsv_params: Optional[str], geom_params: Optional[str]) -> str:
     """A-family methods take an HSV profile, the B family a geometric parameter file ('' = generic defaults)."""
-    return (hsv_params or '') if method.startswith('A') else (geom_params or '')
+    return (hsv_params or '') if method.startswith(('A', 'C')) else (geom_params or '')
 
 
 @dataclass

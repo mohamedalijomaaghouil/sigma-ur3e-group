@@ -233,6 +233,25 @@ Method B (colour-independent geometry) addresses these.
   - known-bottle priors;
   - more tilted annotations.
 
+## Method C0: hybrid colour + geometry (01/12/2026)
+
+**How it works:** HSV regions (A0 for C0a, A2 for C0b), with all candidates kept. Colour-independent geometry (rim, shape, nest, bottle-wider-than-cap, cylinder) chooses the cap, needs at least one independent cue, and rejects ambiguity. Rim validity is evaluated separately, including a top-vs-bottom check in tilted views. Code: `core/hybrid_cap.py`.
+
+**B01 development results** (`experiments/perception/2026-12-01_C0_B01`):
+
+| | A0 | A2 | B1a | C0a | **C0b** |
+| --- | --- | --- | --- | --- | --- |
+| correct cap identification (175 referenced) | 157 | 128 | 138 | 140 | **169** |
+| wrong / multiple | 0 / 17 | 0 / 46 | 0 / 0 | 0 / 0 | **0 / 0** |
+| same-colour distractors correct | 45/59 | 19/59 | 59/59 | 59/59 | **59/59** |
+| cap-absent false positives | 28/59 | 28/59 | 2/59 | 0/59 | **0/59** |
+| valid rims correct (annotated) | – | – | 16/16 | 16/16 | **16/16** |
+| latency p50 / p95 | 1.1 / 2.4 ms | 1.5 / 2.9 ms | 16 / 19 ms | 25 / 38 ms | **26 / 44 ms** |
+
+**Findings:**
+- **Highlight recovery is decisive in the hybrid** (far: C0b 49/49 vs C0a 20/49).
+- **Remaining misses:** tilted (37 % detected) and occlusion (54 %). They are misses, never wrong picks.
+
 ## State of method A (decision 01/12/2026)
 
 1. **Baselines.** A0, A1 and A2 stay independent experimental baselines, with no variant selected:

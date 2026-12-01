@@ -1,0 +1,518 @@
+{
+ "A0": {
+  "referenced": {
+   "n": 175,
+   "correct": 157,
+   "wrong_object": 0,
+   "multiple": 17,
+   "missed": 1
+  },
+  "by_ref": {
+   "annotated": {
+    "n": 21,
+    "correct": 16
+   },
+   "approx": {
+    "n": 5,
+    "correct": 4
+   },
+   "propagated": {
+    "n": 149,
+    "correct": 137
+   }
+  },
+  "distractors_c06": {
+   "n": 59,
+   "correct": 45,
+   "wrong_object": 0,
+   "multiple": 14,
+   "missed": 0
+  },
+  "absent_c09": {
+   "n": 59,
+   "false_positive": 28
+  },
+  "rim_valid_rate_of_single_detections": 0.0,
+  "rim_annotated": {
+   "n": 21,
+   "rim_valid": 0,
+   "rim_correct": 0,
+   "centre_px_p50": null,
+   "centre_px_p95": null,
+   "a_abs_p50": null,
+   "b_abs_p50": null
+  },
+  "per_condition": {
+   "c01": {
+    "detected": 1.0,
+    "correct": "49/49"
+   },
+   "c02": {
+    "detected": 1.0,
+    "correct": "4/6"
+   },
+   "c03": {
+    "detected": 1.0,
+    "correct": "1/1"
+   },
+   "c04": {
+    "detected": 1.0,
+    "correct": "49/49"
+   },
+   "c05": {
+    "detected": 0.9152542372881356,
+    "correct": "4/6"
+   },
+   "c06": {
+    "detected": 1.0,
+    "correct": "45/59"
+   },
+   "c07": {
+    "detected": 0.864406779661017,
+    "correct": "5/5"
+   },
+   "c08": {
+    "detected": 1.0,
+    "correct": "-"
+   },
+   "c09": {
+    "detected": 0.4745762711864407,
+    "correct": "-"
+   }
+  },
+  "latency_ms": {
+   "p50": 1.1285010004939977,
+   "p95": 2.395357001660159
+  }
+ },
+ "A2": {
+  "referenced": {
+   "n": 175,
+   "correct": 128,
+   "wrong_object": 0,
+   "multiple": 46,
+   "missed": 1
+  },
+  "by_ref": {
+   "annotated": {
+    "n": 21,
+    "correct": 12
+   },
+   "approx": {
+    "n": 5,
+    "correct": 4
+   },
+   "propagated": {
+    "n": 149,
+    "correct": 112
+   }
+  },
+  "distractors_c06": {
+   "n": 59,
+   "correct": 19,
+   "wrong_object": 0,
+   "multiple": 40,
+   "missed": 0
+  },
+  "absent_c09": {
+   "n": 59,
+   "false_positive": 28
+  },
+  "rim_valid_rate_of_single_detections": 0.0,
+  "rim_annotated": {
+   "n": 21,
+   "rim_valid": 0,
+   "rim_correct": 0,
+   "centre_px_p50": null,
+   "centre_px_p95": null,
+   "a_abs_p50": null,
+   "b_abs_p50": null
+  },
+  "per_condition": {
+   "c01": {
+    "detected": 1.0,
+    "correct": "49/49"
+   },
+   "c02": {
+    "detected": 1.0,
+    "correct": "2/6"
+   },
+   "c03": {
+    "detected": 1.0,
+    "correct": "1/1"
+   },
+   "c04": {
+    "detected": 1.0,
+    "correct": "49/49"
+   },
+   "c05": {
+    "detected": 0.9322033898305084,
+    "correct": "3/6"
+   },
+   "c06": {
+    "detected": 1.0,
+    "correct": "19/59"
+   },
+   "c07": {
+    "detected": 1.0,
+    "correct": "5/5"
+   },
+   "c08": {
+    "detected": 1.0,
+    "correct": "-"
+   },
+   "c09": {
+    "detected": 0.4745762711864407,
+    "correct": "-"
+   }
+  },
+  "latency_ms": {
+   "p50": 1.4738440004293807,
+   "p95": 2.920296999946004
+  }
+ },
+ "B1a": {
+  "referenced": {
+   "n": 175,
+   "correct": 138,
+   "wrong_object": 0,
+   "multiple": 0,
+   "missed": 37
+  },
+  "by_ref": {
+   "annotated": {
+    "n": 21,
+    "correct": 16
+   },
+   "approx": {
+    "n": 5,
+    "correct": 2
+   },
+   "propagated": {
+    "n": 149,
+    "correct": 120
+   }
+  },
+  "distractors_c06": {
+   "n": 59,
+   "correct": 59,
+   "wrong_object": 0,
+   "multiple": 0,
+   "missed": 0
+  },
+  "absent_c09": {
+   "n": 59,
+   "false_positive": 2
+  },
+  "rim_valid_rate_of_single_detections": 1.0,
+  "rim_annotated": {
+   "n": 21,
+   "rim_valid": 16,
+   "rim_correct": 16,
+   "centre_px_p50": 1.180538561428654,
+   "centre_px_p95": 2.4978589031898872,
+   "a_abs_p50": 1.0697879995310586,
+   "b_abs_p50": 2.558943216971052
+  },
+  "per_condition": {
+   "c01": {
+    "detected": 1.0,
+    "correct": "49/49"
+   },
+   "c02": {
+    "detected": 0.0,
+    "correct": "0/6"
+   },
+   "c03": {
+    "detected": 0.8571428571428571,
+    "correct": "1/1"
+   },
+   "c04": {
+    "detected": 0.40816326530612246,
+    "correct": "20/49"
+   },
+   "c05": {
+    "detected": 0.9322033898305084,
+    "correct": "5/6"
+   },
+   "c06": {
+    "detected": 1.0,
+    "correct": "59/59"
+   },
+   "c07": {
+    "detected": 0.7796610169491526,
+    "correct": "4/5"
+   },
+   "c08": {
+    "detected": 0.9712230215827338,
+    "correct": "-"
+   },
+   "c09": {
+    "detected": 0.03389830508474576,
+    "correct": "-"
+   }
+  },
+  "latency_ms": {
+   "p50": 16.264088000752963,
+   "p95": 19.436323000263656
+  }
+ },
+ "B1b": {
+  "referenced": {
+   "n": 175,
+   "correct": 140,
+   "wrong_object": 3,
+   "multiple": 0,
+   "missed": 32
+  },
+  "by_ref": {
+   "annotated": {
+    "n": 21,
+    "correct": 18
+   },
+   "approx": {
+    "n": 5,
+    "correct": 2
+   },
+   "propagated": {
+    "n": 149,
+    "correct": 120
+   }
+  },
+  "distractors_c06": {
+   "n": 59,
+   "correct": 59,
+   "wrong_object": 0,
+   "multiple": 0,
+   "missed": 0
+  },
+  "absent_c09": {
+   "n": 59,
+   "false_positive": 6
+  },
+  "rim_valid_rate_of_single_detections": 1.0,
+  "rim_annotated": {
+   "n": 21,
+   "rim_valid": 19,
+   "rim_correct": 18,
+   "centre_px_p50": 1.4389046737944717,
+   "centre_px_p95": 3.1170004050287026,
+   "a_abs_p50": 1.1501697326961775,
+   "b_abs_p50": 2.558943216971052
+  },
+  "per_condition": {
+   "c01": {
+    "detected": 1.0,
+    "correct": "49/49"
+   },
+   "c02": {
+    "detected": 0.05084745762711865,
+    "correct": "2/6"
+   },
+   "c03": {
+    "detected": 0.8571428571428571,
+    "correct": "1/1"
+   },
+   "c04": {
+    "detected": 0.42857142857142855,
+    "correct": "20/49"
+   },
+   "c05": {
+    "detected": 0.9322033898305084,
+    "correct": "5/6"
+   },
+   "c06": {
+    "detected": 1.0,
+    "correct": "59/59"
+   },
+   "c07": {
+    "detected": 0.8813559322033898,
+    "correct": "4/5"
+   },
+   "c08": {
+    "detected": 0.9712230215827338,
+    "correct": "-"
+   },
+   "c09": {
+    "detected": 0.1016949152542373,
+    "correct": "-"
+   }
+  },
+  "latency_ms": {
+   "p50": 17.774628999177366,
+   "p95": 311.6002030001255
+  }
+ },
+ "C0a": {
+  "referenced": {
+   "n": 175,
+   "correct": 140,
+   "wrong_object": 0,
+   "multiple": 0,
+   "missed": 35
+  },
+  "by_ref": {
+   "annotated": {
+    "n": 21,
+    "correct": 18
+   },
+   "approx": {
+    "n": 5,
+    "correct": 2
+   },
+   "propagated": {
+    "n": 149,
+    "correct": 120
+   }
+  },
+  "distractors_c06": {
+   "n": 59,
+   "correct": 59,
+   "wrong_object": 0,
+   "multiple": 0,
+   "missed": 0
+  },
+  "absent_c09": {
+   "n": 59,
+   "false_positive": 0
+  },
+  "rim_valid_rate_of_single_detections": 0.9451073985680191,
+  "rim_annotated": {
+   "n": 21,
+   "rim_valid": 16,
+   "rim_correct": 16,
+   "centre_px_p50": 1.180538561428654,
+   "centre_px_p95": 2.39026835028723,
+   "a_abs_p50": 1.0697879995310586,
+   "b_abs_p50": 2.469809173551617
+  },
+  "per_condition": {
+   "c01": {
+    "detected": 1.0,
+    "correct": "49/49"
+   },
+   "c02": {
+    "detected": 0.3728813559322034,
+    "correct": "3/6"
+   },
+   "c03": {
+    "detected": 1.0,
+    "correct": "1/1"
+   },
+   "c04": {
+    "detected": 0.40816326530612246,
+    "correct": "20/49"
+   },
+   "c05": {
+    "detected": 0.8305084745762712,
+    "correct": "5/6"
+   },
+   "c06": {
+    "detected": 1.0,
+    "correct": "59/59"
+   },
+   "c07": {
+    "detected": 0.5423728813559322,
+    "correct": "3/5"
+   },
+   "c08": {
+    "detected": 1.0,
+    "correct": "-"
+   },
+   "c09": {
+    "detected": 0.0,
+    "correct": "-"
+   }
+  },
+  "latency_ms": {
+   "p50": 25.11374300229363,
+   "p95": 38.24812099992414
+  }
+ },
+ "C0b": {
+  "referenced": {
+   "n": 175,
+   "correct": 169,
+   "wrong_object": 0,
+   "multiple": 0,
+   "missed": 6
+  },
+  "by_ref": {
+   "annotated": {
+    "n": 21,
+    "correct": 18
+   },
+   "approx": {
+    "n": 5,
+    "correct": 2
+   },
+   "propagated": {
+    "n": 149,
+    "correct": 149
+   }
+  },
+  "distractors_c06": {
+   "n": 59,
+   "correct": 59,
+   "wrong_object": 0,
+   "multiple": 0,
+   "missed": 0
+  },
+  "absent_c09": {
+   "n": 59,
+   "false_positive": 0
+  },
+  "rim_valid_rate_of_single_detections": 0.9469026548672567,
+  "rim_annotated": {
+   "n": 21,
+   "rim_valid": 16,
+   "rim_correct": 16,
+   "centre_px_p50": 1.180538561428654,
+   "centre_px_p95": 2.39026835028723,
+   "a_abs_p50": 1.0697879995310586,
+   "b_abs_p50": 2.469809173551617
+  },
+  "per_condition": {
+   "c01": {
+    "detected": 1.0,
+    "correct": "49/49"
+   },
+   "c02": {
+    "detected": 0.3728813559322034,
+    "correct": "3/6"
+   },
+   "c03": {
+    "detected": 1.0,
+    "correct": "1/1"
+   },
+   "c04": {
+    "detected": 1.0,
+    "correct": "49/49"
+   },
+   "c05": {
+    "detected": 0.8983050847457628,
+    "correct": "5/6"
+   },
+   "c06": {
+    "detected": 1.0,
+    "correct": "59/59"
+   },
+   "c07": {
+    "detected": 0.5423728813559322,
+    "correct": "3/5"
+   },
+   "c08": {
+    "detected": 1.0,
+    "correct": "-"
+   },
+   "c09": {
+    "detected": 0.0,
+    "correct": "-"
+   }
+  },
+  "latency_ms": {
+   "p50": 25.575978997949278,
+   "p95": 43.57623300165869
+  }
+ }
+}
