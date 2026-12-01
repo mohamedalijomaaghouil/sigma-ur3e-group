@@ -34,7 +34,7 @@ import yaml
 
 from ur3e_perception.core import ellipse as E
 from ur3e_perception.core.detection import Detection, DetectionFrame
-from ur3e_perception.core.geom_cap import GeomParams, _candidates_r2, edge_map
+from ur3e_perception.core.geom_cap import GeomParams, _candidates_r2, edge_drawing, edge_map
 
 SCORES = ('edge', 'coverage', 'size', 'shape', 'interior', 'nest', 'lines')
 
@@ -251,9 +251,8 @@ def detect_rim_b1a(image_bgr: np.ndarray, p: B1Params, fx: Optional[float] = Non
     dist = cv2.distanceTransform(255 - edges, cv2.DIST_L2, 3)
     g = cv2.GaussianBlur(gray, (0, 0), p.geom.blur_sigma) if p.geom.blur_sigma > 0 else gray
     gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1)
-    raw = _candidates_r2(gray, edges, dist, p.geom)                 # = R2 candidate generation
-    ed = cv2.ximgproc.createEdgeDrawing()
-    ed.detectEdges(gray)
+    ed = edge_drawing(gray, p.geom)                                  # ONE EdgeDrawing run: ellipses + lines
+    raw = _candidates_r2(gray, edges, dist, p.geom, ed=ed)          # = R2 candidate generation
     lines = ed.detectLines()
     lines = None if lines is None else lines.reshape(-1, 4)
     lo, hi = _size_range(p, gray.shape, fx)

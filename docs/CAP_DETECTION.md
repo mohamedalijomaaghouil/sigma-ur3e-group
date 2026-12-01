@@ -150,7 +150,7 @@ Method B (colour-independent geometry) addresses these.
 ## Live validation on bottle B01 (01/12/2026)
 
 - **Parameters:** A2, LOCKED for the whole session (`dark_blue_cap.yaml`).
-- **Recording:** 9 conditions, 640 frames, robot stationary, recorded with `hsv_tuner` session mode.
+- **Recording:** 9 conditions, 581 frames, robot stationary, recorded with `hsv_tuner` session mode.
 - **Raw data:** `data/perception/2026-12-01_B01_A2_validation` (not in git). Raw RGB, intrinsics, timestamps, exact parameters, per-frame labels and annotated outputs; reusable for methods B, C and DL.
 - **Analysis:** `experiments/perception/2026-12-01_cap_A2_validation_B01` (`analyse.py`, `results/`, `notes.md`).
 

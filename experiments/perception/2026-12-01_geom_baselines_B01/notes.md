@@ -1,6 +1,6 @@
 # Geometric baselines B0 / R1 / R2 on B01 (01/12/2026)
 
-**Data.** The B01 development data: 640 frames, 9 conditions (`data/perception/2026-12-01_B01_A2_validation`).
+**Data.** The B01 development data: 581 frames, 9 conditions (`data/perception/2026-12-01_B01_A2_validation`).
 
 **Rim references.** Rims annotated manually on 26 representative frames, weighted to the hard conditions (`../2026-12-01_rim_annotation_B01`). The annotation quality rule (`qa_annotations.py`) accepts **21**:
 - click residual ≤ 3 px;

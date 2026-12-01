@@ -21,7 +21,7 @@ The raw data is in `data/perception/2026-12-01_B01_A2_validation/` (462 MB, **no
 | `B01_<cond>_<name>_raw/` | Raw RGB PNGs, `frames.csv` (ROS timestamps, frame_id, and the detection columns of the live run), `camera_info.yaml` (intrinsics), `manifest.yaml`, `detector_params.yaml` (exact copy), `labels.yaml` (cap present/absent per frame) |
 | `B01_<cond>_<name>_annotated/` | The live annotated outputs, same indices |
 
-- 640 frames in total: 5 Hz recording, 15 Hz for the motion condition.
+- 581 frames in total (49 + 59 + 49 + 49 + 59 + 59 + 59 + 139 + 59): 5 Hz recording, 15 Hz for the motion condition. (Corrected 01/12/2026: an earlier version said 640.)
 - The raw images do not depend on the method. Pure geometry (B), the hybrid (C) and a future DL model can be evaluated on the same frames with `cap_eval`.
 
 ## Conditions

@@ -160,7 +160,8 @@ def _candidates_r1(gray, edges, dist, p):
     return out
 
 
-def _candidates_r2(gray, edges, dist, p):
+def edge_drawing(gray, p: GeomParams):
+    """EdgeDrawing instance with its edges detected (R2 settings); reuse it for ellipses AND lines."""
     ed = cv2.ximgproc.createEdgeDrawing()
     prm = cv2.ximgproc_EdgeDrawing_Params()
     prm.MinPathLength = int(p.ed_min_path_length)
@@ -168,6 +169,11 @@ def _candidates_r2(gray, edges, dist, p):
     prm.PFmode = bool(p.ed_parameter_free)
     ed.setParams(prm)
     ed.detectEdges(gray)
+    return ed
+
+
+def _candidates_r2(gray, edges, dist, p, ed=None):
+    ed = ed if ed is not None else edge_drawing(gray, p)
     rows = ed.detectEllipses()
     out = []
     if rows is not None:
