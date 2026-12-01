@@ -1,6 +1,7 @@
 """PBVS SERVO (robot motion when ARMED): camera + ArUco pose (desired 200 mm) + pbvs_servo + pbvs_monitor.
 
-  ros2 launch ur3e_bringup pbvs_servo.launch.py [log_path:=<csv>] [pose_log_path:=<csv>]
+  ros2 launch ur3e_bringup pbvs_servo.launch.py [log_path:=<csv>] [pose_log_path:=<csv>] [servo_params:=<yaml>]
+  servo_params: servo settings file (default: ur3e_pbvs/config/pbvs_servo.yaml), e.g. a run's pbvs_servo_used.yaml
 
 Prerequisites (not started here): UR driver with scaled_joint_trajectory_controller ACTIVE and the External
 Control program PLAYING on the pendant (operator). pbvs_servo starts DISARMED; arm from the monitor (SPACE).
@@ -23,12 +24,13 @@ def generate_launch_description():
         launch_arguments={'color_profile': '640,480,60', 'desired_pose_file': desired,
                           'log_path': LaunchConfiguration('pose_log_path')}.items())
     servo = Node(package='ur3e_pbvs', executable='pbvs_servo', name='pbvs_servo', output='screen', emulate_tty=True,
-                 parameters=[PathJoinSubstitution([pbvs, 'config', 'pbvs_servo.yaml']),
+                 parameters=[LaunchConfiguration('servo_params'),
                              {'desired_pose_file': desired, 'log_path': LaunchConfiguration('log_path')}])
     monitor = Node(package='ur3e_pbvs', executable='pbvs_monitor', name='pbvs_monitor', output='screen',
                    on_exit=[Shutdown(reason='pbvs_monitor exited: stopping the servo')])   # monitor = dead-man
     return LaunchDescription([
         DeclareLaunchArgument('log_path', default_value=''),
+        DeclareLaunchArgument('servo_params', default_value=PathJoinSubstitution([pbvs, 'config', 'pbvs_servo.yaml'])),
         DeclareLaunchArgument('pose_log_path', default_value=''),
         GroupAction([pose], scoped=True),
         servo, monitor,

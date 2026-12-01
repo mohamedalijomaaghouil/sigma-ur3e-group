@@ -24,6 +24,8 @@ First closed-loop PBVS motions on the real robot: eye-in-hand D435 (640x480@60),
 | `run_step_1` | step: one 0.5 s trajectory ending at rest, then re-measure | **ALIGNED** in 31.7 s: ez 146 → 2.0 mm, lateral ≤ 2.3 mm. Stop-and-go: 23 % of the time below 1 mm/s. |
 | `run_blend_1` | blend, piece every 0.2 s | Smooth, but slow speed build-up (~8 s at ~1 mm/s). Session 1 hit the travel guard (started ~460 mm away); session 2 ALIGNED. |
 | `run_blend_2` | blend, piece every 0.4 s | **4 of 6 sessions ALIGNED** within ±2 mm; at 50 % speed after 0.5–1 s. The 2 others hit the travel guard, as designed, because they started too far away. Marker hidden 1.6 s and 2.5 s: motion continued on the last seen pose and still aligned. |
+| `run_vs_1` | blend, piece every 0.4 s (settings of `run_blend_2`) | **Pause on the pendant → immediate disarm** ("External Control program stopped/paused"): fix A confirmed on hardware. After re-arming: **ALIGNED** (0.8, 1.4, 0.6) mm in 24.9 s. SPACE pressed twice re-armed an armed servo (to make a no-op). |
+| `run_vs_2` | blend + **self-collision check** (arm, tool, cube twin) | Session 1: travel guard (started ~280 mm away). Session 2: **ALIGNED** (0.6, 1.0, 1.8) mm in 15.1 s. Collision check stayed OK throughout (no predicted contact). |
 | `run_blend_3` | blend, piece every 0.4 s | The robot stopped at 14.5 s when the UR controller logged **C100A4 / C100A5** (text on the pendant log; not interpreted here). The program was re-sent at 19.6 s, but the robot never followed. **The servo stayed armed until the 60 s timeout**: see the open issue below. |
 
 Hardware checks done the same day (robot motion approved by the user):
@@ -36,4 +38,5 @@ Hardware checks done the same day (robot motion approved by the user):
 1. **The robot can stop without the servo noticing** (`run_blend_3`). Add a guard: commanded motion while the joints don't move for about 1 s → disarm (`robot_not_following`).
 2. **The 0.2° jump at controller (re)activation:** watch for it, and avoid switching controllers just before arming.
 3. **Yaw control is not tested on hardware yet** (`control_yaw: true` is the default again).
-4. **The committed defaults are back to the cautious step A** (0.06 m / 10° / 20 s). Loosen them with evidence.
+4. **SPACE while armed re-arms the servo** and resets its guards (`run_vs_1`). Make it a no-op.
+5. **The committed defaults are back to the cautious step A** (0.06 m / 10° / 20 s). Loosen them with evidence.

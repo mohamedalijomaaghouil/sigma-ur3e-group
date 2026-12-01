@@ -44,6 +44,48 @@ def make_blend_piece(q: Sequence[float], dq: Sequence[float], cruise_s: float, s
     return [(list(p1), list(dq), cruise_s), (list(p2), [0.0] * len(q), cruise_s + stop_s)]
 
 
+def lookahead_states(q: Sequence[float], dq: Sequence[float], horizons_s: Sequence[float]) -> List[Tuple[float, List[float]]]:
+    """[(t, q + dq·t)] for t = 0 and each horizon: the joint states the collision checker is asked about."""
+    q, dq = np.asarray(q, float), np.asarray(dq, float)
+    return [(0.0, list(q))] + [(float(t), list(q + dq * float(t))) for t in horizons_s]
+
+
+class CollisionWatch:
+    """Result of the periodic self-collision checks (MoveIt /check_state_validity).
+
+    A batch = the current state + its look-ahead states. OK only if the last COMPLETE batch was all valid and is
+    recent (max_age_s); a predicted collision is latched until a later batch is all valid. Fails closed.
+    """
+
+    def __init__(self, max_age_s: float):
+        self.max_age_s = float(max_age_s)
+        self.ok_t: Optional[float] = None
+        self.bad = ''
+        self._batch, self._expect, self._results, self._t = 0, 0, [], 0.0
+
+    def new_batch(self, t: float, n: int) -> int:
+        self._batch, self._expect, self._results, self._t = self._batch + 1, n, [], float(t)
+        return self._batch
+
+    def on_result(self, batch: int, horizon_s: float, valid: bool, contacts: str = '') -> None:
+        if batch != self._batch:
+            return                                            # answer to an older batch
+        self._results.append((horizon_s, valid, contacts))
+        if not valid:
+            self.bad = f'collision predicted at +{horizon_s:.2f} s: {contacts or "unknown bodies"}'
+        if len(self._results) == self._expect and all(v for _, v, _ in self._results):
+            self.ok_t, self.bad = self._t, ''
+
+    def check(self, now: float) -> Tuple[bool, str]:
+        if self.bad:
+            return False, self.bad
+        if self.ok_t is None:
+            return False, 'no collision check yet (run_collision_model.sh running?)'
+        if float(now) - self.ok_t > self.max_age_s:
+            return False, 'collision checker not answering'
+        return True, ''
+
+
 REQUIRED_ACTIVE = 'scaled_joint_trajectory_controller'
 FORBIDDEN_ACTIVE = ('forward_velocity_controller', 'forward_position_controller', 'joint_trajectory_controller',
                     'passthrough_trajectory_controller', 'force_mode_controller', 'freedrive_mode_controller')

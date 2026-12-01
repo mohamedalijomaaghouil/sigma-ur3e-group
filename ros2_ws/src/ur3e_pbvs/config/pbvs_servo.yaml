@@ -16,6 +16,10 @@ pbvs_servo:
     max_target_age_s: 0.10
     use_last_pose: true             # marker hidden: continue on the last seen pose (static in base frame)
     max_blind_s: 10.0               # ... for at most this long, then controlled stop (target_lost)
+    collision_check: true           # MoveIt self-collision check (run_collision_model.sh must run): arming refused without it
+    collision_lookahead_s: [0.75, 1.5]   # also check the states this far ahead along the commanded joint speeds
+    collision_max_age_s: 1.0        # last all-valid check older than this -> disarm
+    collision_rate_hz: 5.0
     max_joint_age_s: 0.05
     clock_tolerance_s: 0.02
     control_rate_hz: 100.0

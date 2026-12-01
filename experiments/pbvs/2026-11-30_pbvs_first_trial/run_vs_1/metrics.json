@@ -1,0 +1,40 @@
+{
+ "command_mode": "blend",
+ "collision_check": false,
+ "armed_sessions": [
+  {
+   "duration_s": 3.2,
+   "start_error_mm": [
+    86.5,
+    -30.0,
+    147.6
+   ],
+   "end_error_mm": [
+    86.5,
+    -30.0,
+    147.5
+   ],
+   "end_reason": "External Control program stopped/paused",
+   "camera_travel_mm": 0.0,
+   "max_camera_speed_mm_s": 0.1,
+   "blind_s": 0.0
+  },
+  {
+   "duration_s": 24.9,
+   "start_error_mm": [
+    86.5,
+    -30.1,
+    147.9
+   ],
+   "end_error_mm": [
+    0.8,
+    1.4,
+    0.6
+   ],
+   "end_reason": "task_done_aligned",
+   "camera_travel_mm": 198.7,
+   "max_camera_speed_mm_s": 16.0,
+   "blind_s": 0.1
+  }
+ ]
+}

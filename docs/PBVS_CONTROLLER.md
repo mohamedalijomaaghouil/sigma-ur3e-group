@@ -145,4 +145,8 @@ State on 01/12/2026:
 
 **Open issue:** the robot can stop on a UR controller event (C100A4/A5) without the servo noticing. A "robot not following" guard is still to do.
 
-**Self-collision model:** [COLLISION_MODEL.md](COLLISION_MODEL.md). The servo does not use it yet.
+**Self-collision check:** [COLLISION_MODEL.md](COLLISION_MODEL.md).
+- The servo checks the current pose and +0.75 / +1.5 s ahead, 5 times a second, against the arm, the tool and the cube twin.
+- Arming is refused, or the servo disarms, on a predicted collision or a silent checker.
+
+**Run settings:** `run_servo.sh <name> servo_params:=<yaml>` runs with another settings file (for example a previous run's `pbvs_servo_used.yaml`) and copies it into the run folder.

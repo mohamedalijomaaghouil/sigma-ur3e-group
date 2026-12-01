@@ -63,6 +63,7 @@ def main():
                  (f"target: {kv.get('target_source', '-')}  (last seen {kv.get('blind_s', '-')} s ago)",
                   (0, 165, 255) if kv.get('target_source') == 'memory' else (200, 200, 200)),
                  (f"active: {kv.get('active_controllers', '')}"[:62], (200, 200, 200)),
+                 (f"collision: {kv.get('collision', '-')}"[:62], (0, 220, 0) if kv.get('collision') == 'ok' else (0, 0, 255)),
                  (f"target z* = {kv.get('z_des_mm', '')} mm, centred, perpendicular", (255, 120, 230)),
                  ('', (0, 0, 0)), (S['msg'][:62], (0, 255, 255)), (S['msg'][62:124], (0, 255, 255)),
                  ('', (0, 0, 0)), ('SPACE arm   s disarm   q disarm + close', (150, 150, 150)),

@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 
 from ur3e_geometry.transforms import rotvec_to_matrix
-from ur3e_pbvs.core.servo_safety import (GuardLimits, SessionGuards, command_path_ok, make_blend_piece, make_segment,
-                                         stop_segment)
+from ur3e_pbvs.core.servo_safety import (CollisionWatch, GuardLimits, SessionGuards, command_path_ok, lookahead_states,
+                                         make_blend_piece, make_segment, stop_segment)
 
 NODES = Path(__file__).resolve().parents[1] / 'ur3e_pbvs' / 'nodes'
 
@@ -169,3 +169,38 @@ def test_blend_mode_checks_before_every_piece():
     step = src[src.index('    def step(self):'):src.index('    def publish_status')]
     assert step.index('self.controllers_ok()') < step.index('self.send_blend(')
     assert "'blend_stop_s' if self.g('command_mode') == 'blend'" in src     # disarm decelerates to rest
+
+
+
+def test_lookahead_states():
+    st = lookahead_states([0.0] * 6, [0.1, 0, 0, 0, 0, -0.2], [0.75, 1.5])
+    assert [h for h, _ in st] == [0.0, 0.75, 1.5]
+    assert np.allclose(st[2][1], [0.15, 0, 0, 0, 0, -0.3])
+
+
+def test_collision_watch_fails_closed_and_latches():
+    w = CollisionWatch(max_age_s=1.0)
+    assert w.check(0.0)[0] is False and 'no collision check yet' in w.check(0.0)[1]
+    b = w.new_batch(10.0, 3)
+    w.on_result(b, 0.0, True); w.on_result(b, 0.75, True)
+    assert w.check(10.1)[0] is False                                    # batch incomplete: not OK yet
+    w.on_result(b, 1.5, True)
+    assert w.check(10.5) == (True, '')
+    assert w.check(11.2) == (False, 'collision checker not answering')  # stale
+    b = w.new_batch(11.3, 3)
+    w.on_result(b, 0.0, True); w.on_result(b, 1.5, False, 'upper_arm_link/ur3e_tool')
+    ok, why = w.check(11.4)
+    assert not ok and '+1.50 s' in why and 'upper_arm_link/ur3e_tool' in why
+    w.on_result(b - 1, 0.0, True)                                       # late answer of an old batch: ignored
+    assert not w.check(11.4)[0]
+    b = w.new_batch(11.5, 1); w.on_result(b, 0.0, True)                 # later all-valid batch clears the latch
+    assert w.check(11.6) == (True, '')
+
+
+def test_servo_checks_collisions_at_arming_and_while_armed():
+    src = (NODES / 'pbvs_servo.py').read_text()
+    arm = src[src.index('    def on_arm('):src.index('    def disarm(')]
+    assert 'self.collision.check(now)' in arm
+    step = src[src.index('    def step(self):'):src.index('    def publish_status')]
+    assert step.index('self.collision.check(now)') < step.index('self.send_blend(')
+    assert "'/check_state_validity'" in src and "collision_check=True" in src

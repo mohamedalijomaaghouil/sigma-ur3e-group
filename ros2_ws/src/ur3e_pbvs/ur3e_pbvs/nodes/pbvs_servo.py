@@ -13,6 +13,9 @@ command_mode = 'stream' (did not move the robot, 01/12): one short JointTrajecto
 h = 0.1 s) to /scaled_joint_trajectory_controller/joint_trajectory.
 Marker hidden (use_last_pose): PBVS continues on the last seen pose, kept static in the base frame and re-projected
 with the current joints (core/target_memory.py), for up to max_blind_s; a new measurement takes over at once.
+Self-collision (collision_check): 5 times a second the current state and the states +0.75 s / +1.5 s ahead along the
+last commanded joint speeds are checked by MoveIt (/check_state_validity: UR3e URDF + SRDF, tool on tool0, scene
+objects such as the cube twin). Arming needs a recent all-valid check; a predicted collision or a silent checker disarms.
 Pendant speed slider scales all modes. No velocity controller, no controller switch, no URScript. No GUI here
 (display: pbvs_monitor, separate process).
 
@@ -39,6 +42,8 @@ import rclpy
 from builtin_interfaces.msg import Duration
 from control_msgs.action import FollowJointTrajectory
 from controller_manager_msgs.srv import ListControllers
+from moveit_msgs.msg import RobotState
+from moveit_msgs.srv import GetStateValidity
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from geometry_msgs.msg import PoseStamped
 from rclpy._rclpy_pybind11 import RCLError
@@ -56,8 +61,8 @@ from ur3e_geometry.transforms import angle_between, quat_to_matrix
 from ur3e_pbvs.core.adapter import MeasurementBuffer, desired_depth_from_pose, target_from_pose
 from ur3e_pbvs.core.object_servo_controller import R_DESIRED_CAM_MARKER, UR3eObjectVisualServoController
 from ur3e_pbvs.core.target_memory import TargetMemory
-from ur3e_pbvs.core.servo_safety import (GuardLimits, SessionGuards, command_path_ok, make_blend_piece, make_segment,
-                                         stop_segment)
+from ur3e_pbvs.core.servo_safety import (CollisionWatch, GuardLimits, SessionGuards, command_path_ok, lookahead_states,
+                                         make_blend_piece, make_segment, stop_segment)
 
 TRAJ_TOPIC = '/scaled_joint_trajectory_controller/joint_trajectory'
 TRAJ_ACTION = '/scaled_joint_trajectory_controller/follow_joint_trajectory'
@@ -88,7 +93,8 @@ class PbvsServo(Node):
                  min_marker_distance_m=0.15, max_camera_travel_m=0.20, max_camera_rotation_deg=45.0,
                  max_session_s=60.0, max_lost_s=1.0, aligned_done_s=1.0, desired_pose_file='', marker_side_m=0.035,
                  log_path='', command_mode='step', step_duration_s=0.5, min_step_deg=0.05,
-                 blend_period_s=0.2, blend_cruise_s=0.5, blend_stop_s=0.3, use_last_pose=True, max_blind_s=10.0)
+                 blend_period_s=0.2, blend_cruise_s=0.5, blend_stop_s=0.3, use_last_pose=True, max_blind_s=10.0,
+                 collision_check=True, collision_lookahead_s=[0.75, 1.5], collision_max_age_s=1.0, collision_rate_hz=5.0)
         for k, v in d.items():
             self.declare_parameter(k, v)
         g = lambda k: self.get_parameter(k).value  # noqa: E731
@@ -126,6 +132,10 @@ class PbvsServo(Node):
         if g('command_mode') not in ('step', 'blend', 'stream'):
             raise RuntimeError(f"command_mode must be step, blend or stream, got {g('command_mode')!r}")
         self.last_blend_t = -1e9
+        self.collision = CollisionWatch(float(g('collision_max_age_s')))
+        self.cli_valid = self.create_client(GetStateValidity, '/check_state_validity')
+        if bool(g('collision_check')):
+            self.create_timer(1.0 / float(g('collision_rate_hz')), self.check_collisions)
         self.cli_list = self.create_client(ListControllers, '/controller_manager/list_controllers')
         self.ctrl_state, self.ctrl_state_t = {}, -1e9
         self.create_timer(1.0, self.poll_controllers)             # cached; checked at arming (no blocking call)
@@ -193,6 +203,26 @@ class PbvsServo(Node):
         except Exception:                                   # noqa: BLE001
             pass
 
+    def check_collisions(self):
+        """Ask MoveIt about the current state and the look-ahead states (async; results feed self.collision)."""
+        if self.q is None or not self.cli_valid.service_is_ready():
+            return
+        dq = self.last_dq if self.armed else np.zeros(6)
+        horizons = [float(h) for h in self.g('collision_lookahead_s')] if self.armed else []
+        states = lookahead_states(self.q, dq, horizons)
+        batch = self.collision.new_batch(self.now(), len(states))
+        for h, q in states:
+            js = JointState(name=list(K.UR3E_JOINT_NAMES), position=[float(x) for x in q])
+            req = GetStateValidity.Request(group_name='ur_manipulator', robot_state=RobotState(joint_state=js, is_diff=True))
+            self.cli_valid.call_async(req).add_done_callback(lambda f, b=batch, h=h: self._on_validity(f, b, h))
+
+    def _on_validity(self, fut, batch, horizon):
+        r = fut.result()
+        if r is None:
+            return
+        contacts = ', '.join(sorted({'/'.join(sorted((c.contact_body_1, c.contact_body_2))) for c in r.contacts}))
+        self.collision.on_result(batch, horizon, bool(r.valid), contacts)
+
     def controllers_ok(self):
         return command_path_ok(self.ctrl_state, self.now() - self.ctrl_state_t, self.program_running)
 
@@ -217,6 +247,10 @@ class PbvsServo(Node):
             reasons.append(why)
         if self.g('command_mode') == 'step' and not self.ac.server_is_ready():
             reasons.append('trajectory action server not available')
+        if bool(self.g('collision_check')):
+            ok, why = self.collision.check(now)
+            if not ok:
+                reasons.append(why)
         if reasons:
             resp.success, resp.message = False, 'refused: ' + '; '.join(reasons)
             self.get_logger().warn(resp.message)
@@ -317,6 +351,10 @@ class PbvsServo(Node):
         T_bc = self.cam_pose(self.q)
         if self.armed:
             ok, why = self.controllers_ok()                       # program paused / controller switched -> disarm
+            if ok and bool(self.g('collision_check')):
+                ok_c, why_c = self.collision.check(now)           # predicted self-collision / silent checker -> disarm
+                if not ok_c:
+                    ok, why = False, why_c
             reason = ('command path: ' + why) if not ok else self.session_guards.check(
                 now, T_bc, None if T is None else float(np.linalg.norm(T[:3, 3])), res.status, res.stop_reason)
             if reason:
@@ -356,6 +394,8 @@ class PbvsServo(Node):
             kv.update(twist=' '.join(f'{v:.4f}' for v in res.camera_twist),
                       dq_deg_s=' '.join(f'{v:.2f}' for v in res.joint_speeds_deg_s))
         kv['steps'] = str(self.n_steps)
+        c_ok, c_why = self.collision.check(now)
+        kv['collision'] = 'off' if not bool(self.g('collision_check')) else ('ok' if c_ok else c_why)
         kv['program_running'] = '' if self.program_running is None else str(self.program_running)
         kv['active_controllers'] = ' '.join(n for n, s_ in self.ctrl_state.items() if s_ == 'active')
         if self.armed and self.session_guards is not None and T_bc is not None:

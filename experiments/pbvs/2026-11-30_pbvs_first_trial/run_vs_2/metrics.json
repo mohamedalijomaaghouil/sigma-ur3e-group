@@ -1,0 +1,40 @@
+{
+ "command_mode": "blend",
+ "collision_check": true,
+ "armed_sessions": [
+  {
+   "duration_s": 27.6,
+   "start_error_mm": [
+    128.3,
+    57.4,
+    246.6
+   ],
+   "end_error_mm": [
+    29.5,
+    23.1,
+    71.2
+   ],
+   "end_reason": "camera_travel_limit",
+   "camera_travel_mm": 199.9,
+   "max_camera_speed_mm_s": 12.4,
+   "blind_s": 0.1
+  },
+  {
+   "duration_s": 15.1,
+   "start_error_mm": [
+    28.5,
+    22.5,
+    68.4
+   ],
+   "end_error_mm": [
+    0.6,
+    1.0,
+    1.8
+   ],
+   "end_reason": "task_done_aligned",
+   "camera_travel_mm": 76.5,
+   "max_camera_speed_mm_s": 12.4,
+   "blind_s": 0.1
+  }
+ ]
+}
