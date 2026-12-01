@@ -48,10 +48,11 @@ Before WP5 (Cartesian control) we **verify**: (1) the twist convention expected 
 | --- | --- | --- | --- |
 | `world` | optional | — | Only if a cell description needs it |
 | `base_link` | `ur_description` | — | ROS (REP 103) robot base |
-| `base` | `ur_description` | `base_link` | UR controller base, **rotated by π about z** relative to `base_link` |
-| `tool0` | `ur_description` | `wrist_3_link` | Robot flange |
-| `tool0_controller` | UR driver | `base` | Flange pose reported by the robot controller |
-| `gripper_tcp` | OnRobot default TCP, position verified by pivot calibration (WP6, [TCP_CALIBRATION.md](TCP_CALIBRATION.md)) | `tool0` | Static; the point the grasp is defined at |
+| `base` | `ur_description` | `base_link` | UR controller base (PolyScope "Base" feature), **rotated by π about z** relative to `base_link` |
+| `flange` | `ur_description` | `wrist_3_link` | Flange, ROS-Industrial axes (x out of the flange). Same origin as `tool0`; not used for TCP values |
+| `tool0` | `ur_description` | `flange` | Tool flange, UR axes (z out of the flange). **PolyScope TCP values are expressed in this frame** |
+| `tool0_controller` | UR driver (`tcp_pose_broadcaster`, actual TCP pose from the controller) | `base` | Pose of the **active PolyScope TCP**: `tool0` × active TCP, computed with the controller's calibrated kinematics. Equals `tool0` only when the pendant TCP is zero. **Never use it as the flange** (the TCP would be applied twice) |
+| `gripper_tcp` | Reviewed TCP calibration (WP6, [TCP_CALIBRATION.md](TCP_CALIBRATION.md)); candidates: PolyScope `OnRobot_Default`, `gripper_OnRobot` | `tool0` | Static; the point the grasp is defined at. Applied **once**, either in TF (`tool0 → gripper_tcp`) or on the pendant, and our code always starts from `tool0` |
 | `camera_color_optical_frame` | Hand-eye calibration (WP6) | `tool0` (eye-in-hand) or `base_link` (eye-to-hand) | Static; z forward, x right, y down (REP 103 optical) |
 | `calib_target` | Calibration tools | camera optical frame | During calibration only |
 | `bottle`, `cap` | Pose estimation | camera optical frame | See section 6 |
@@ -78,6 +79,12 @@ The kinematics, Jacobian, TF tree and the calibrated UR3e model must describe th
 3. Our forward kinematics and Jacobian read their parameters from the same file — no hard-coded DH tables.
 4. A unit/integration test compares our forward kinematics with TF (`base_link → tool0`) over many joint configurations; the Jacobian is checked against finite differences of our forward kinematics.
 5. The teach pendant TCP stays at zero (flange) or, if a TCP is needed on the pendant, it is set to exactly the calibrated `gripper_tcp` value. The ROS TF is the reference.
+   - Current state (26/11/2026): PolyScope holds two TCPs, `OnRobot_Default` and `gripper_OnRobot`. They are kept **unchanged** until the TCP calibration is reviewed.
+   - Which of the two is active is still to be read on the pendant. While a non-zero TCP is active, `tool0_controller` ≠ `tool0`.
+6. Hardware experiments that use TF poses (TCP pivot, hand-eye, kinematics checks) require item 1 first.
+   - The driver must run with `kinematics_params_file:=` pointing to that file.
+   - `check_controller_fk` must pass (see [TCP_CALIBRATION_PROTOCOL.md](TCP_CALIBRATION_PROTOCOL.md)).
+   - Otherwise TF uses the nominal UR3e model, and its error (typically a few mm) enters every result.
 
 ## 8. Cameras and images
 

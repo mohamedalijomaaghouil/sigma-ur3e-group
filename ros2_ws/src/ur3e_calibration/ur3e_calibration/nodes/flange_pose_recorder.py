@@ -45,6 +45,19 @@ def _git_commit() -> str:
         return ''
 
 
+def _is_nominal_default(path: Path) -> bool:
+    """True if `path` is (a copy of) a ur_description default_kinematics.yaml."""
+    if path.name == 'default_kinematics.yaml':
+        return True
+    try:
+        from ament_index_python.packages import get_package_share_directory
+        defaults = Path(get_package_share_directory('ur_description')) / 'config'
+    except Exception:
+        return False
+    data = path.read_bytes()
+    return any(f.read_bytes() == data for f in defaults.glob('*/default_kinematics.yaml'))
+
+
 def kinematics_metadata(params_file: str, allow_nominal: bool) -> dict:
     """Which kinematic model TF uses, as declared by the operator (checked later against the controller)."""
     if not params_file:
@@ -55,6 +68,8 @@ def kinematics_metadata(params_file: str, allow_nominal: bool) -> dict:
     path = Path(params_file)
     if not path.is_file():
         raise SystemExit(f'kinematics_params_file {path} not found')
+    if _is_nominal_default(path):
+        raise SystemExit(f'{path} is the nominal ur_description model, not the robot calibration (ur_calibration output)')
     data = yaml.safe_load(path.read_text()) or {}
     robot_hash = str((data.get('kinematics') or {}).get('hash', ''))
     return {'model': 'calibrated', 'params_file': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
