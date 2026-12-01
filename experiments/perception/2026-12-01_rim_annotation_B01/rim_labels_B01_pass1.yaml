@@ -1,0 +1,911 @@
+B01_c01_top_view:
+  000010.png:
+    annotated: '2026-12-01T12:58:28'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 323.7540588378906
+    - 211.28585815429688
+    - 66.33513641357422
+    - 65.19243621826172
+    - 2.9372058257286264
+    rim_fit_rms_px: 0.1844105854027899
+    rim_param_std:
+    - 3684021702842771.5
+    - 3470110593096600.0
+    - .nan
+    - 46582718.03944791
+    - 0.9388470507143735
+    rim_points_clicked:
+    - - 335.5
+      - 147.0
+    - - 390.0
+      - 208.5
+    - - 357.0
+      - 267.5
+    - - 291.5
+      - 268.5
+    - - 258.0
+      - 220.0
+    rim_visibility: full
+    tool: rim_annotator v1
+  000040.png:
+    annotated: '2026-12-01T12:58:33'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 324.305419921875
+    - 211.8792266845703
+    - 66.31053924560547
+    - 63.94163513183594
+    - 2.7052720585000074
+    rim_fit_rms_px: 0.15858583983790994
+    rim_param_std:
+    - 9799413004478580.0
+    - 1.240974336117329e+16
+    - 1.7386687302165572e+16
+    - .nan
+    - 0.9333119069583007
+    rim_points_clicked:
+    - - 312.0
+      - 149.0
+    - - 383.5
+      - 182.0
+    - - 371.5
+      - 255.5
+    - - 303.5
+      - 273.5
+    - - 258.5
+      - 217.0
+    rim_visibility: full
+    tool: rim_annotator v1
+B01_c02_tilted:
+  000003.png:
+    annotated: '2026-12-01T12:52:39'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 363.0359802246094
+    - 135.99046325683594
+    - 45.90520095825195
+    - 22.048336029052734
+    - 2.686752436279596
+    rim_fit_rms_px: 4.100666791826852
+    rim_param_std:
+    - 1.1908107611004255
+    - 0.6847851344562662
+    - 1.9136666529586812
+    - 0.5468678840053218
+    - 0.02798240434545532
+    rim_points_clicked:
+    - - 363.5
+      - 156.5
+    - - 396.0
+      - 140.0
+    - - 406.0
+      - 122.0
+    - - 396.0
+      - 108.5
+    - - 374.5
+      - 110.0
+    - - 349.0
+      - 118.5
+    - - 324.5
+      - 137.0
+    - - 334.5
+      - 163.5
+    - - 351.5
+      - 163.5
+    - - 378.0
+      - 153.5
+    - - 364.5
+      - 131.0
+    - - 342.5
+      - 122.0
+    - - 320.0
+      - 146.0
+    - - 322.0
+      - 160.0
+    - - 359.5
+      - 163.0
+    - - 368.5
+      - 159.5
+    - - 406.0
+      - 114.5
+    - - 402.0
+      - 109.5
+    - - 390.0
+      - 107.5
+    - - 380.5
+      - 107.5
+    - - 365.5
+      - 110.5
+    - - 357.5
+      - 112.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000007.png:
+    annotated: '2026-12-01T12:52:56'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 362.9690856933594
+    - 135.68310546875
+    - 44.570194244384766
+    - 21.70231819152832
+    - 2.764696769799599
+    rim_fit_rms_px: 0.7340035098915835
+    rim_param_std:
+    - 6.021814616516872
+    - 2.793729300513886
+    - 5.8379963652442575
+    - 3.799601878234741
+    - 0.22154410660021068
+    rim_points_clicked:
+    - - 363.5
+      - 113.5
+    - - 391.0
+      - 109.5
+    - - 404.0
+      - 127.5
+    - - 375.5
+      - 154.0
+    - - 351.0
+      - 161.5
+    - - 327.5
+      - 157.0
+    - - 320.0
+      - 149.0
+    - - 338.0
+      - 124.0
+    rim_visibility: full
+    tool: rim_annotator v1
+  000015.png:
+    annotated: '2026-12-01T12:53:11'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 334.0425109863281
+    - 140.06552124023438
+    - 45.42462158203125
+    - 18.406829833984375
+    - 2.60511509727598
+    rim_fit_rms_px: 0.21162480862044458
+    rim_param_std:
+    - 98.23688769776481
+    - 19.269710197761903
+    - .nan
+    - .nan
+    - 0.46359932611661897
+    rim_points_clicked:
+    - - 351.5
+      - 150.5
+    - - 373.5
+      - 126.0
+    - - 353.0
+      - 113.0
+    - - 323.0
+      - 125.0
+    - - 299.5
+      - 146.0
+    - - 303.0
+      - 168.0
+    rim_visibility: full
+    tool: rim_annotator v1
+  000029.png:
+    annotated: '2026-12-01T12:53:26'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 317.2503356933594
+    - 139.82742309570312
+    - 43.47490310668945
+    - 13.955900192260742
+    - 2.5900394749772593
+    rim_fit_rms_px: 0.6460898108672127
+    rim_param_std:
+    - 51.335414251265085
+    - 21.246676984493515
+    - 53.72483775500723
+    - .nan
+    - 0.3282049764716413
+    rim_points_clicked:
+    - - 331.5
+      - 147.0
+    - - 355.0
+      - 119.0
+    - - 328.5
+      - 118.0
+    - - 310.0
+      - 129.0
+    - - 288.0
+      - 144.0
+    - - 280.5
+      - 160.0
+    - - 304.5
+      - 162.0
+    rim_visibility: full
+    tool: rim_annotator v1
+  000040.png:
+    annotated: '2026-12-01T12:53:33'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 335.75067138671875
+    - 135.7503662109375
+    - 48.77664566040039
+    - 22.753305435180664
+    - 2.6061609872150813
+    rim_fit_rms_px: 0.07315437145413878
+    rim_param_std:
+    - 34333111248445.617
+    - 43289573316364.914
+    - 55513143522045.1
+    - .nan
+    - 0.703433429493937
+    rim_points_clicked:
+    - - 373.0
+      - 106.5
+    - - 364.5
+      - 142.5
+    - - 327.0
+      - 164.5
+    - - 298.5
+      - 165.0
+    - - 296.0
+      - 142.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000052.png:
+    annotated: '2026-12-01T12:53:41'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 330.272216796875
+    - 131.80868530273438
+    - 45.72986602783203
+    - 19.978397369384766
+    - 2.538469957049938
+    rim_fit_rms_px: 0.866488497587479
+    rim_param_std:
+    - 6.895958140892234
+    - 7.262753217630768
+    - 11.958105289873334
+    - 3.3151685030917353
+    - 0.2411940383019347
+    rim_points_clicked:
+    - - 358.5
+      - 132.5
+    - - 370.5
+      - 109.0
+    - - 344.0
+      - 103.5
+    - - 312.5
+      - 120.0
+    - - 294.0
+      - 140.5
+    - - 298.0
+      - 160.0
+    - - 316.5
+      - 161.5
+    rim_visibility: full
+    tool: rim_annotator v1
+B01_c03_near:
+  000025.png:
+    annotated: '2026-12-01T12:58:39'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 347.1859436035156
+    - 162.85809326171875
+    - 98.94876098632812
+    - 96.99994659423828
+    - 1.1578111481247113
+    rim_fit_rms_px: 0.21471183952050124
+    rim_param_std:
+    - 1.3198554260666484e+16
+    - 1674443500339925.0
+    - .nan
+    - .nan
+    - 0.8378070001823248
+    rim_points_clicked:
+    - - 270.5
+      - 101.0
+    - - 294.5
+      - 245.0
+    - - 401.5
+      - 245.5
+    - - 444.5
+      - 165.0
+    - - 404.5
+      - 84.0
+    rim_visibility: full
+    tool: rim_annotator v1
+B01_c04_far:
+  000025.png:
+    annotated: '2026-12-01T12:58:45'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 306.6242370605469
+    - 276.5746154785156
+    - 53.63768768310547
+    - 51.410587310791016
+    - 0.40309113574637667
+    rim_fit_rms_px: 0.1595306499418649
+    rim_param_std:
+    - 9958212582164756.0
+    - 1.1157932806523484e+16
+    - .nan
+    - 2164754007881564.0
+    - 0.7527050642859211
+    rim_points_clicked:
+    - - 300.5
+      - 225.0
+    - - 259.5
+      - 251.0
+    - - 267.0
+      - 310.0
+    - - 324.0
+      - 326.0
+    - - 358.5
+      - 290.0
+    rim_visibility: full
+    tool: rim_annotator v1
+B01_c05_reflections:
+  000005.png:
+    annotated: '2026-12-01T12:54:03'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 287.8458557128906
+    - 209.1529083251953
+    - 65.74134826660156
+    - 26.826881408691406
+    - 2.129084972699377
+    rim_fit_rms_px: 6.563328431915697
+    rim_param_std:
+    - 4.160583075751215
+    - 3.3142354412750916
+    - 5.382462316908593
+    - 3.1200423137039213
+    - 0.10158181788568602
+    rim_points_clicked:
+    - - 342.0
+      - 157.5
+    - - 293.0
+      - 164.5
+    - - 263.5
+      - 190.0
+    - - 252.0
+      - 228.5
+    - - 313.0
+      - 202.0
+    - - 299.0
+      - 230.0
+    - - 283.0
+      - 258.0
+    - - 269.5
+      - 275.0
+    - - 259.5
+      - 251.0
+    - - 323.5
+      - 158.5
+    - - 259.0
+      - 199.0
+    - - 321.0
+      - 157.5
+    - - 307.5
+      - 157.5
+    - - 264.5
+      - 269.0
+    - - 266.0
+      - 270.0
+    - - 270.5
+      - 264.5
+    - - 269.0
+      - 256.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000012.png:
+    annotated: '2026-12-01T12:54:10'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 326.3076477050781
+    - 230.47116088867188
+    - 74.58246612548828
+    - 73.97884368896484
+    - 0.321214511718817
+    rim_fit_rms_px: 0.7058852619282269
+    rim_param_std:
+    - 34.8181959468581
+    - 42.8190414108873
+    - 55.53843111539438
+    - .nan
+    - 0.8967592047311672
+    rim_points_clicked:
+    - - 302.0
+      - 160.0
+    - - 253.5
+      - 217.5
+    - - 270.0
+      - 280.0
+    - - 329.0
+      - 303.5
+    - - 382.0
+      - 281.0
+    - - 396.5
+      - 207.0
+    rim_visibility: full
+    tool: rim_annotator v1
+  000020.png:
+    annotated: '2026-12-01T12:54:22'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 326.2156982421875
+    - 227.11721801757812
+    - 75.77485656738281
+    - 72.41146087646484
+    - 2.6839987942914814
+    rim_fit_rms_px: 0.22739901760490092
+    rim_param_std:
+    - 1594459127776498.5
+    - 4803308071692566.0
+    - 4692140273528981.0
+    - .nan
+    - 0.8273596064100971
+    rim_points_clicked:
+    - - 309.5
+      - 156.5
+    - - 254.0
+      - 209.5
+    - - 269.5
+      - 277.0
+    - - 354.0
+      - 294.0
+    - - 401.0
+      - 217.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000030.png:
+    annotated: '2026-12-01T12:54:29'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 327.32623291015625
+    - 229.1252899169922
+    - 77.77914428710938
+    - 74.5320816040039
+    - 2.2725848806644433
+    rim_fit_rms_px: 0.10368380812622127
+    rim_param_std:
+    - 78.91926031867666
+    - 55.45076038082605
+    - 93.73971487915459
+    - .nan
+    - 0.8596215381109359
+    rim_points_clicked:
+    - - 310.0
+      - 155.5
+    - - 254.0
+      - 212.5
+    - - 276.5
+      - 288.0
+    - - 354.0
+      - 299.5
+    - - 402.5
+      - 236.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000043.png:
+    annotated: '2026-12-01T12:54:36'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 326.191162109375
+    - 231.0862274169922
+    - 76.34783172607422
+    - 74.77271270751953
+    - 1.8831264332486686
+    rim_fit_rms_px: 0.16830625509416036
+    rim_param_std:
+    - 35.10919556327841
+    - 39.0452248148491
+    - .nan
+    - .nan
+    - 0.754398097225657
+    rim_points_clicked:
+    - - 376.5
+      - 174.0
+    - - 283.5
+      - 169.0
+    - - 251.5
+      - 238.0
+    - - 302.0
+      - 303.5
+    - - 373.0
+      - 290.0
+    rim_visibility: full
+    tool: rim_annotator v1
+  000050.png:
+    annotated: '2026-12-01T12:54:43'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 326.9006652832031
+    - 230.6702117919922
+    - 75.54725646972656
+    - 75.02436065673828
+    - 0.869137269133355
+    rim_fit_rms_px: 0.20366427138484422
+    rim_param_std:
+    - 307245011341190.5
+    - 1382602607406644.0
+    - .nan
+    - 1144010237741625.0
+    - 0.678486762023157
+    rim_points_clicked:
+    - - 360.5
+      - 163.5
+    - - 295.5
+      - 162.0
+    - - 253.0
+      - 216.0
+    - - 267.5
+      - 276.5
+    - - 327.5
+      - 306.0
+    rim_visibility: full
+    tool: rim_annotator v1
+B01_c06_distractors:
+  000000.png:
+    annotated: '2026-12-01T12:57:54'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 281.71441650390625
+    - 227.67428588867188
+    - 62.898765563964844
+    - 60.32295227050781
+    - 0.4839588211949599
+    rim_fit_rms_px: 0.17111699667527916
+    rim_param_std:
+    - 4452843719536634.0
+    - 5800437201193046.0
+    - .nan
+    - .nan
+    - 1.0629804729292984
+    rim_points_clicked:
+    - - 312.0
+      - 175.5
+    - - 344.0
+      - 227.0
+    - - 326.0
+      - 272.0
+    - - 281.0
+      - 288.5
+    - - 240.0
+      - 271.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000013.png:
+    annotated: '2026-12-01T12:58:00'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 282.00299072265625
+    - 227.17250061035156
+    - 62.57048797607422
+    - 59.26267623901367
+    - 1.205881205800642
+    rim_fit_rms_px: 0.13396053509713174
+    rim_param_std:
+    - 1817763561351453.8
+    - 6698795379867022.0
+    - .nan
+    - 77667363.29469867
+    - 0.6710357914842789
+    rim_points_clicked:
+    - - 301.0
+      - 169.0
+    - - 340.5
+      - 217.0
+    - - 328.0
+      - 268.5
+    - - 278.0
+      - 289.0
+    - - 234.5
+      - 263.0
+    rim_visibility: full
+    tool: rim_annotator v1
+  000029.png:
+    annotated: '2026-12-01T12:58:07'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 284.02716064453125
+    - 228.29974365234375
+    - 60.32504653930664
+    - 59.75125503540039
+    - 2.888966790481531
+    rim_fit_rms_px: 0.13559689086982366
+    rim_param_std:
+    - .nan
+    - .nan
+    - .nan
+    - .nan
+    - 0.9128958101580736
+    rim_points_clicked:
+    - - 264.0
+      - 172.0
+    - - 330.5
+      - 190.0
+    - - 336.5
+      - 257.5
+    - - 287.0
+      - 288.0
+    - - 235.5
+      - 264.0
+    rim_visibility: full
+    tool: rim_annotator v1
+  000040.png:
+    annotated: '2026-12-01T12:58:16'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 283.14111328125
+    - 227.64041137695312
+    - 61.659969329833984
+    - 59.411895751953125
+    - 0.40716191063061746
+    rim_fit_rms_px: 0.17224590227789074
+    rim_param_std:
+    - 4071886909394165.5
+    - 2599076609948420.0
+    - 30234489.162798017
+    - .nan
+    - 0.8807086232044959
+    rim_points_clicked:
+    - - 250.0
+      - 176.5
+    - - 222.0
+      - 230.5
+    - - 267.5
+      - 285.0
+    - - 320.5
+      - 276.0
+    - - 344.0
+      - 236.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000055.png:
+    annotated: '2026-12-01T12:58:22'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 284.1825866699219
+    - 228.4539794921875
+    - 61.67662811279297
+    - 60.5577278137207
+    - 1.0751106752139368
+    rim_fit_rms_px: 0.12922497131678068
+    rim_param_std:
+    - 1.799262721023184e+16
+    - 1.8205571054467256e+16
+    - .nan
+    - .nan
+    - 0.8280177596287426
+    rim_points_clicked:
+    - - 326.5
+      - 185.0
+    - - 340.5
+      - 252.5
+    - - 262.5
+      - 285.5
+    - - 223.5
+      - 223.5
+    - - 268.0
+      - 169.0
+    rim_visibility: full
+    tool: rim_annotator v1
+B01_c07_occlusion:
+  000005.png:
+    annotated: '2026-12-01T12:54:54'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 334.4555969238281
+    - 177.9498291015625
+    - 63.407737731933594
+    - 60.74433135986328
+    - 0.12301993286624846
+    rim_fit_rms_px: 0.8986159320956063
+    rim_param_std:
+    - 8.02538960615615
+    - 10.866380823476067
+    - 10.765880184024377
+    - 9.06906190668118
+    - 0.6253037918103661
+    rim_points_clicked:
+    - - 359.5
+      - 122.5
+    - - 300.0
+      - 126.0
+    - - 272.0
+      - 176.0
+    - - 293.5
+      - 225.5
+    - - 342.0
+      - 237.0
+    - - 385.5
+      - 216.0
+    - - 396.0
+      - 165.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000015.png:
+    annotated: '2026-12-01T12:55:09'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 323.0958251953125
+    - 163.10699462890625
+    - 62.519325256347656
+    - 38.09111785888672
+    - 2.6792184867138165
+    rim_fit_rms_px: 7.173193539044516
+    rim_param_std:
+    - 10.020412619598497
+    - 5.981189823396787
+    - 10.293288446956625
+    - 5.693045811936333
+    - 0.25449106573835334
+    rim_points_clicked:
+    - - 321.5
+      - 120.0
+    - - 278.5
+      - 154.5
+    - - 286.0
+      - 216.0
+    - - 306.5
+      - 201.5
+    - - 334.0
+      - 183.0
+    - - 369.0
+      - 173.0
+    - - 385.5
+      - 168.0
+    - - 380.0
+      - 139.0
+    - - 360.0
+      - 125.0
+    - - 298.5
+      - 129.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000025.png:
+    annotated: '2026-12-01T12:56:42'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 337.8597412109375
+    - 186.18991088867188
+    - 63.39955139160156
+    - 52.68785858154297
+    - 0.06906069391377123
+    rim_fit_rms_px: 3.0618530832125495
+    rim_param_std:
+    - 12.61832399547166
+    - 8.314783347343655
+    - 15.924441333110142
+    - 8.793168648669232
+    - 0.5943652011490378
+    rim_points_clicked:
+    - - 293.5
+      - 143.0
+    - - 279.5
+      - 201.0
+    - - 319.0
+      - 237.0
+    - - 366.5
+      - 235.0
+    - - 395.5
+      - 202.5
+    - - 391.0
+      - 153.0
+    - - 336.0
+      - 138.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000035.png:
+    annotated: '2026-12-01T12:56:50'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 337.0548400878906
+    - 180.42291259765625
+    - 62.73366928100586
+    - 61.00629806518555
+    - 0.7731161970822207
+    rim_fit_rms_px: 1.491232484500594
+    rim_param_std:
+    - 222.1083993545431
+    - 124.15767379874349
+    - .nan
+    - 18.811665842024595
+    - 0.7726652794722059
+    rim_points_clicked:
+    - - 334.0
+      - 117.5
+    - - 287.5
+      - 144.0
+    - - 284.0
+      - 213.0
+    - - 346.0
+      - 240.0
+    - - 387.5
+      - 221.0
+    - - 396.5
+      - 170.5
+    rim_visibility: full
+    tool: rim_annotator v1
+  000045.png:
+    annotated: '2026-12-01T12:57:48'
+    annotator: team
+    note: manual reference annotation (uncertain), not exact ground truth
+    rim_confidence: high
+    rim_ellipse:
+    - 358.58782958984375
+    - 177.72019958496094
+    - 58.15416717529297
+    - 38.383209228515625
+    - 1.4540398824964056
+    rim_fit_rms_px: 0.9033671366425048
+    rim_param_std:
+    - 18.6556276618766
+    - 22.046152903484035
+    - 33.46009368439012
+    - 12.688334877926966
+    - 0.5223264940680028
+    rim_points_clicked:
+    - - 343.5
+      - 122.0
+    - - 381.0
+      - 135.0
+    - - 398.5
+      - 180.0
+    - - 393.0
+      - 204.5
+    - - 369.0
+      - 235.5
+    - - 325.0
+      - 201.0
+    rim_visibility: full
+    tool: rim_annotator v1

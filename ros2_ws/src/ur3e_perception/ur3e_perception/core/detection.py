@@ -13,6 +13,24 @@ they need (`Detection.require`) instead of assuming a method.
 | area_px      | polygon area         | contour area         | mask area                  |
 | score        | edge support (0–1)   | —                    | network confidence         |
 
+Optional RIM fields (added 01/12/2026 for geometric cap detection, method B): the projected circular top rim of a
+cap, kept separate from the cap REGION fields above (`center`, `mask`, `contour` keep their meaning: region centroid,
+region mask, region outline). A rim-only detector leaves the region fields None; a region-only detector (ArUco,
+method A) leaves the rim fields None.
+
+| Field         | Meaning                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| rim_ellipse   | (5,) cx, cy, a, b, theta: centre [px]; semi-axes a >= b > 0 [px]; theta [rad] in [0, pi) =     |
+|               | angle of the major axis from +u towards +v (image axes). See core/ellipse.py.                  |
+| rim_points    | (M, 2) MEASURED image points supporting the rim (edge pixels); reconstructed ellipse points    |
+|               | are obtained with ellipse.sample(rim_ellipse), never stored here                               |
+| rim_score     | rim evidence in [0, 1] (method-specific, documented by the method)                             |
+| rim_valid     | the method's own verdict that the rim is reliable enough to use                                |
+| bottle_axis   | (2,) unit image direction from the rim centre towards the bottle body, if estimated           |
+
+The ellipse centre is NOT the image of the physical circle centre under perspective (it differs by a small,
+pose-dependent offset); metric pose estimation must use the full conic, not `rim_ellipse[:2]`.
+
 All image quantities are in **raw (distorted) pixels** of the image the detection came from
 (OpenCV convention: u right, v down, origin at the centre of the top-left pixel). Undistortion is
 the job of the consumer that needs metric geometry (pose estimation), with K and D from the paired
@@ -47,6 +65,12 @@ class Detection:
     contour: Optional[np.ndarray] = None          # (M, 2) closed outline [px]
     mask: Optional[np.ndarray] = None             # (H, W) bool
     area_px: Optional[float] = None               # [px²]
+    # optional rim fields (see module docstring); None when not measured
+    rim_ellipse: Optional[np.ndarray] = None      # (5,) cx, cy, a, b, theta
+    rim_points: Optional[np.ndarray] = None       # (M, 2) measured rim edge points [px]
+    rim_score: Optional[float] = None             # [0, 1]
+    rim_valid: Optional[bool] = None
+    bottle_axis: Optional[np.ndarray] = None      # (2,) unit vector, rim centre -> bottle body
 
     def __post_init__(self):
         if self.keypoints is not None:
@@ -61,6 +85,16 @@ class Detection:
             raise ValueError('bbox must have shape (4,)')
         if self.score is not None and not 0.0 <= self.score <= 1.0:
             raise ValueError('score must be in [0, 1]')
+        if self.rim_ellipse is not None:
+            e = np.asarray(self.rim_ellipse, float)
+            if e.shape != (5,) or not (e[2] >= e[3] > 0) or not (0.0 <= e[4] < np.pi):
+                raise ValueError('rim_ellipse must be (cx, cy, a, b, theta) with a >= b > 0 and theta in [0, pi)')
+        if self.rim_points is not None and (np.asarray(self.rim_points).ndim != 2 or np.asarray(self.rim_points).shape[1] != 2):
+            raise ValueError('rim_points must have shape (M, 2)')
+        if self.rim_score is not None and not 0.0 <= self.rim_score <= 1.0:
+            raise ValueError('rim_score must be in [0, 1]')
+        if self.bottle_axis is not None and np.asarray(self.bottle_axis).shape != (2,):
+            raise ValueError('bottle_axis must have shape (2,)')
 
     def require(self, *names: str) -> None:
         """Raise if one of the named optional fields is missing (e.g. `require('keypoints')`)."""

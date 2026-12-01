@@ -1,0 +1,23 @@
+geom_cap:
+  profile: generic_unknown_bottle
+  blur_sigma: 1.0
+  canny_hi_percentile: 90.0
+  canny_lo_ratio: 0.4
+  canny_hi_median_k: 4.0
+  min_semi_axis_px: 6.0
+  max_semi_axis_frac: 0.45
+  min_axis_ratio: 0.2
+  min_contour_points: 20
+  support_tol_px: 1.5
+  min_support: 0.5
+  dedupe_iou: 0.9
+  hough_dp: 1.5
+  hough_param1: 300.0
+  hough_param2: 0.8
+  hough_min_dist_px: 10.0
+  ed_min_path_length: 30
+  ed_gradient_threshold: 20
+  ed_parameter_free: true
+meta:
+  mode: unknown_bottle
+  note: generic pixel limits only, no object dimensions; used by B0/R1/R2 on B01 (01/12/2026)

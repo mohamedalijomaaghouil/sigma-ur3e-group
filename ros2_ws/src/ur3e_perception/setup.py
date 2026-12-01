@@ -13,6 +13,7 @@ setup(
         ('share/' + package_name, ['package.xml', 'README.md']),
         ('share/' + package_name + '/config', glob('config/*.yaml')),
         ('share/' + package_name + '/config/cap_profiles', glob('config/cap_profiles/*.yaml')),
+        ('share/' + package_name + '/config/cap_geometry', glob('config/cap_geometry/*.yaml')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -27,6 +28,7 @@ setup(
             'aruco_offline = ur3e_perception.scripts.aruco_offline:main',
             'hsv_tuner = ur3e_perception.nodes.hsv_tuner:main',
             'cap_eval = ur3e_perception.scripts.cap_eval:main',
+            'rim_annotator = ur3e_perception.scripts.rim_annotator:main',
         ],
     },
 )

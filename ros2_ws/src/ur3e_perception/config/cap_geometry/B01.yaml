@@ -1,0 +1,15 @@
+# Known-bottle geometry profile for bottle B01 (transparent light-blue bottle, dark-blue screw cap).
+# Mode 'known_bottle': metric dimensions enable a size prior and, later, metric pose from the rim conic.
+# ALL VALUES TO MEASURE with a caliper (the cap diameter error propagates directly into monocular depth).
+mode: known_bottle
+bottle: B01
+dimensions_mm:
+  top_rim_diameter: null        # TO MEASURE - essential (metric pose)
+  cap_max_outer_diameter: null  # TO MEASURE - essential (gripper)
+  cap_height: null              # TO MEASURE - important
+  neck_diameter: null           # TO MEASURE - useful
+  body_diameter: null           # TO MEASURE - useful
+  bottle_height: null           # TO MEASURE - optional
+measured_by: null
+measured_on: null
+instrument: null                # e.g. caliper, resolution 0.02 mm

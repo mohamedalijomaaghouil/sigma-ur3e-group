@@ -7,9 +7,21 @@ all of them.
 Inputs (`load_images`):
 - a D2 dataset folder (images/*.png + frames.csv, written by hsv_tuner recording or dataset_recorder), or
 - a plain folder of PNG/JPG images (e.g. snapshots/*_raw.png).
-Optional ground truth: `labels.yaml` in the input folder:
-    <image file name>: {cap: true|false, center: [u, v], mask: <png, white = cap region>}
-`cap: false` marks a negative image (no cap: any detection is a false positive). `center`/`mask` are optional.
+Optional ground truth: `labels.yaml` in the input folder and/or an external labels file (`labels_file`, e.g. rim
+annotations kept in git while raw data stays in data/), keyed by dataset folder name then image name:
+    <image file name>: {cap: true|false, center: [u, v], mask: <png, white = cap region>,
+                        rim_ellipse: [cx, cy, a, b, theta], rim_visibility: full|partial|unidentifiable, ...}
+`cap: false` marks a negative image (no cap: any detection is a false positive). All other keys are optional.
+Rim annotations with visibility 'unidentifiable', no rim_ellipse, or rim_qa != 'accepted' (annotation quality rule)
+are excluded from rim metrics.
+
+Rim metrics (methods that output Detection.rim_ellipse, i.e. the B family):
+- candidate recall: the annotated rim is among the method's candidates (IoU >= RIM_MATCH_IOU);
+- selection accuracy: the selected rim matches the annotation (IoU >= RIM_MATCH_IOU);
+- accuracy of the selected rim: centre error, semi-axis errors, orientation error (undefined for nearly circular
+  references), IoU.
+A candidate-selection failure (rim among candidates, wrong one selected) is thus separated from an ellipse-detection
+failure (rim not among candidates).
 
 Per image and method: number of accepted detections, best score, region centroid, area, processing time, method
 metrics; with ground truth: centroid error [px] and IoU with the labelled region.
@@ -34,6 +46,7 @@ class MethodOutput:
     frame: DetectionFrame
     metrics: Dict[str, float] = field(default_factory=dict)   # method-specific, best candidate (e.g. recovered_frac)
     overlay: Optional[np.ndarray] = None                       # optional method-specific visualisation (BGR)
+    candidate_ellipses: Optional[List[np.ndarray]] = None      # all rim candidates (B family), for candidate recall
 
 
 def _method_a(variant: str) -> Callable[[np.ndarray, str], MethodOutput]:
@@ -56,9 +69,32 @@ def _method_a(variant: str) -> Callable[[np.ndarray, str], MethodOutput]:
     return run
 
 
+def _method_b(variant: str) -> Callable[[np.ndarray, str], MethodOutput]:
+    def run(img: np.ndarray, params_file: str) -> MethodOutput:
+        from ur3e_perception.core import ellipse as E
+        from ur3e_perception.core.geom_cap import detect_rim, load_geom_params
+        r = detect_rim(img, variant, load_geom_params(params_file or None))
+        vis = img.copy()
+        for c in r.candidates:
+            cv2.polylines(vis, [np.round(E.sample(c.ellipse) * 16).astype(np.int32)], True, (0, 220, 255), 1, cv2.LINE_AA, 4)
+        m = {'n_candidates': float(len(r.candidates))}
+        if r.selected is not None:
+            cv2.polylines(vis, [np.round(E.sample(r.selected.ellipse) * 16).astype(np.int32)], True, (0, 220, 0), 2, cv2.LINE_AA, 4)
+            m.update(support=r.selected.support, max_gap_deg=float(np.degrees(r.selected.max_gap_rad)))
+        return MethodOutput(r.frame, m, vis, [c.ellipse for c in r.candidates])
+    return run
+
+
 METHODS: Dict[str, Callable[[np.ndarray, str], MethodOutput]] = {
     'A0': _method_a('none'), 'A1': _method_a('hull'), 'A2': _method_a('highlight'),
+    'B0': _method_b('B0'), 'R1': _method_b('R1'), 'R2': _method_b('R2'),
 }
+RIM_MATCH_IOU = 0.80
+
+
+def params_for(method: str, hsv_params: Optional[str], geom_params: Optional[str]) -> str:
+    """A-family methods take an HSV profile, the B family a geometric parameter file ('' = generic defaults)."""
+    return (hsv_params or '') if method.startswith('A') else (geom_params or '')
 
 
 @dataclass
@@ -68,9 +104,16 @@ class ImageItem:
     label: Optional[dict] = None          # from labels.yaml
 
 
-def load_images(folder) -> List[ImageItem]:
+def load_images(folder, labels_file=None) -> List[ImageItem]:
     folder = Path(folder)
     labels = yaml.safe_load((folder / 'labels.yaml').read_text()) if (folder / 'labels.yaml').is_file() else {}
+    labels = dict(labels or {})
+    if labels_file:                         # external file: {<dataset folder name>: {<image>: {...}}}
+        doc = yaml.safe_load(Path(labels_file).read_text()) or {}
+        base = folder.name[:-4] if folder.name.endswith('_raw') else folder.name   # D2 '<name>_raw' folders
+        ext = doc.get(folder.name, doc.get(base, {}))
+        for name, lab in (ext or {}).items():
+            labels[name] = {**labels.get(name, {}), **lab}
     if (folder / 'frames.csv').is_file():                      # D2 dataset
         with (folder / 'frames.csv').open() as f:
             files = [folder / row['file'] for row in csv.DictReader(f)]
@@ -102,16 +145,40 @@ def evaluate(items: List[ImageItem], method: str, params_file: str) -> List[dict
         out = METHODS[method](it.image, params_file)
         dets = sorted(out.frame.detections, key=lambda d: d.score or 0.0, reverse=True)
         d = dets[0] if dets else None
+        rim = d.rim_ellipse if (d is not None and d.rim_ellipse is not None) else None
         row = dict(image=it.name, method=method, n_accepted=len(dets), rejected=out.frame.rejected_candidates,
-                   best_score=d.score if d else None, center_u=d.center[0] if d else None,
-                   center_v=d.center[1] if d else None, area_px=d.area_px if d else None,
+                   best_score=d.score if d else None,
+                   center_u=d.center[0] if (d is not None and d.center is not None) else None,
+                   center_v=d.center[1] if (d is not None and d.center is not None) else None,
+                   area_px=d.area_px if d else None,
+                   rim_cx=rim[0] if rim is not None else None, rim_cy=rim[1] if rim is not None else None,
+                   rim_a=rim[2] if rim is not None else None, rim_b=rim[3] if rim is not None else None,
+                   rim_theta=rim[4] if rim is not None else None,
+                   n_candidates=len(out.candidate_ellipses) if out.candidate_ellipses is not None else None,
                    processing_ms=1e3 * out.frame.processing_time_s, **{f'm_{k}': v for k, v in out.metrics.items()},
-                   gt_cap=None, center_err_px=None, iou=None)
+                   gt_cap=None, center_err_px=None, iou=None, rim_labelled=False)
         lab = it.label
         if lab is not None:
             row['gt_cap'] = bool(lab.get('cap', True))
-            if d is not None and lab.get('center') is not None:
+            if d is not None and d.center is not None and lab.get('center') is not None:
                 row['center_err_px'] = float(np.hypot(*(np.asarray(d.center) - np.asarray(lab['center'], float))))
+            gt_rim = lab.get('rim_ellipse')
+            if (gt_rim is not None and lab.get('rim_visibility', 'full') != 'unidentifiable'
+                    and lab.get('rim_qa', 'accepted') == 'accepted' and out.candidate_ellipses is not None):
+                from ur3e_perception.core import ellipse as E
+                gt_rim = np.asarray(gt_rim, float)
+                ious = [E.iou(c, gt_rim) for c in out.candidate_ellipses]
+                row.update(rim_labelled=True, rim_visibility=lab.get('rim_visibility', 'full'),
+                           rim_best_candidate_iou=max(ious) if ious else 0.0,
+                           rim_candidate_hit=bool(ious and max(ious) >= RIM_MATCH_IOU))
+                if rim is not None:
+                    err = E.compare(rim, gt_rim)
+                    row.update(rim_iou=err.iou, rim_center_err_px=err.center_px, rim_a_err_px=err.a_px,
+                               rim_b_err_px=err.b_px,
+                               rim_orient_err_deg=None if err.orientation_rad is None else float(np.degrees(err.orientation_rad)),
+                               rim_selected_ok=err.iou >= RIM_MATCH_IOU)
+                else:
+                    row['rim_selected_ok'] = False
             if d is not None and d.mask is not None and lab.get('mask_array') is not None:
                 row['iou'] = iou(d.mask, lab['mask_array'])
         rows.append(row)
@@ -126,7 +193,20 @@ def summarise(rows: List[dict]) -> dict:
     neg = [r for r in rows if r['gt_cap'] is False]
     errs = [r['center_err_px'] for r in rows if r['center_err_px'] is not None]
     ious = [r['iou'] for r in rows if r['iou'] is not None]
-    return dict(n_images=len(rows), n_positive=len(pos), n_negative=len(neg),
+    rim = [r for r in rows if r.get('rim_labelled')]
+    sel_ok = [r for r in rim if r.get('rim_selected_ok')]
+    hits = [r for r in rim if r.get('rim_candidate_hit')]
+    def med(key, rs):
+        v = [r[key] for r in rs if r.get(key) is not None]
+        return float(np.median(v)) if v else None
+    rim_summary = dict(n_rim_labelled=len(rim),
+                       rim_candidate_recall=len(hits) / len(rim) if rim else None,
+                       rim_selection_accuracy=len(sel_ok) / len(rim) if rim else None,
+                       rim_selection_given_candidate=(sum(bool(r.get('rim_selected_ok')) for r in hits) / len(hits)) if hits else None,
+                       rim_center_err_px_median_ok=med('rim_center_err_px', sel_ok),
+                       rim_iou_median_ok=med('rim_iou', sel_ok),
+                       rim_orient_err_deg_median_ok=med('rim_orient_err_deg', sel_ok)) if rim else {}
+    return dict(**rim_summary, n_images=len(rows), n_positive=len(pos), n_negative=len(neg),
                 detected_on_positive=sum(r['n_accepted'] >= 1 for r in pos),
                 single_detection_on_positive=sum(r['n_accepted'] == 1 for r in pos),
                 false_positive_images=sum(r['n_accepted'] >= 1 for r in neg),
@@ -152,13 +232,14 @@ def write_results(out_dir, results: Dict[str, List[dict]], params_file: str, inp
     return out_dir / 'summary.json'
 
 
-def overlay_sheet(items: List[ImageItem], methods: List[str], params_file: str, scale: float = 0.5) -> np.ndarray:
+def overlay_sheet(items: List[ImageItem], methods: List[str], params_file: str, geom_params: str = '',
+                  scale: float = 0.5) -> np.ndarray:
     """One row per image, one column per method (method overlays), labelled."""
     rows = []
     for it in items:
         tiles = []
         for m in methods:
-            out = METHODS[m](it.image, params_file)
+            out = METHODS[m](it.image, params_for(m, params_file, geom_params))
             t = cv2.resize(out.overlay if out.overlay is not None else it.image, None, fx=scale, fy=scale)
             n = len(out.frame.detections)
             cv2.putText(t, f'{m} {it.name[:14]} det={n}', (6, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.5,

@@ -175,6 +175,36 @@ Method B (colour-independent geometry) addresses these.
 
   Retuning cannot fix these, because colour is not distinctive there. Geometry (method B) is needed.
 
+## Method B: colour-independent geometry (in progress, 01/12/2026)
+
+**Variants:**
+
+| Variant | Method | Role |
+| --- | --- | --- |
+| B0 | Canny + contours + direct ellipse fit | simple baseline |
+| R1 | Hough circles | frontal-view reference |
+| R2 | EDCircles (OpenCV contrib EdgeDrawing) | established detector |
+| B1 | EDCircles candidates + verification + bottle context + rim refinement | next |
+| B2 | custom arc grouping + RANSAC + LM | only if B1 is insufficient |
+| C | colour + geometry hybrid | later |
+
+**No HSV thresholds** in any B variant.
+
+**Rim interface.** `Detection.rim_ellipse` (cx, cy, a ≥ b semi-axes px, θ ∈ [0, π) from +u toward +v), plus `rim_points` (measured edge points), `rim_score`, `rim_valid` and `bottle_axis`. The region fields (`center`, `mask`, `contour`) keep their method-A meaning; rim-only detectors leave them `None`. The ellipse centre is not the projected circle centre (perspective), so pose must use the conic. Code: `core/ellipse.py`.
+
+**Tools:**
+- `core/synthetic_cap.py`: synthetic caps with an exact rim conic;
+- `rim_annotator`: manual rim references with visibility, confidence, click residual and bootstrap uncertainty, plus a QA rule;
+- `cap_eval`: rim metrics that separate **candidate recall** from **selection accuracy**.
+
+**Baselines on B01** (`experiments/perception/2026-12-01_geom_baselines_B01`, 21 accepted reference rims):
+- **EDCircles has the rim among its candidates in 76 % of frames:** 100 % of non-tilted frames, **0 % of tilted ones**, where it returns the silhouette.
+- **Accuracy:** ~1 px centre and ~1–2.5 px axes when it has the rim.
+- **Selection:** naive selection picks the rim in 0 % (largest ellipse = the bottle).
+- **Speed:** 12 ms p50.
+
+**Conclusion for B1:** the work is (1) context-based selection and (2) recovering the weak tilted rim edge inside the silhouette. Ellipse detection itself is adequate.
+
 ## State of method A (decision 01/12/2026)
 
 1. **Baselines.** A0, A1 and A2 stay independent experimental baselines, with no variant selected:

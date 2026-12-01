@@ -1,0 +1,30 @@
+# Rim annotation set 1 (B01 development data): 26 frames, weighted to the hard conditions. Annotate with:
+#   ros2 run ur3e_perception rim_annotator --frames frames.yaml --out rim_labels_B01.yaml
+data_root: ../../../data/perception/2026-12-01_B01_A2_validation
+frames:
+  - {dataset: B01_c02_tilted, image: 000003.png, note: tilted}
+  - {dataset: B01_c02_tilted, image: 000007.png, note: 'tilted (A2: bottle base double detection)'}
+  - {dataset: B01_c02_tilted, image: 000015.png, note: tilted}
+  - {dataset: B01_c02_tilted, image: 000029.png, note: 'tilted (A2: double detection)'}
+  - {dataset: B01_c02_tilted, image: 000040.png, note: tilted}
+  - {dataset: B01_c02_tilted, image: 000052.png, note: 'tilted (A2: double detection)'}
+  - {dataset: B01_c05_reflections, image: 000005.png, note: 'glare (A2 missed) - may be unidentifiable'}
+  - {dataset: B01_c05_reflections, image: 000012.png, note: 'reflection (A2: double detection)'}
+  - {dataset: B01_c05_reflections, image: 000020.png, note: reflection}
+  - {dataset: B01_c05_reflections, image: 000030.png, note: reflection}
+  - {dataset: B01_c05_reflections, image: 000043.png, note: 'reflection (A2: double detection)'}
+  - {dataset: B01_c05_reflections, image: 000050.png, note: reflection}
+  - {dataset: B01_c07_occlusion, image: 000005.png, note: 'occlusion: click only the visible rim, visibility partial'}
+  - {dataset: B01_c07_occlusion, image: 000015.png, note: occlusion}
+  - {dataset: B01_c07_occlusion, image: 000025.png, note: occlusion}
+  - {dataset: B01_c07_occlusion, image: 000035.png, note: occlusion}
+  - {dataset: B01_c07_occlusion, image: 000045.png, note: occlusion}
+  - {dataset: B01_c06_distractors, image: 000000.png, note: 'distractors (A2: pencil case accepted)'}
+  - {dataset: B01_c06_distractors, image: 000013.png, note: distractors}
+  - {dataset: B01_c06_distractors, image: 000029.png, note: distractors}
+  - {dataset: B01_c06_distractors, image: 000040.png, note: distractors}
+  - {dataset: B01_c06_distractors, image: 000055.png, note: distractors}
+  - {dataset: B01_c01_top_view, image: 000010.png, note: top view}
+  - {dataset: B01_c01_top_view, image: 000040.png, note: top view}
+  - {dataset: B01_c03_near, image: 000025.png, note: near}
+  - {dataset: B01_c04_far, image: 000025.png, note: far}
